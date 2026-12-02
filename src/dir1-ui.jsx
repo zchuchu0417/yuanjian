@@ -639,9 +639,11 @@ function Yj1Board() {
         lede={(
           <>
             <span style={{ display: 'block', fontWeight: 700 }}>{YJ1_DEFINITION}</span>
-            <span style={{ display: 'block' }}>{YJ1_VOICE_NOTE}{YJ1_KINDNESS_NOTE}</span>
+            <span style={{ display: 'block', marginTop: 6 }}>{YJ1_VOICE_NOTE}</span>
+            <span style={{ display: 'block', marginTop: 4 }}>{YJ1_KINDNESS_NOTE}</span>
           </>
         )}
+        heroY={330}
         screens={screens}
         phoneW={414}
         phoneH={868}

@@ -1,0 +1,1865 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>愿笺 · 一帖一书</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600;700;900&display=swap" rel="stylesheet" />
+  <style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  background: #E8E0D0;
+  color: #1C1A16;
+  font-family: "Noto Serif SC", "Newsreader", serif;
+  -webkit-font-smoothing: antialiased;
+}
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; }
+textarea { resize: vertical; }
+a { color: #A83B2C; }
+
+.yj1-boardpage { min-width: 1440px; background: #E8E0D0; }
+.yj1-boardbar {
+  position: sticky; top: 0; z-index: 5;
+  display: flex; justify-content: space-between; align-items: baseline;
+  padding: 18px 56px 8px;
+  background: #E8E0D0;
+}
+.yj1-boardbar strong { font-size: 22px; font-weight: 700; margin-right: 16px; }
+.yj1-boardbar span { color: #5C564C; font-size: 14px; }
+.yj1-bar-link {
+  text-decoration: none;
+  border-bottom: 1px solid #A83B2C;
+  color: #A83B2C;
+  padding-bottom: 2px;
+  font-size: 15px;
+}
+
+.yj1-solo {
+  min-height: 100%;
+  display: flex; flex-direction: column;
+  align-items: center;
+  padding: 28px 16px 48px;
+  background:
+    radial-gradient(ellipse at 18% 8%, rgba(28,26,22,0.07), transparent 46%),
+    radial-gradient(ellipse at 88% 0%, rgba(168,59,44,0.06), transparent 36%),
+    #E8E0D0;
+}
+.yj1-solo.is-shot { padding: 0; min-height: 0; background: #E8E0D0; align-items: flex-start; }
+.yj1-solo-note { margin-top: 18px; text-align: center; color: #5C564C; font-size: 13px; line-height: 1.7; }
+
+.yj1-app {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  color: #1C1A16;
+  background-color: #EFE6D6;
+  background-image:
+    radial-gradient(ellipse at 12% 18%, rgba(28,26,22,0.055), transparent 42%),
+    radial-gradient(ellipse at 92% 8%, rgba(28,26,22,0.04), transparent 38%),
+    radial-gradient(ellipse at 70% 92%, rgba(168,59,44,0.04), transparent 32%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.42  0 0 0 0 0.38  0 0 0 0 0.30  0 0 0 0.14 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.yj1-col { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.yj1-scroll { flex: 1; min-height: 0; overflow: auto; padding: 0 18px 28px; }
+.yj1-pad { padding: 8px 22px 28px; }
+.yj1-auth { overflow: auto; }
+
+.yj1-hero { padding: 4px 0 0; }
+.yj1-hero-bar { padding: 2px 20px 0; }
+.yj1-tree {
+  position: relative;
+  height: 210px;
+  margin: 0 0 2px;
+  overflow: hidden;
+}
+.yj1-tree.is-compact { height: 156px; margin: 0 -22px 8px; overflow: hidden; }
+.yj1-tree-ink { display: block; width: 390px; height: 210px; max-width: none; }
+.yj1-hang {
+  position: absolute;
+  width: 44px;
+  padding-top: 14px;
+  background: none;
+  transform-origin: 50% 0;
+  z-index: 2;
+}
+.yj1-hang-string {
+  position: absolute;
+  top: 0; left: 50%;
+  width: 1px; height: 16px;
+  background: #1C1A16;
+  transform: translateX(-50%);
+}
+.yj1-hang-paper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  min-height: 52px;
+  margin: 0 auto;
+  padding: 6px 3px 5px;
+  background: #C44738;
+  color: #F7F1E6;
+  box-shadow: 0 2px 4px rgba(28,26,22,0.18);
+  border-radius: 1px 1px 2px 2px;
+}
+.yj1-hang.is-voice .yj1-hang-paper {
+  background: #EFE6D6;
+  color: #1C1A16;
+  box-shadow: inset 0 0 0 1px #C44738, 0 2px 4px rgba(28,26,22,0.12);
+}
+.yj1-hang.is-write .yj1-hang-paper {
+  background: #F7F1E6;
+  color: #A83B2C;
+  box-shadow: inset 0 0 0 1.5px #A83B2C, 0 2px 4px rgba(28,26,22,0.12);
+}
+.yj1-hang-paper b {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.25;
+  writing-mode: vertical-rl;
+  letter-spacing: 0.08em;
+  font-family: "Noto Serif SC", serif;
+}
+.yj1-hang-paper i {
+  font-style: normal;
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  margin-top: 4px;
+  opacity: 0.8;
+  writing-mode: horizontal-tb;
+}
+
+.yj1-quota { padding: 2px 20px 8px; }
+.yj1-quota-row { display: flex; gap: 5px; align-items: flex-end; }
+.yj1-quota-slip {
+  width: 10px; height: 16px;
+  border-radius: 1px;
+  box-shadow: 0 1px 2px rgba(28,26,22,0.12);
+}
+.yj1-quota-slip.is-left { background: #C44738; }
+.yj1-quota-slip.is-used { background: transparent; box-shadow: inset 0 0 0 1px #8A8378; opacity: 0.7; }
+.yj1-quota-lab { font-size: 12px; color: #5C564C; margin-top: 6px; }
+.yj1-quota-guest { padding: 0 20px 8px; }
+
+.yj1-top {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  padding: 8px 22px 12px;
+  gap: 12px;
+  border-bottom: 1px solid rgba(28,26,22,0.16);
+}
+.yj1-top > .yj1-back { flex: 0 0 auto; }
+.yj1-top > .yj1-brand { flex: 1; text-align: center; }
+.yj1-top > span { flex: 0 0 42px; }
+.yj1-top-slip {
+  display: flex; align-items: center; justify-content: center;
+  width: 20px; height: 32px;
+  background: #C44738; color: #F7F1E6;
+  font-family: "Noto Serif SC", serif;
+  font-size: 11px; font-weight: 700;
+  writing-mode: vertical-rl;
+  letter-spacing: 0.08em;
+  box-shadow: 0 1px 3px rgba(28,26,22,0.2);
+  border-radius: 1px;
+}
+.yj1-top > div { flex: 1; }
+
+.yj1-brand {
+  font-family: "Noto Serif SC", "Newsreader", serif;
+  font-size: 26px; font-weight: 700; letter-spacing: 0.12em; line-height: 1.1;
+}
+.yj1-brand-lg { font-size: 40px; margin: 4px 0 8px; letter-spacing: 0.16em; }
+.yj1-lede { font-size: 13px; line-height: 1.75; color: #4A453E; margin-top: 4px; max-width: 28em; }
+.yj1-h { font-size: 26px; font-weight: 700; line-height: 1.3; margin: 6px 0 8px; }
+.yj1-name { font-size: 36px; font-weight: 700; line-height: 1.15; margin: 8px 0 14px; }
+.yj1-write, .yj1-back {
+  font-size: 14px;
+  border-bottom: 1px solid #1C1A16;
+  padding-bottom: 1px;
+  white-space: nowrap;
+}
+
+.yj1-filters { padding: 10px 18px 4px; }
+.yj1-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.yj1-tag {
+  font-size: 12px;
+  padding: 3px 8px;
+  border: 1px solid rgba(28,26,22,0.28);
+  color: #4A453E;
+  background: transparent;
+}
+.yj1-tag.is-on {
+  border-color: #A83B2C;
+  color: #A83B2C;
+  background: rgba(168,59,44,0.08);
+}
+
+.yj1-slip-list { padding-top: 8px; }
+.yj1-post {
+  position: relative;
+  width: calc(100% - 10px);
+  margin: 0 4px 16px;
+  padding: 16px 16px 14px;
+  text-align: left;
+  cursor: pointer;
+  background: #F7F1E6;
+  box-shadow: 0 2px 8px rgba(28,26,22,0.08), 0 0 0 1px rgba(28,26,22,0.06);
+}
+.yj1-post::before {
+  content: "";
+  position: absolute;
+  top: -12px; left: 22px;
+  width: 1px; height: 12px;
+  background: #1C1A16;
+}
+.yj1-post.is-help {
+  background: #F7EDE6;
+  box-shadow: 0 2px 8px rgba(28,26,22,0.08), inset 3px 0 0 #C44738;
+}
+.yj1-post:nth-child(even) { margin-left: 10px; transform: rotate(0.4deg); }
+.yj1-post:nth-child(odd) { margin-right: 10px; transform: rotate(-0.5deg); }
+.yj1-post-full { cursor: default; margin: 14px 8px 10px; transform: none; }
+.yj1-post-full::before { height: 16px; top: -16px; }
+
+.yj1-post-hd { display: flex; align-items: baseline; gap: 10px; font-size: 12px; color: #5C564C; margin-bottom: 8px; }
+.yj1-label {
+  display: inline-block;
+  border: 1px solid #A83B2C;
+  color: #A83B2C;
+  padding: 0 6px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+}
+.yj1-type { letter-spacing: 0.06em; }
+.yj1-time { margin-left: auto; font-variant-numeric: tabular-nums; }
+.yj1-title {
+  font-size: 19px; font-weight: 700; line-height: 1.4;
+  margin: 0 0 8px;
+}
+.yj1-title-lg { font-size: 24px; line-height: 1.35; }
+.yj1-body {
+  font-size: 15px; line-height: 1.85; color: #1C1A16;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.yj1-post-full .yj1-body { display: block; overflow: visible; }
+.yj1-budget { font-size: 13px; color: #5C564C; margin-top: 8px; }
+.yj1-by { display: flex; align-items: center; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.yj1-by-name { font-size: 14px; font-weight: 700; }
+.yj1-by-sk { font-size: 12px; color: #5C564C; }
+
+.yj1-stamp {
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+  width: 36px; height: 36px;
+  border: 1.5px solid #A83B2C;
+  box-shadow: inset 0 0 0 1.5px rgba(168,59,44,0.45);
+  color: #A83B2C;
+  transform: rotate(-4deg);
+  background: rgba(168,59,44,0.06);
+  line-height: 1;
+}
+.yj1-stamp b { font-size: 12px; font-weight: 700; font-style: normal; }
+.yj1-stamp i { font-style: normal; font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.yj1-tab {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-top: 1px solid rgba(28,26,22,0.16);
+  background: #EFE6D6;
+  padding: 6px 8px 4px;
+}
+.yj1-tab.is-two { grid-template-columns: 1fr 1fr; }
+.yj1-tab button {
+  font-size: 13px;
+  letter-spacing: 0.16em;
+  color: #8A8378;
+  padding: 8px 0;
+}
+.yj1-tab button.is-on { color: #A83B2C; }
+
+.yj1-form { display: flex; flex-direction: column; gap: 16px; margin: 16px 0; }
+.yj1-form label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5C564C; }
+.yj1-form input, .yj1-form textarea, .yj1-inline {
+  border: 0;
+  border-bottom: 1px solid #1C1A16;
+  background: transparent;
+  padding: 8px 0;
+  font-size: 16px;
+  outline: none;
+  width: 100%;
+}
+.yj1-btn {
+  display: block; width: 100%;
+  background: #A83B2C; color: #F7F1E6;
+  padding: 12px 16px;
+  font-size: 15px;
+  margin-top: 8px;
+  letter-spacing: 0.08em;
+}
+.yj1-btn:disabled { opacity: 0.4; }
+.yj1-btn-ghost {
+  display: block; width: 100%;
+  padding: 10px 0;
+  font-size: 14px;
+  text-align: center;
+  color: #4A453E;
+}
+.yj1-btn-sm {
+  border: 1px solid #A83B2C;
+  color: #A83B2C;
+  padding: 4px 10px;
+  font-size: 13px;
+  margin-top: 8px;
+}
+.yj1-hint, .yj1-empty { font-size: 13px; line-height: 1.7; color: #5C564C; padding: 12px 0 20px; }
+.yj1-err { color: #A83B2C; font-size: 13px; line-height: 1.6; }
+.yj1-check { flex-direction: row !important; align-items: center; gap: 8px !important; font-size: 14px !important; color: #1C1A16 !important; }
+.yj1-check input { width: auto; }
+.yj1-skill-grid { display: flex; flex-direction: column; gap: 8px; margin: 16px 0; }
+.yj1-skill {
+  text-align: left;
+  border: 1px solid rgba(28,26,22,0.2);
+  padding: 12px 14px;
+  background: #F7F1E6;
+}
+.yj1-skill b { display: block; font-size: 18px; }
+.yj1-skill span { display: block; font-size: 13px; color: #5C564C; margin-top: 2px; }
+.yj1-skill.is-on { border-color: #A83B2C; background: rgba(168,59,44,0.08); }
+.yj1-actions { display: flex; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
+.yj1-actions .yj1-btn-ghost, .yj1-actions .yj1-btn-sm { width: auto; }
+.yj1-link { display: inline-block; width: auto; padding: 8px 0; font-size: 14px; color: #4A453E; text-align: left; border-bottom: 1px solid rgba(28,26,22,0.25); margin: 4px 16px 4px 0; }
+.yj1-sec { font-size: 13px; letter-spacing: 0.14em; font-weight: 700; margin: 22px 0 10px; color: #4A453E; }
+.yj1-reply { padding: 14px 8px; border-top: 1px dashed rgba(28,26,22,0.2); }
+.yj1-reply.is-ok { background: rgba(168,59,44,0.06); }
+.yj1-ok { color: #A83B2C; font-size: 12px; margin-top: 6px; }
+
+.yj1-letter {
+  display: block; width: 100%; text-align: left;
+  padding: 16px 0;
+  border-bottom: 1px solid rgba(28,26,22,0.16);
+}
+.yj1-letter-btn { cursor: pointer; }
+.yj1-pill {
+  display: inline-block;
+  margin-left: 8px;
+  font-size: 11px;
+  border: 1px solid #A83B2C;
+  color: #A83B2C;
+  padding: 0 6px;
+  vertical-align: middle;
+}
+.yj1-pill-ink { border-color: #1C1A16; color: #1C1A16; }
+.yj1-nums {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  border-top: 1px solid #1C1A16;
+  border-bottom: 1px solid #1C1A16;
+  padding: 16px 0;
+  margin: 8px 0 14px;
+}
+.yj1-nums b { display: block; font-size: 48px; line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; }
+.yj1-nums span { font-size: 13px; letter-spacing: 0.12em; color: #5C564C; }
+
+.yj1-chat { padding-top: 8px; }
+.yj1-msg { padding: 12px 0; border-bottom: 1px dashed rgba(28,26,22,0.2); }
+.yj1-msg.is-mine { padding-left: 28px; }
+.yj1-msg:not(.is-mine) { padding-right: 28px; }
+.yj1-msg-meta { font-size: 11px; letter-spacing: 0.12em; color: #5C564C; margin-bottom: 4px; }
+
+.yj1-composer { border-top: 1px solid rgba(28,26,22,0.16); padding: 8px 16px 10px; background: #EFE6D6; }
+.yj1-reply-dock { display: flex; flex-direction: column; gap: 8px; }
+.yj1-reply-dock label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #5C564C; }
+.yj1-reply-dock textarea {
+  border: 0; border-bottom: 1px solid #1C1A16;
+  background: transparent; padding: 6px 0; font-size: 15px; outline: none; width: 100%;
+}
+.yj1-reply-dock button {
+  background: #A83B2C; color: #F7F1E6;
+  padding: 10px 14px; font-size: 15px; letter-spacing: 0.08em;
+}
+.yj1-lock {
+  font-size: 13px; line-height: 1.65; color: #A83B2C;
+  background: rgba(168,59,44,0.08);
+  padding: 8px 10px;
+  margin-bottom: 8px;
+}
+.yj1-composer-row { display: flex; gap: 8px; }
+.yj1-composer-row input {
+  flex: 1; border: 0; border-bottom: 1px solid #1C1A16;
+  background: transparent; padding: 8px 0; outline: none; font-size: 15px;
+}
+.yj1-composer-row input:disabled { color: #9A968C; border-bottom-style: dotted; }
+.yj1-composer-row button {
+  border: 1px solid #1C1A16; padding: 6px 12px; font-size: 14px;
+}
+.yj1-composer-row button:disabled { opacity: 0.35; }
+
+.yj1-gate {
+  position: absolute; inset: 0;
+  background: rgba(28,26,22,0.4);
+  display: flex; align-items: flex-end;
+  z-index: 8;
+}
+.yj1-gate-card {
+  width: 100%;
+  background: #EFE6D6;
+  padding: 22px 22px 28px;
+  border-top: 1px solid #A83B2C;
+}
+.yj1-gate-k { font-size: 12px; letter-spacing: 0.16em; color: #5C564C; margin-bottom: 6px; }
+.yj1-gate-t { font-size: 20px; font-weight: 700; line-height: 1.4; margin-bottom: 8px; }
+.yj1-gate-d { font-size: 14px; line-height: 1.7; color: #4A453E; margin-bottom: 8px; }
+.yj1-toast {
+  position: absolute; left: 16px; right: 16px; top: auto; bottom: 92px;
+  background: #1C1A16; color: #F7F1E6;
+  padding: 10px 12px; font-size: 13px; line-height: 1.5;
+  z-index: 9; text-align: left;
+}
+
+.yj1-empty-tree { text-align: center; padding: 20px 12px 36px; color: #5C564C; }
+.yj1-empty-tree p { font-size: 13px; line-height: 1.75; margin-top: 8px; }
+.yj1-compose-sheet { background: linear-gradient(180deg, rgba(196,71,56,0.08), transparent 28px); }
+
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+  <script type="text/babel">
+/**
+ * IosFrame — iPhone设备边框
+ *
+ * 参考iPhone 15 Pro（393×852 logical pixels）
+ * 含：灵动岛 + 状态栏（时间/信号/电池）+ Home Indicator + 圆角
+ *
+ * 用法：
+ *   <IosFrame time="9:41" battery={85}>
+ *     <YourAppContent />
+ *   </IosFrame>
+ *
+ * 自定义：
+ *   <IosFrame width={390} height={844} darkMode showKeyboard>
+ *     ...
+ *   </IosFrame>
+ *
+ * 满版彩色屏（整屏一个颜色、或顶上是照片）：传 screenBg，让状态栏那一条跟着屏幕底色走，
+ * 不然内容从 54px 往下才开始，顶上会留一条白（或黑）：
+ *   <IosFrame screenBg="#2E7D5B" darkMode>…</IosFrame>
+ */
+
+const iosFrameStyles = {
+  wrapper: {
+    display: 'inline-block',
+    padding: 12,
+    background: '#000',
+    borderRadius: 60,
+    boxShadow: '0 0 0 2px #1f2937, 0 20px 60px rgba(0,0,0,0.3)',
+    position: 'relative',
+  },
+  screen: {
+    position: 'relative',
+    borderRadius: 48,
+    overflow: 'hidden',
+    background: '#fff',
+  },
+  statusBar: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 54,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: '0 32px 0 32px',
+    fontSize: 16,
+    fontWeight: 600,
+    fontFamily: '-apple-system, "SF Pro Text", sans-serif',
+    zIndex: 20,
+    pointerEvents: 'none',
+  },
+  dynamicIsland: {
+    position: 'absolute',
+    top: 12,
+    left: '50%',
+    transform: 'translateX(-50%)',
+    width: 124,
+    height: 36,
+    background: '#000',
+    borderRadius: 999,
+    zIndex: 30,
+  },
+  statusIcons: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: 6,
+  },
+  signalIcon: {
+    display: 'flex',
+    alignItems: 'flex-end',
+    gap: 2,
+    height: 12,
+  },
+  signalBar: {
+    width: 3,
+    background: 'currentColor',
+    borderRadius: 1,
+  },
+  wifiIcon: {
+    width: 16,
+    height: 12,
+    position: 'relative',
+  },
+  batteryIcon: {
+    width: 26,
+    height: 12,
+    border: '1.5px solid currentColor',
+    borderRadius: 3,
+    padding: 1,
+    position: 'relative',
+    opacity: 0.8,
+  },
+  batteryCap: {
+    position: 'absolute',
+    top: 3,
+    right: -3,
+    width: 2,
+    height: 6,
+    background: 'currentColor',
+    borderRadius: '0 1px 1px 0',
+  },
+  content: {
+    position: 'absolute',
+    top: 54,
+    left: 0,
+    right: 0,
+    bottom: 34,
+    overflow: 'auto',
+  },
+  homeIndicator: {
+    position: 'absolute',
+    bottom: 10,
+    left: '50%',
+    transform: 'translateX(-50%)',
+    width: 140,
+    height: 5,
+    background: 'rgba(0,0,0,0.3)',
+    borderRadius: 999,
+    zIndex: 10,
+  },
+  homeIndicatorDark: {
+    background: 'rgba(255,255,255,0.5)',
+  },
+};
+
+function IosFrame({
+  children,
+  width = 393,
+  height = 852,
+  time = '9:41',
+  battery = 100,
+  darkMode = false,
+  showStatusBar = true,
+  showDynamicIsland = true,
+  showHomeIndicator = true,
+  screenBg,
+}) {
+  const textColor = darkMode ? '#fff' : '#000';
+
+  return (
+    <div style={iosFrameStyles.wrapper}>
+      <div data-shot-target="screen" style={{
+        ...iosFrameStyles.screen,
+        width,
+        height,
+        background: screenBg || (darkMode ? '#000' : '#fff'),
+      }}>
+        {showStatusBar && (
+          <div data-lint-skip="" style={{ ...iosFrameStyles.statusBar, color: textColor }}>
+            <span>{time}</span>
+            <div style={iosFrameStyles.statusIcons}>
+              <div style={iosFrameStyles.signalIcon}>
+                <div style={{ ...iosFrameStyles.signalBar, height: 4 }} />
+                <div style={{ ...iosFrameStyles.signalBar, height: 6 }} />
+                <div style={{ ...iosFrameStyles.signalBar, height: 9 }} />
+                <div style={{ ...iosFrameStyles.signalBar, height: 11 }} />
+              </div>
+              <svg width="16" height="12" viewBox="0 0 16 12" fill="none" style={{ color: textColor }}>
+                <path d="M8 11.5a1 1 0 100-2 1 1 0 000 2z" fill="currentColor" />
+                <path d="M3 7.5a7 7 0 0110 0" stroke="currentColor" strokeWidth="1.3" fill="none" strokeLinecap="round" />
+                <path d="M1 4.5a11 11 0 0114 0" stroke="currentColor" strokeWidth="1.3" fill="none" strokeLinecap="round" opacity="0.7" />
+              </svg>
+              <div style={iosFrameStyles.batteryIcon}>
+                <div style={{
+                  width: `${battery}%`,
+                  height: '100%',
+                  background: 'currentColor',
+                  borderRadius: 1,
+                  opacity: 0.9,
+                }} />
+                <div style={iosFrameStyles.batteryCap} />
+              </div>
+            </div>
+          </div>
+        )}
+
+        {showDynamicIsland && <div style={iosFrameStyles.dynamicIsland} />}
+
+        <div style={iosFrameStyles.content}>
+          {children}
+        </div>
+
+        {showHomeIndicator && (
+          <div style={{
+            ...iosFrameStyles.homeIndicator,
+            ...(darkMode ? iosFrameStyles.homeIndicatorDark : {}),
+          }} />
+        )}
+      </div>
+    </div>
+  );
+}
+
+if (typeof window !== 'undefined') {
+  window.IosFrame = IosFrame;
+}
+
+/**
+ * Showboard — App／小程序原型的展示板：三种有构图的摆法，代替「一排等大的手机」。
+ *
+ *   <Showboard layout="hero" theme={{ bg: '#16241E', fg: '#EDE7DA', muted: '#9FB3A8', accent: '#F06A2B', font: '"Noto Serif SC", serif' }}
+ *     title="洗个澡吧" kicker="方向一 · 时刻表" lede="一两句：这个方向的 form 从哪来、为哪个入口设计。"
+ *     screens={[
+ *       { label: '今天', note: '门口扫码进来，第一眼看到几点有空', main: true, node: <WechatFrame …/> },
+ *       { label: '洗什么', note: '…', node: <WechatFrame …/> },
+ *       …
+ *     ]}
+ *     closeup={{ label: '时刻表放大', note: '一只狗占住一个台子 70 分钟', node: <TimeGrid />, scale: 2 }}
+ *     aside={<WechatShareCard …/>}            // 转发卡片、色板说明、参照来源……放在一个角落
+ *   />
+ *
+ * layout：
+ *   hero     主次：main 那台放大居中偏左，其余缩小错落在右侧两列（几乎都适用，首选）
+ *   flow     流程：按 screens 的顺序斜着往下走，屏与屏之间画连线，线上写 screens[i].via（「点了『去选服务』」）
+ *   closeup  特写：main 那台在左，closeup 放大占中间，其余两三台叠在右侧
+ * 三个方向各用一种，展示板就不会长得一样。不合适时照 references/app-prototype.md「展示板」自己摆，这只是起点。
+ *
+ * screens[].node 放整台手机（WechatFrame／IosFrame），每台仍然能点；缩放只是摆放，交付包（mp_handoff.py）按原尺寸截。
+ * 宽度固定 1440，高度按内容算。
+ */
+
+function ShowboardLabel({ s, theme, width }) {
+  return (
+    <div style={{ width, marginBottom: 10 }}>
+      <div style={{ fontSize: 15, fontWeight: 700, color: theme.fg, lineHeight: 1.3 }}>{s.label}</div>
+      {s.note && <div style={{ fontSize: 13, color: theme.muted, lineHeight: 1.5, marginTop: 2 }}>{s.note}</div>}
+    </div>
+  );
+}
+
+function ShowboardPhone({ s, theme, x, y, scale, phoneW, phoneH }) {
+  // 机身原尺寸约 395×832（外壳 375×812 加 10px 边）；缩放后占 phoneW*scale
+  return (
+    <div style={{ position: 'absolute', left: x, top: y, width: phoneW * scale }}>
+      <ShowboardLabel s={s} theme={theme} width={phoneW * scale} />
+      <div style={{ width: phoneW * scale, height: phoneH * scale }}>
+        <div style={{ transform: `scale(${scale})`, transformOrigin: '0 0', width: phoneW }}>{s.node}</div>
+      </div>
+    </div>
+  );
+}
+
+function Showboard({ layout = 'hero', theme = {}, title, kicker, lede, screens = [], closeup, aside, phoneW = 395, phoneH = 832, footnote }) {
+  const t = { bg: '#F2F1EC', fg: '#1B1B1B', muted: '#6B6B66', accent: '#C2410C', font: 'inherit', ...theme };
+  const W = 1440, M = 56;
+  const mainIdx = Math.max(0, screens.findIndex((s) => s.main));
+  const main = screens[mainIdx], rest = screens.filter((_, i) => i !== mainIdx);
+  const LABEL = 56;   // 标签占的高度
+  const placed = [];
+  let lines = [], close = null, asidePos = null, height = 0;
+
+  if (layout === 'hero') {
+    const big = 0.95, small = 0.76;   // 主屏比其余大 1.25 倍；单台不窄于 300
+    const my = 250;
+    placed.push({ s: main, x: M, y: my, scale: big });
+    const colX = [M + phoneW * big + 56, M + phoneW * big + 56 + phoneW * small + 36];
+    rest.forEach((s, i) => {
+      const col = i % 2, row = Math.floor(i / 2);
+      placed.push({ s, x: colX[col], y: my - 40 + (col ? 140 : 0) + row * (phoneH * small + LABEL + 36), scale: small });
+    });
+    asidePos = { x: colX[1] + phoneW * small + 56, y: my + 40, w: W - M - (colX[1] + phoneW * small + 56) };
+  } else if (layout === 'flow') {
+    const sc = 0.8, step = phoneW * sc + 70;
+    const perRow = Math.max(1, Math.floor((W - 2 * M + 70) / step));
+    screens.forEach((s, i) => {
+      const row = Math.floor(i / perRow), col = i % perRow;
+      const x = M + col * step, y = 250 + row * (phoneH * sc + LABEL + 90) + col * 46;
+      placed.push({ s, x, y, scale: sc });
+      if (i > 0 && col > 0) {
+        const p = placed[i - 1];
+        lines.push({ x1: p.x + phoneW * sc - 6, y1: p.y + LABEL + phoneH * sc * 0.55, x2: x + 6, y2: y + LABEL + phoneH * sc * 0.45, via: s.via });
+      }
+    });
+    asidePos = { x: W - M - 300, y: 40, w: 300 };
+  } else {   // closeup
+    const sc = 1.0;
+    placed.push({ s: main, x: M, y: 240, scale: sc });
+    const cx = M + phoneW * sc + 60, cw = 520;
+    close = { x: cx, y: 240, w: cw };
+    rest.slice(0, 3).forEach((s, i) => placed.push({ s, x: cx + cw + 56, y: 150 + i * (phoneH * 0.62 + LABEL + 24), scale: 0.62 }));
+    rest.slice(3).forEach((s, i) => placed.push({ s, x: cx + i * (phoneW * 0.62 + 30), y: 240 + LABEL + 560 + 40, scale: 0.62 }));
+    asidePos = { x: cx, y: 40, w: cw };
+  }
+  placed.forEach((p) => { height = Math.max(height, p.y + LABEL + phoneH * p.scale + M); });
+  if (close) height = Math.max(height, close.y + 600);
+
+  return (
+    <div data-showboard={layout} style={{ position: 'relative', width: W, height, background: t.bg, color: t.fg, fontFamily: t.font, overflow: 'hidden' }}>
+      <div style={{ position: 'absolute', left: M, top: 56, width: layout === 'closeup' ? 340 : 760 }}>
+        {kicker && <div style={{ fontSize: 14, color: t.accent, fontWeight: 700, marginBottom: 10 }}>{kicker}</div>}
+        <div style={{ fontSize: layout === 'flow' ? 64 : 56, fontWeight: 800, lineHeight: 1.05 }}>{title}</div>
+        {lede && <div style={{ fontSize: 16, lineHeight: 1.65, color: t.fg, opacity: 0.86, marginTop: 18 }}>{lede}</div>}
+      </div>
+      {lines.length > 0 && (
+        <svg width={W} height={height} style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
+          {lines.map((l, i) => (
+            <g key={i}>
+              <path d={`M${l.x1},${l.y1} C${(l.x1 + l.x2) / 2},${l.y1} ${(l.x1 + l.x2) / 2},${l.y2} ${l.x2},${l.y2}`} fill="none" stroke={t.accent} strokeWidth="2" strokeDasharray="5 5" />
+              <circle cx={l.x2} cy={l.y2} r="4" fill={t.accent} />
+              {l.via && <text x={(l.x1 + l.x2) / 2} y={(l.y1 + l.y2) / 2 - 10} textAnchor="middle" fontSize="13" fill={t.muted}>{l.via}</text>}
+            </g>
+          ))}
+        </svg>
+      )}
+      {placed.map((p, i) => <ShowboardPhone key={i} {...p} theme={t} phoneW={phoneW} phoneH={phoneH} />)}
+      {close && closeup && (
+        <div style={{ position: 'absolute', left: close.x, top: close.y, width: close.w }}>
+          <ShowboardLabel s={closeup} theme={t} width={close.w} />
+          <div style={{ width: close.w, height: 560, overflow: 'hidden', borderRadius: 18, background: t.fg === '#1B1B1B' ? '#fff' : 'rgba(255,255,255,0.06)', padding: 24 }}>
+            <div style={{ zoom: closeup.scale || 2, width: (close.w - 48) / (closeup.scale || 2) }}>{closeup.node}</div>
+          </div>
+        </div>
+      )}
+      {aside && asidePos && <div style={{ position: 'absolute', left: asidePos.x, top: asidePos.y, width: asidePos.w }}>{aside}</div>}
+      {footnote && <div style={{ position: 'absolute', left: M, bottom: 28, fontSize: 12, color: t.muted }}>{footnote}</div>}
+    </div>
+  );
+}
+
+Object.assign(window, { Showboard });
+
+const CATEGORIES = ['生活', '情绪', '学习', '技术', '办事'];
+const CAT_HINT = {
+  生活: '起居、邻里、日常琐事',
+  情绪: '倾听、安慰、陪伴说话',
+  学习: '功课、考试、陈述与方法',
+  技术: '电脑、手机、网站与工具',
+  办事: '流程、材料、窗口经验',
+};
+const DEMO_PASS = 'yuanjian';
+
+function nowLabel() { return '刚刚'; }
+
+function makeSeed() {
+  const users = {
+    jiangcheng: { id: 'jiangcheng', name: '江澄', email: 'jiangcheng@mail.com', pass: DEMO_PASS, skills: ['技术', '生活'], voice: 7, kindness: 4, weeklyInDays: 3 },
+    linxiaoman: { id: 'linxiaoman', name: '林小满', skills: ['生活', '办事'], kindness: 12, voice: 6 },
+    abei: { id: 'abei', name: '阿北', skills: ['技术'], kindness: 8, voice: 5 },
+    chenan: { id: 'chenan', name: '陈予安', skills: ['学习', '情绪'], kindness: 21, voice: 9 },
+    zhouwan: { id: 'zhouwan', name: '周晚晚', skills: ['情绪', '生活'], kindness: 5, voice: 4 },
+    heqiming: { id: 'heqiming', name: '何启明', skills: ['办事', '生活'], kindness: 16, voice: 8 },
+    suqinghe: { id: 'suqinghe', name: '苏青禾', skills: ['技术', '学习'], kindness: 9, voice: 6 },
+  };
+  const posts = [
+    { id: 'p1', type: '求助', paid: '无偿', cat: '生活', author: 'linxiaoman', title: '搬家那天，有人能在新家陪一下猫吗', body: '这周六上午要从旧出租屋搬到两个地铁站外的新家。猫很认生，搬家公司进门它就会躲。希望有人能在新家先待两小时，让它有个熟面孔。我会准备好猫粮和饮用水。', time: '今天 09:14', replies: [
+      { id: 'r1', author: 'heqiming', text: '我周末上午有空，可以过去陪。你把新家小区名发给我，我十点前到。', time: '今天 09:40' },
+      { id: 'r2', author: 'chenan', text: '如果临时找不到人，也可以先把它放在习惯的小房间，少开门，会比一直抱着稳一些。', time: '今天 10:02' },
+    ], recognized: [] },
+    { id: 'p2', type: '求助', paid: '有偿', cat: '技术', author: 'abei', title: '个人站点卡在 GitHub Actions 部署', body: '静态页已经能在本地预览，推上去之后 Action 一直停在 Deploy to Pages。日志看不太懂。如果你走过同样的坑，愿意远程看一眼，我请一杯咖啡，或按你的时间给 200 元。', budget: '预算约 200 元，或请咖啡', time: '今天 11:02', replies: [
+      { id: 'r3', author: 'suqinghe', text: '我上周刚踩过，多半是 Pages 的 branch 没选对。你先看设置里是不是还停在 main，而工作流在发 gh-pages。', time: '今天 11:31' },
+    ], recognized: [] },
+    { id: 'p3', type: '心声', paid: null, cat: '情绪', author: 'zhouwan', anonymous: true, title: '不太想让熟人看见的一句', body: '最近帮不上别人，自己的事也堆着，又觉得把这些发出来很矫情。写在这里，是因为这里的人不必认识我。', time: '昨天 22:41', replies: [
+      { id: 'r4', author: 'chenan', text: '能写下来就已经不是矫情。你要是想说得更细，我可以只听，不给建议。', time: '昨天 23:06' },
+    ], recognized: [] },
+    { id: 'p4', type: '吐槽', paid: null, cat: '生活', author: 'heqiming', title: '物业群又在转发水果团购', body: '一周三次，群消息把停水通知都顶没了。不是反对团购，是想请物业把通知和广告分开。', time: '昨天 16:20', replies: [], recognized: [] },
+    { id: 'p5', type: '求助', paid: '无偿', cat: '办事', author: 'suqinghe', title: '第一次去派出所办临时身份证，要带什么', body: '身份证丢了，下周要坐高铁。户籍不在这个城市。有人刚办过的话，想知道要带户口本还是只要报案回执。', time: '昨天 14:05', replies: [
+      { id: 'r5', author: 'heqiming', text: '我去年在本地办过。带身份证遗失报警回执和户口本复印件就够，现场再填表。建议早一点取号。', time: '昨天 14:44' },
+    ], recognized: [] },
+    { id: 'p6', type: '求助', paid: '无偿', cat: '学习', author: 'chenan', title: '论文答辩的十分钟，怎么开头比较稳', body: '文科硕士，答辩委员里有两位不太熟我的方向。想把研究问题在两分钟内讲清楚，后面再展开方法。求走过这条路的人分享开场结构。', time: '11月27日', replies: [
+      { id: 'r6', author: 'zhouwan', text: '我是先用一句「我要回答的问题是……」开场，委员会往往就会安静下来。然后才说材料和方法。', time: '11月27日' },
+    ], recognized: [] },
+    { id: 'p7', type: '心声', paid: null, cat: '情绪', author: 'zhouwan', anonymous: false, title: '今天终于把拖了三个月的电话打完了', body: '没有戏剧性，就是打完了。想记一下，免得明天又觉得自己什么都没做成。', time: '11月27日', replies: [], recognized: [] },
+    { id: 'p8', type: '求助', paid: '有偿', cat: '生活', author: 'linxiaoman', title: '求推荐能上门的膝关节护理', body: '家里老人膝关节不适，希望找过上门护理或可靠康复建议的人指一条路。可以付咨询费，也先听无偿的经验。', budget: '可付咨询费', time: '11月26日', replies: [], recognized: [] },
+    { id: 'p9', type: '求助', paid: '无偿', cat: '技术', author: 'jiangcheng', title: '家里打印机连不上这台新电脑', body: '换了笔记本之后，同一台打印机怎么也搜不到。系统是 macOS。如果有人愿意远程看一眼，我很感谢。', time: '11月26日', replies: [
+      { id: 'r7', author: 'abei', text: '先确认两者在同一个 Wi-Fi，然后到系统设置的打印机里删掉旧设备再添一次。若是 USB，换一个口再试。', time: '11月26日' },
+    ], recognized: [] },
+  ];
+  const friendRequests = [
+    { id: 'fr1', from: 'chenan', to: 'jiangcheng', text: '看到你标了技术，想请教一个很小的问题，不着急。', status: 'pending' },
+  ];
+  const friends = [
+    { a: 'jiangcheng', b: 'linxiaoman' },
+  ];
+  const chats = [
+    {
+      id: 'c-heqiming',
+      members: ['jiangcheng', 'heqiming'],
+      initiator: 'jiangcheng',
+      gate: 'waiting',
+      messages: [
+        { from: 'jiangcheng', text: '何启明你好，看到你办过临时身份证。我想问户籍不在这个城市，只有报警回执，能不能直接取号？', time: '今天 15:08' },
+      ],
+    },
+    {
+      id: 'c-linxiaoman',
+      members: ['jiangcheng', 'linxiaoman'],
+      initiator: 'jiangcheng',
+      gate: 'open',
+      messages: [
+        { from: 'jiangcheng', text: '小满你好，我周六上午可以来陪猫。大概几点比较好？', time: '今天 10:20' },
+        { from: 'linxiaoman', text: '真的吗，太好了。搬家公司约的是九点，你十点到新家就正好。我把地址和门禁发你。', time: '今天 10:28' },
+        { from: 'jiangcheng', text: '好，我十点到。有忌口吗，我顺路带点午饭。', time: '今天 10:31' },
+        { from: 'linxiaoman', text: '不用特意带。猫怕大声，到了先轻敲一下就行。谢谢你。', time: '今天 10:36' },
+      ],
+    },
+  ];
+  return { users, posts, friendRequests, friends, chats, session: null, didOnboard: false };
+}
+
+function deep(o) { return JSON.parse(JSON.stringify(o)); }
+
+function displayName(state, userId, opts) {
+  opts = opts || {};
+  if (opts.anonymous) return '匿名';
+  const u = state.users[userId];
+  return u ? u.name : '未知';
+}
+
+function isFriend(state, a, b) {
+  return state.friends.some((f) => (f.a === a && f.b === b) || (f.a === b && f.b === a));
+}
+
+function findChat(state, a, b) {
+  return state.chats.find((c) => c.members.includes(a) && c.members.includes(b));
+}
+
+function helpPostsFor(state, skills) {
+  return state.posts.filter((p) => p.type === '求助' && skills && skills.indexOf(p.cat) >= 0);
+}
+
+function applyAction(state, action) {
+  const s = deep(state);
+  const me = s.session;
+  switch (action.type) {
+    case 'LOGIN': {
+      const u = Object.values(s.users).find((x) => x.name === action.name && x.pass === action.pass);
+      if (!u) return { state, error: '账号或密码不对' };
+      s.session = u.id;
+      return { state: s, needSkills: !(u.skills && u.skills.length) };
+    }
+    case 'REGISTER': {
+      if (!action.name || !action.pass || !action.email) return { state, error: '请填写账号、密码和邮箱' };
+      if (Object.values(s.users).some((x) => x.name === action.name)) return { state, error: '这个账号已被使用' };
+      const id = 'u' + Date.now();
+      s.users[id] = { id, name: action.name, email: action.email, pass: action.pass, skills: [], voice: 0, kindness: 0, weeklyInDays: 7 };
+      s.session = id;
+      return { state: s, needSkills: true };
+    }
+    case 'SET_SKILLS': {
+      if (!me) return { state, error: '请先登录' };
+      const skills = action.skills || [];
+      if (!skills.length) return { state, error: '至少选择一项技能' };
+      const u = s.users[me];
+      const first = !(u.skills && u.skills.length);
+      u.skills = skills;
+      if (first) u.voice = 10;
+      return { state: s };
+    }
+    case 'LOGOUT':
+      s.session = null;
+      return { state: s };
+    case 'RESET':
+      return { state: makeSeed() };
+    case 'ADD_POST': {
+      if (!me) return { state, error: '请先登录' };
+      const u = s.users[me];
+      if (action.postType === '求助') {
+        if (u.voice < 1) return { state, error: '发声额不足。公开求助会用去 1 个发声额。' };
+        if (action.paid !== '无偿' && action.paid !== '有偿') return { state, error: '求助请标明无偿或有偿' };
+        u.voice -= 1;
+      }
+      const id = 'p' + Date.now();
+      s.posts.unshift({
+        id,
+        type: action.postType,
+        paid: action.postType === '求助' ? action.paid : null,
+        cat: action.cat,
+        author: me,
+        title: action.title,
+        body: action.body,
+        budget: action.paid === '有偿' ? (action.budget || '') : '',
+        anonymous: !!action.anonymous && action.postType !== '求助',
+        time: nowLabel(),
+        replies: [],
+        recognized: [],
+      });
+      return { state: s, postId: id };
+    }
+    case 'ADD_REPLY': {
+      if (!me) return { state, error: '请先登录' };
+      const p = s.posts.find((x) => x.id === action.postId);
+      if (!p) return { state, error: '帖子不在了' };
+      p.replies.push({ id: 'r' + Date.now(), author: me, text: action.text, time: nowLabel() });
+      return { state: s };
+    }
+    case 'RECOGNIZE': {
+      if (!me) return { state, error: '请先登录' };
+      const p = s.posts.find((x) => x.id === action.postId);
+      if (!p || p.author !== me) return { state, error: '只有发帖人可以认可' };
+      if (p.recognized.indexOf(action.replyId) >= 0) return { state, error: '已经认可过这条' };
+      if (p.recognized.length >= 3) return { state, error: '每帖最多认可 3 人' };
+      const reply = p.replies.find((r) => r.id === action.replyId);
+      if (!reply) return { state, error: '找不到这条建议' };
+      if (reply.author === me) return { state, error: '不能认可自己' };
+      p.recognized.push(action.replyId);
+      const helper = s.users[reply.author];
+      if (helper) {
+        helper.kindness = (helper.kindness || 0) + 1;
+        helper.voice = Math.min(10, (helper.voice || 0) + 1);
+      }
+      return { state: s };
+    }
+    case 'REQUEST_FRIEND': {
+      if (!me) return { state, error: '请先登录' };
+      if (me === action.to) return { state, error: '不能加自己' };
+      if (isFriend(s, me, action.to)) return { state, error: '已经是好友' };
+      if (s.friendRequests.some((r) => r.status === 'pending' && r.from === me && r.to === action.to)) return { state, error: '已经发过请求' };
+      s.friendRequests.unshift({ id: 'fr' + Date.now(), from: me, to: action.to, text: action.text || '', status: 'pending' });
+      return { state: s };
+    }
+    case 'ACCEPT_FRIEND': {
+      if (!me) return { state, error: '请先登录' };
+      const fr = s.friendRequests.find((r) => r.id === action.id && r.to === me && r.status === 'pending');
+      if (!fr) return { state, error: '找不到这条请求' };
+      fr.status = 'accepted';
+      s.friends.push({ a: fr.from, b: fr.to });
+      if (!findChat(s, fr.from, fr.to)) {
+        s.chats.unshift({
+          id: 'c' + Date.now(),
+          members: [fr.from, fr.to],
+          initiator: fr.from,
+          gate: fr.text ? 'waiting' : 'open',
+          messages: fr.text ? [{ from: fr.from, text: fr.text, time: nowLabel() }] : [],
+        });
+      }
+      return { state: s, peerId: fr.from };
+    }
+    case 'DECLINE_FRIEND': {
+      if (!me) return { state, error: '请先登录' };
+      const fr = s.friendRequests.find((r) => r.id === action.id && r.to === me);
+      if (fr) fr.status = 'declined';
+      return { state: s };
+    }
+    case 'SEND_MESSAGE': {
+      if (!me) return { state, error: '请先登录' };
+      const text = (action.text || '').trim();
+      if (!text) return { state, error: '请先写一句' };
+      let chat = findChat(s, me, action.peerId);
+      if (!chat) {
+        chat = { id: 'c' + Date.now(), members: [me, action.peerId], initiator: me, gate: 'waiting', messages: [] };
+        s.chats.unshift(chat);
+      }
+      if (chat.gate === 'waiting') {
+        const last = chat.messages[chat.messages.length - 1];
+        if (last && last.from === me) return { state, error: '等待对方回复后才能继续' };
+        chat.messages.push({ from: me, text, time: nowLabel() });
+        if (last && last.from !== me) chat.gate = 'open';
+        else if (!last) chat.gate = 'waiting';
+        return { state: s };
+      }
+      chat.messages.push({ from: me, text, time: nowLabel() });
+      return { state: s };
+    }
+    case 'REFILL': {
+      if (!me) return { state, error: '请先登录' };
+      const u = s.users[me];
+      u.voice = Math.min(10, (u.voice || 0) + 3);
+      u.weeklyInDays = 7;
+      return { state: s };
+    }
+    default:
+      return { state };
+  }
+}
+
+function persistState(key, state) {
+  try { localStorage.setItem(key, JSON.stringify(state)); } catch (e) {}
+}
+function loadState(key) {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return makeSeed();
+    const s = JSON.parse(raw);
+    const base = makeSeed();
+    if (!s.users || !s.posts) return base;
+    return s;
+  } catch (e) { return makeSeed(); }
+}
+
+function otherOf(chat, me) {
+  return chat.members.find((x) => x !== me);
+}
+
+function incomingRequests(state, me) {
+  return state.friendRequests.filter((r) => r.to === me && r.status === 'pending');
+}
+
+function canRecognize(state, post, reply) {
+  const me = state.session;
+  if (!me || !post || !reply) return false;
+  if (post.author !== me) return false;
+  if (reply.author === me) return false;
+  if (post.recognized.indexOf(reply.id) >= 0) return false;
+  if (post.recognized.length >= 3) return false;
+  return true;
+}
+
+function chatLockedFor(chat, me) {
+  if (!chat) return false;
+  if (chat.gate !== 'waiting') return false;
+  const last = chat.messages[chat.messages.length - 1];
+  return !!(last && last.from === me);
+}
+
+function Yj1InkTreeSvg() {
+  return (
+    <svg className="yj1-tree-ink" viewBox="0 0 390 210" width="390" height="210" aria-hidden="true">
+      <ellipse cx="70" cy="90" rx="110" ry="58" fill="#2A2722" opacity="0.08" />
+      <ellipse cx="310" cy="46" rx="96" ry="48" fill="#2A2722" opacity="0.07" />
+      <ellipse cx="200" cy="28" rx="80" ry="36" fill="#2A2722" opacity="0.05" />
+      <path d="M208 210
+        C200 168 218 146 204 114
+        C194 88 210 70 198 40
+        C188 22 196 10 190 4
+        C216 18 228 70 230 120
+        C232 158 222 188 214 210 Z" fill="#1C1A16" />
+      <path d="M204 142 C150 140 96 132 58 118" fill="none" stroke="#1C1A16" strokeWidth="4.4" strokeLinecap="round" />
+      <path d="M200 112 C148 96 112 70 72 52" fill="none" stroke="#1C1A16" strokeWidth="3.3" strokeLinecap="round" />
+      <path d="M198 78 C186 48 174 24 166 6" fill="none" stroke="#1C1A16" strokeWidth="2.8" strokeLinecap="round" />
+      <path d="M202 98 C248 76 286 46 320 28" fill="none" stroke="#1C1A16" strokeWidth="3.4" strokeLinecap="round" />
+      <path d="M206 128 C258 118 310 108 356 96" fill="none" stroke="#1C1A16" strokeWidth="3.8" strokeLinecap="round" />
+      <path d="M202 88 C230 80 258 66 284 50" fill="none" stroke="#1C1A16" strokeWidth="2.1" strokeLinecap="round" />
+      <path d="M114 86 C96 80 80 84 66 98" fill="none" stroke="#1C1A16" strokeWidth="1.6" strokeLinecap="round" />
+      <path d="M268 58 C286 50 304 54 322 66" fill="none" stroke="#1C1A16" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M198 54 C188 40 196 24 214 14" fill="none" stroke="#1C1A16" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M86 64 C74 60 62 64 52 76" fill="none" stroke="#1C1A16" strokeWidth="1.3" strokeLinecap="round" />
+      <circle cx="58" cy="118" r="1.8" fill="#1C1A16" />
+      <circle cx="72" cy="52" r="1.6" fill="#1C1A16" />
+      <circle cx="320" cy="28" r="1.6" fill="#1C1A16" />
+      <circle cx="356" cy="96" r="1.8" fill="#1C1A16" />
+    </svg>
+  );
+}
+
+const YJ1_HOOKS = [
+  { left: 42, top: 112, rotate: -11 },
+  { left: 78, top: 46, rotate: 7 },
+  { left: 162, top: 14, rotate: -4 },
+  { left: 250, top: 34, rotate: 10 },
+  { left: 318, top: 88, rotate: -7 },
+];
+
+function Yj1HangSlip({ hook, text, sub, onClick, kind, empty, decorative }) {
+  const cls = 'yj1-hang' + (kind ? ' is-' + kind : '') + (empty ? ' is-empty' : '');
+  const style = { left: hook.left, top: hook.top, transform: 'rotate(' + hook.rotate + 'deg)' };
+  const inner = (
+    <>
+      <span className="yj1-hang-string" />
+      <span className="yj1-hang-paper">
+        <b>{text}</b>
+        {sub ? <i>{sub}</i> : null}
+      </span>
+    </>
+  );
+  if (decorative) return <span className={cls} style={style} aria-hidden="true">{inner}</span>;
+  return (
+    <button type="button" className={cls} style={style} onClick={onClick}>
+      {inner}
+    </button>
+  );
+}
+
+const YJ1_ORNAMENTS = [
+  { hook: YJ1_HOOKS[1], kind: 'help', text: '愿' },
+  { hook: YJ1_HOOKS[2], kind: 'voice', text: '言' },
+  { hook: YJ1_HOOKS[3], kind: 'help', text: '安' },
+  { hook: YJ1_HOOKS[4], kind: 'voice', text: '心' },
+];
+
+function Yj1WishTree({ posts, onOpen, onWrite, compact }) {
+  const shown = (posts || []).slice(0, 4);
+  const showOrnaments = compact && shown.length === 0 && !onWrite;
+  return (
+    <div className={'yj1-tree' + (compact ? ' is-compact' : '')}>
+      <Yj1InkTreeSvg />
+      {shown.map((p, i) => (
+        <Yj1HangSlip
+          key={p.id}
+          hook={YJ1_HOOKS[i]}
+          kind={p.type === '求助' ? 'help' : 'voice'}
+          text={p.title.slice(0, 4)}
+          sub={p.type}
+          onClick={() => onOpen && onOpen(p.id)}
+        />
+      ))}
+      {onWrite && (
+        <Yj1HangSlip
+          hook={YJ1_HOOKS[YJ1_HOOKS.length - 1]}
+          kind="write"
+          text="写一帖"
+          onClick={onWrite}
+        />
+      )}
+      {showOrnaments && YJ1_ORNAMENTS.map((o, i) => (
+        <Yj1HangSlip key={'orn-' + i} hook={o.hook} kind={o.kind} text={o.text} decorative />
+      ))}
+    </div>
+  );
+}
+
+function Yj1VoiceQuota({ n, cap }) {
+  const c = cap || 10;
+  const left = typeof n === 'number' ? n : 0;
+  return (
+    <div className="yj1-quota" aria-label={'发声额 ' + left + ' / ' + c}>
+      <div className="yj1-quota-row">
+        {Array.from({ length: c }).map((_, i) => (
+          <span key={i} className={'yj1-quota-slip' + (i < left ? ' is-left' : ' is-used')} />
+        ))}
+      </div>
+      <p className="yj1-quota-lab">还能写 {left} 帖</p>
+    </div>
+  );
+}
+
+function Yj1EmptyTree({ text }) {
+  return (
+    <div className="yj1-empty-tree">
+      <svg viewBox="0 0 220 120" width="180" height="98" aria-hidden="true">
+        <path d="M112 118 C108 88 118 66 110 40 C106 24 114 16 108 6" fill="none" stroke="#1C1A16" strokeWidth="4" strokeLinecap="round" />
+        <path d="M110 52 C80 48 54 44 28 40" fill="none" stroke="#1C1A16" strokeWidth="2.4" strokeLinecap="round" />
+        <path d="M111 36 C140 30 168 22 196 18" fill="none" stroke="#1C1A16" strokeWidth="2.2" strokeLinecap="round" />
+        <line x1="50" y1="42" x2="50" y2="58" stroke="#1C1A16" strokeWidth="0.8" />
+        <rect x="44" y="58" width="12" height="22" fill="#C44738" />
+        <line x1="168" y1="24" x2="168" y2="42" stroke="#1C1A16" strokeWidth="0.8" />
+        <rect x="162" y="42" width="12" height="22" fill="#C44738" />
+      </svg>
+      <p>{text}</p>
+    </div>
+  );
+}
+
+function yj1NeedLogin(session, onGate, actionLabel) {
+  if (session) return false;
+  onGate(actionLabel || '继续');
+  return true;
+}
+
+function Yj1Stamp({ n, label }) {
+  return (
+    <span className="yj1-stamp" title={label || '善心'}>
+      <b>善</b>
+      <i>{n}</i>
+    </span>
+  );
+}
+
+function Yj1Tag({ children, active, onClick }) {
+  return (
+    <button type="button" className={'yj1-tag' + (active ? ' is-on' : '')} onClick={onClick}>{children}</button>
+  );
+}
+
+function Yj1Banner({ gate, onLogin, onClose }) {
+  if (!gate) return null;
+  return (
+    <div className="yj1-gate">
+      <div className="yj1-gate-card">
+        <p className="yj1-gate-k">需要先进入</p>
+        <p className="yj1-gate-t">登录之后，才能{gate}。</p>
+        <p className="yj1-gate-d">游客可以读帖。开口、应一声、加好友或写信，都要有一个账号。</p>
+        <button type="button" className="yj1-btn" onClick={onLogin}>去登录</button>
+        <button type="button" className="yj1-btn-ghost" onClick={onClose}>先继续读</button>
+      </div>
+    </div>
+  );
+}
+
+function Yj1Toast({ text, onClose }) {
+  React.useEffect(() => {
+    if (!text) return undefined;
+    const t = setTimeout(() => onClose(), 2200);
+    return () => clearTimeout(t);
+  }, [text]);
+  if (!text) return null;
+  return (
+    <button type="button" className="yj1-toast" onClick={onClose}>{text}</button>
+  );
+}
+
+function Yj1Tab({ tab, onTab, session, onLogin }) {
+  const items = session
+    ? [['feed', '读帖'], ['help', '可应'], ['inbox', '来信'], ['me', '我的']]
+    : [['feed', '读帖'], ['login', '登录']];
+  return (
+    <nav className={"yj1-tab" + (session ? "" : " is-two")}>
+      {items.map(([id, label]) => (
+        <button
+          key={id}
+          type="button"
+          className={tab === id ? 'is-on' : ''}
+          onClick={() => {
+            if (id === 'login') onLogin();
+            else onTab(id);
+          }}
+        >{label}</button>
+      ))}
+    </nav>
+  );
+}
+
+function Yj1AuthorLine({ state, post }) {
+  const u = post.anonymous ? null : state.users[post.author];
+  return (
+    <div className="yj1-by">
+      <span className="yj1-by-name">{post.anonymous ? '匿名' : (u ? u.name : '')}</span>
+      {u && <Yj1Stamp n={u.kindness} />}
+      {u && u.skills && u.skills.length > 0 && (
+        <span className="yj1-by-sk">{u.skills.join('  ')}</span>
+      )}
+    </div>
+  );
+}
+
+function Yj1PostBlock({ state, post, onOpen }) {
+  return (
+    <article className={'yj1-post' + (post.type === '求助' ? ' is-help' : ' is-voice')} onClick={() => onOpen(post.id)} role="button">
+      <header className="yj1-post-hd">
+        <span className="yj1-label">{post.cat}</span>
+        <span className="yj1-type">{post.type}{post.paid ? '  ' + post.paid : ''}</span>
+        <span className="yj1-time">{post.time}</span>
+      </header>
+      <h2 className="yj1-title">{post.title}</h2>
+      <p className="yj1-body">{post.body}</p>
+      {post.budget ? <p className="yj1-budget">有偿说明：{post.budget}</p> : null}
+      <Yj1AuthorLine state={state} post={post} />
+    </article>
+  );
+}
+
+function Yj1Filters({ type, cat, onType, onCat }) {
+  return (
+    <div className="yj1-filters">
+      <div className="yj1-row">
+        {[['全部', ''], ['求助', '求助'], ['心声', '心声'], ['吐槽', '吐槽']].map(([lab, val]) => (
+          <Yj1Tag key={lab} active={type === val} onClick={() => onType(val)}>{lab}</Yj1Tag>
+        ))}
+      </div>
+      <div className="yj1-row">
+        <Yj1Tag active={!cat} onClick={() => onCat('')}>不限门类</Yj1Tag>
+        {CATEGORIES.map((c) => (
+          <Yj1Tag key={c} active={cat === c} onClick={() => onCat(c)}>{c}</Yj1Tag>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Yj1Feed({ state, onOpen, onCompose, type, cat, onType, onCat }) {
+  const me = state.session ? state.users[state.session] : null;
+  const list = state.posts.filter((p) => (!type || p.type === type) && (!cat || p.cat === cat));
+  return (
+    <div className="yj1-col">
+      <header className="yj1-hero">
+        <div className="yj1-hero-bar">
+          <div>
+            <p className="yj1-brand">愿笺</p>
+            <p className="yj1-lede">{me ? '把要说的话，写成一帖，系到树上。' : '先读树上的笺。要开口，再进入。'}</p>
+          </div>
+        </div>
+        <Yj1WishTree posts={list} onOpen={onOpen} onWrite={onCompose} />
+        {me ? <Yj1VoiceQuota n={me.voice} /> : <p className="yj1-quota-lab yj1-quota-guest">游客可以读笺，系上去需要登录。</p>}
+      </header>
+      <Yj1Filters type={type} cat={cat} onType={onType} onCat={onCat} />
+      <div className="yj1-scroll yj1-slip-list">
+        {list.length === 0 && <Yj1EmptyTree text="这根枝上还没有笺。换一个门类，或自己写一帖系上去。" />}
+        {list.map((p) => <Yj1PostBlock key={p.id} state={state} post={p} onOpen={onOpen} />)}
+      </div>
+    </div>
+  );
+}
+
+function Yj1Login({ mode, onToggle, onSubmit, error }) {
+  const [name, setName] = React.useState('');
+  const [pass, setPass] = React.useState('');
+  const [email, setEmail] = React.useState('');
+  const isReg = mode === 'register';
+  return (
+    <div className="yj1-col yj1-pad yj1-auth">
+      <Yj1WishTree compact posts={[]} />
+      <p className="yj1-brand yj1-brand-lg">愿笺</p>
+      <h1 className="yj1-h">{isReg ? '记下一个入口' : '进入这棵树下'}</h1>
+      <p className="yj1-lede">{isReg ? '账号、密码，再留一个邮箱，方便以后找回。' : '用账号和密码进入。第一版没有短信，也没有微信。'}</p>
+      <form className="yj1-form" onSubmit={(e) => { e.preventDefault(); onSubmit({ name, pass, email }); }}>
+        <label>账号<input value={name} onChange={(e) => setName(e.target.value)} autoComplete="username" /></label>
+        <label>密码<input type="password" value={pass} onChange={(e) => setPass(e.target.value)} autoComplete={isReg ? 'new-password' : 'current-password'} /></label>
+        {isReg && <label>邮箱<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" /></label>}
+        {error && <p className="yj1-err">{error}</p>}
+        <button type="submit" className="yj1-btn">{isReg ? '注册并选择技能' : '进入'}</button>
+      </form>
+      <button type="button" className="yj1-btn-ghost" onClick={onToggle}>{isReg ? '已有账号，改为进入' : '没有账号，去注册'}</button>
+      {!isReg && (
+        <p className="yj1-hint">演示账号：江澄，密码 yuanjian。进入后可以直接认可读帖、应帖和写信。</p>
+      )}
+    </div>
+  );
+}
+
+function Yj1Skills({ state, onSave, error }) {
+  const me = state.users[state.session] || { skills: [] };
+  const [skills, setSkills] = React.useState(me.skills || []);
+  const toggle = (c) => setSkills((xs) => xs.indexOf(c) >= 0 ? xs.filter((x) => x !== c) : xs.concat(c));
+  const first = !(me.skills && me.skills.length);
+  return (
+    <div className="yj1-col yj1-pad">
+      <p className="yj1-brand">愿笺</p>
+      <h1 className="yj1-h">{first ? '先选你会的事' : '修订技能'}</h1>
+      <p className="yj1-lede">{first ? '选完之后，你会得到 10 个发声额。公开求助每帖用去 1 个。' : '「可应」会按这些技能为你收帖。'}</p>
+      <div className="yj1-skill-grid">
+        {CATEGORIES.map((c) => (
+          <button type="button" key={c} className={'yj1-skill' + (skills.indexOf(c) >= 0 ? ' is-on' : '')} onClick={() => toggle(c)}>
+            <b>{c}</b>
+            <span>{CAT_HINT[c]}</span>
+          </button>
+        ))}
+      </div>
+      {error && <p className="yj1-err">{error}</p>}
+      <button type="button" className="yj1-btn" onClick={() => onSave(skills)}>{first ? '领 10 个发声额' : '保存'}</button>
+    </div>
+  );
+}
+
+function Yj1Compose({ state, onSubmit, onClose, error }) {
+  const me = state.users[state.session];
+  const [postType, setPostType] = React.useState('求助');
+  const [paid, setPaid] = React.useState('无偿');
+  const [cat, setCat] = React.useState('生活');
+  const [title, setTitle] = React.useState('');
+  const [body, setBody] = React.useState('');
+  const [budget, setBudget] = React.useState('');
+  const [anonymous, setAnonymous] = React.useState(false);
+  const cost = postType === '求助' ? 1 : 0;
+  return (
+    <div className="yj1-col">
+      <header className="yj1-top">
+        <button type="button" className="yj1-back" onClick={onClose}>返回</button>
+        <p className="yj1-brand">系一帖</p>
+        <span className="yj1-top-slip" aria-hidden="true">笺</span>
+      </header>
+      <div className="yj1-scroll yj1-pad yj1-compose-sheet">
+        <p className="yj1-lede">{cost ? ('把求助系上树，要用去 1 个发声额。你现在有 ' + me.voice + ' 个，系完后剩 ' + Math.max(0, me.voice - 1) + ' 个。') : '吐槽和心声不消耗发声额，也可以系上去。'}</p>
+        <div className="yj1-row">
+          {['求助', '心声', '吐槽'].map((t) => <Yj1Tag key={t} active={postType === t} onClick={() => setPostType(t)}>{t}</Yj1Tag>)}
+        </div>
+        {postType === '求助' && (
+          <div className="yj1-row">
+            <Yj1Tag active={paid === '无偿'} onClick={() => setPaid('无偿')}>无偿</Yj1Tag>
+            <Yj1Tag active={paid === '有偿'} onClick={() => setPaid('有偿')}>有偿（只备注预算，不收款）</Yj1Tag>
+          </div>
+        )}
+        <div className="yj1-row">
+          {CATEGORIES.map((c) => <Yj1Tag key={c} active={cat === c} onClick={() => setCat(c)}>{c}</Yj1Tag>)}
+        </div>
+        <form className="yj1-form" onSubmit={(e) => { e.preventDefault(); onSubmit({ postType, paid, cat, title, body, budget, anonymous }); }}>
+          <label>标题<input value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={40} placeholder="一句话把事情说清" /></label>
+          <label>正文<textarea value={body} onChange={(e) => setBody(e.target.value)} required rows={7} placeholder="把你希望对方知道的写在这里。" /></label>
+          {postType === '求助' && paid === '有偿' && (
+            <label>预算备注<input value={budget} onChange={(e) => setBudget(e.target.value)} placeholder="例如：请咖啡，或 200 元" /></label>
+          )}
+          {postType !== '求助' && (
+            <label className="yj1-check"><input type="checkbox" checked={anonymous} onChange={(e) => setAnonymous(e.target.checked)} /> 匿名发表</label>
+          )}
+          {error && <p className="yj1-err">{error}</p>}
+          <button type="submit" className="yj1-btn" disabled={cost && me.voice < 1}>{cost && me.voice < 1 ? '发声额不足' : '把这一帖系上'}</button>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+function Yj1Detail({ state, postId, onBack, onReply, onRecognize, onFriend, onChat, dispatchToast }) {
+  const post = state.posts.find((p) => p.id === postId);
+  const me = state.session;
+  const [text, setText] = React.useState('');
+  const [openFriend, setOpenFriend] = React.useState(false);
+  const [hello, setHello] = React.useState('');
+  if (!post) return <div className="yj1-pad"><p>这帖已经不在了。</p><button className="yj1-back" onClick={onBack}>返回</button></div>;
+  const author = state.users[post.author];
+  const isMine = me && post.author === me;
+  const canAdd = me && !isMine && !post.anonymous && author && !isFriend(state, me, author.id);
+  return (
+    <div className="yj1-col">
+      <header className="yj1-top">
+        <button type="button" className="yj1-back" onClick={onBack}>返回</button>
+        <p className="yj1-brand">读帖</p>
+        <span />
+      </header>
+      <div className="yj1-scroll">
+        <article className={'yj1-post yj1-post-full' + (post.type === '求助' ? ' is-help' : ' is-voice')}>
+          <header className="yj1-post-hd">
+            <span className="yj1-label">{post.cat}</span>
+            <span className="yj1-type">{post.type}{post.paid ? '  ' + post.paid : ''}</span>
+            <span className="yj1-time">{post.time}</span>
+          </header>
+          <h1 className="yj1-title yj1-title-lg">{post.title}</h1>
+          <p className="yj1-body">{post.body}</p>
+          {post.budget ? <p className="yj1-budget">有偿说明：{post.budget}</p> : null}
+          <Yj1AuthorLine state={state} post={post} />
+          <div className="yj1-actions">
+            {canAdd && <button type="button" className="yj1-btn-ghost" onClick={() => setOpenFriend(true)}>加为好友</button>}
+            {me && !isMine && !post.anonymous && author && isFriend(state, me, author.id) && (
+              <button type="button" className="yj1-btn-ghost" onClick={() => onChat(author.id)}>写信</button>
+            )}
+          </div>
+        </article>
+        <section className="yj1-replies">
+          <h2 className="yj1-sec">回复 {post.replies.length ? post.replies.length : '尚无'}　已认可 {post.recognized.length}/3</h2>
+          {post.replies.map((r) => {
+            const ru = state.users[r.author];
+            const ok = post.recognized.indexOf(r.id) >= 0;
+            return (
+              <div key={r.id} className={'yj1-reply' + (ok ? ' is-ok' : '')}>
+                <div className="yj1-by">
+                  <span className="yj1-by-name">{ru ? ru.name : ''}</span>
+                  {ru && <Yj1Stamp n={ru.kindness} />}
+                  <span className="yj1-time">{r.time}</span>
+                </div>
+                <p className="yj1-body">{r.text}</p>
+                {ok && <p className="yj1-ok">已认可。对方得到 1 个善心，并恢复 1 个发声额。</p>}
+                {canRecognize(state, post, r) && (
+                  <button type="button" className="yj1-btn-sm" onClick={() => onRecognize(r.id)}>认可这则建议</button>
+                )}
+              </div>
+            );
+          })}
+        </section>
+      </div>
+      <form className="yj1-composer yj1-reply-dock" onSubmit={(e) => { e.preventDefault(); if (!text.trim()) return; onReply(text.trim()); setText(''); }}>
+        <label>写一条建议或安慰<textarea value={text} onChange={(e) => setText(e.target.value)} rows={2} placeholder={me ? '把你能做的、或想说的写下。' : '登录后才能回复。'} /></label>
+        <button type="submit">送出回复</button>
+      </form>
+      {openFriend && (
+        <div className="yj1-gate">
+          <div className="yj1-gate-card">
+            <p className="yj1-gate-t">向{author.name}发出好友请求</p>
+            <p className="yj1-gate-d">可以附一句开场白。对方同意后，这句会成为你先送出的第一条私信，需等对方回复才能继续写。</p>
+            <textarea className="yj1-inline" value={hello} onChange={(e) => setHello(e.target.value)} rows={3} placeholder="可选，一句就好" />
+            <button type="button" className="yj1-btn" onClick={() => { onFriend(author.id, hello); setOpenFriend(false); }}>发出请求</button>
+            <button type="button" className="yj1-btn-ghost" onClick={() => setOpenFriend(false)}>取消</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Yj1Help({ state, onOpen }) {
+  const me = state.users[state.session];
+  const list = me ? helpPostsFor(state, me.skills) : [];
+  return (
+    <div className="yj1-col">
+      <header className="yj1-top">
+        <div>
+          <p className="yj1-brand">可应之帖</p>
+          <p className="yj1-lede">按你的技能收来，像从树上取下你能应的那几帖。你现在会：{me ? me.skills.join('、') : '尚未选择'}。</p>
+        </div>
+      </header>
+      <div className="yj1-scroll yj1-slip-list">
+        {list.length === 0 && <Yj1EmptyTree text="暂时没有与你技能相符的求助。这根枝是空的，可以先去读帖，或修订技能。" />}
+        {list.map((p) => <Yj1PostBlock key={p.id} state={state} post={p} onOpen={onOpen} />)}
+      </div>
+    </div>
+  );
+}
+
+function Yj1Inbox({ state, onChat, onAccept, onDecline }) {
+  const me = state.session;
+  const reqs = incomingRequests(state, me);
+  const chats = state.chats.filter((c) => c.members.indexOf(me) >= 0);
+  return (
+    <div className="yj1-col">
+      <header className="yj1-top">
+        <div>
+          <p className="yj1-brand">来信</p>
+          <p className="yj1-lede">先回一笺，路才打开。</p>
+        </div>
+      </header>
+      <div className="yj1-scroll">
+        {reqs.length > 0 && <h2 className="yj1-sec">待处理的好友请求</h2>}
+        {reqs.map((r) => {
+          const u = state.users[r.from];
+          return (
+            <div key={r.id} className="yj1-letter">
+              <p className="yj1-by-name">{u ? u.name : ''}想加你为好友</p>
+              {r.text && <p className="yj1-body">「{r.text}」</p>}
+              <div className="yj1-actions">
+                <button type="button" className="yj1-btn-sm" onClick={() => onAccept(r.id)}>接受</button>
+                <button type="button" className="yj1-btn-ghost" onClick={() => onDecline(r.id)}>忽略</button>
+              </div>
+            </div>
+          );
+        })}
+        <h2 className="yj1-sec">往来</h2>
+        {chats.length === 0 && <p className="yj1-empty">还没有私信。</p>}
+        {chats.map((c) => {
+          const peer = state.users[otherOf(c, me)];
+          const last = c.messages[c.messages.length - 1];
+          const locked = chatLockedFor(c, me);
+          const waitingYou = c.gate === 'waiting' && last && last.from !== me;
+          return (
+            <button type="button" key={c.id} className="yj1-letter yj1-letter-btn" onClick={() => onChat(peer.id)}>
+              <span className="yj1-by-name">{peer ? peer.name : ''}</span>
+              {locked && <span className="yj1-pill">等待对方回笔</span>}
+              {waitingYou && <span className="yj1-pill yj1-pill-ink">等你回笔</span>}
+              <p className="yj1-body">{last ? last.text : '还没有句子'}</p>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function Yj1Chat({ state, peerId, onBack, onSend, error }) {
+  const me = state.session;
+  const peer = state.users[peerId];
+  const chat = findChat(state, me, peerId);
+  const [text, setText] = React.useState('');
+  const locked = chat ? chatLockedFor(chat, me) : false;
+  const msgs = chat ? chat.messages : [];
+  return (
+    <div className="yj1-col">
+      <header className="yj1-top">
+        <button type="button" className="yj1-back" onClick={onBack}>返回</button>
+        <p className="yj1-brand">{peer ? peer.name : '私信'}</p>
+        <span />
+      </header>
+      <div className="yj1-scroll yj1-chat">
+        {msgs.length === 0 && <p className="yj1-empty">还没有句子。你可以先写一条，然后等待回复。</p>}
+        {msgs.map((m, i) => (
+          <div key={i} className={'yj1-msg' + (m.from === me ? ' is-mine' : '')}>
+            <p className="yj1-msg-meta">{m.from === me ? '去信' : '来信'}　{m.time}</p>
+            <p className="yj1-body">{m.text}</p>
+          </div>
+        ))}
+      </div>
+      <form className="yj1-composer" onSubmit={(e) => { e.preventDefault(); if (locked || !text.trim()) return; onSend(text.trim()); setText(''); }}>
+        {locked && <p className="yj1-lock">你已先系上一笺。等{peer ? peer.name : '对方'}回笔之前，不能再写。</p>}
+        {error && <p className="yj1-err">{error}</p>}
+        <div className="yj1-composer-row">
+          <input value={text} disabled={locked} onChange={(e) => setText(e.target.value)} placeholder={locked ? '输入已锁定' : '写一句，送给对方'} />
+          <button type="submit" disabled={locked}>送出</button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+function Yj1Profile({ state, onSkills, onRefill, onLogout, onReset }) {
+  const me = state.users[state.session];
+  if (!me) return null;
+  return (
+    <div className="yj1-col">
+      <header className="yj1-top">
+        <div>
+          <p className="yj1-brand">我的</p>
+          <p className="yj1-lede">一页关于你还剩多少开口，以及你帮过的人。</p>
+        </div>
+      </header>
+      <div className="yj1-scroll yj1-pad">
+        <h1 className="yj1-name">{me.name}</h1>
+        <Yj1VoiceQuota n={me.voice} />
+        <div className="yj1-nums">
+          <div>
+            <b>{me.voice}</b>
+            <span>发声额</span>
+          </div>
+          <div>
+            <b>{me.kindness}</b>
+            <span>善心</span>
+          </div>
+        </div>
+        <p className="yj1-lede">{me.weeklyInDays} 天后将恢复 3 个发声额，上限 10。红笺还剩多少，就是你还能公开求助几次。善心只增不减，是盖在人名旁的印。</p>
+        <button type="button" className="yj1-link" onClick={onRefill}>模拟一周过去了</button>
+        <h2 className="yj1-sec">技能</h2>
+        <div className="yj1-row">{(me.skills || []).map((c) => <span key={c} className="yj1-tag is-on">{c}</span>)}</div>
+        <button type="button" className="yj1-link" onClick={onSkills}>修订技能</button>
+        <h2 className="yj1-sec">账号</h2>
+        <p className="yj1-body">邮箱 {me.email || '未填写'}。密码只保存在这台设备的浏览器里。</p>
+        <div className="yj1-actions">
+          <button type="button" className="yj1-link" onClick={onLogout}>退出登录</button>
+          <button type="button" className="yj1-link" onClick={onReset}>重置演示数据</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Yj1Phone({ initial, persistKey, preset, screenBg }) {
+  const [state, setState] = React.useState(() => {
+    if (preset && preset.state) return deep(preset.state);
+    if (persistKey) return loadState(persistKey);
+    const s = makeSeed();
+    if (preset && preset.session) s.session = preset.session;
+    return s;
+  });
+  React.useEffect(() => { if (persistKey) persistState(persistKey, state); }, [state, persistKey]);
+
+  const [nav, setNav] = React.useState(initial || { name: 'feed' });
+  const [type, setType] = React.useState(preset && preset.type || '');
+  const [cat, setCat] = React.useState(preset && preset.cat || '');
+  const [gate, setGate] = React.useState(null);
+  const [toast, setToast] = React.useState('');
+  const [formErr, setFormErr] = React.useState('');
+  const [authMode, setAuthMode] = React.useState('login');
+
+  const go = (next) => { setFormErr(''); setNav(next); };
+  const dispatch = (action) => {
+    const r = applyAction(state, action);
+    if (r.error) { setFormErr(r.error); setToast(r.error); return r; }
+    setState(r.state);
+    setFormErr('');
+    setToast('');
+    return r;
+  };
+  const need = (label) => yj1NeedLogin(state.session, setGate, label);
+
+  const tab = (['feed', 'help', 'inbox', 'me'].indexOf(nav.name) >= 0) ? nav.name : (
+    nav.name === 'detail' || nav.name === 'compose' ? 'feed' :
+    nav.name === 'chat' ? 'inbox' :
+    nav.name === 'skills' ? 'me' : 'feed'
+  );
+
+  let body = null;
+  if (nav.name === 'login' || nav.name === 'register') {
+    body = (
+      <Yj1Login
+        mode={nav.name}
+        error={formErr}
+        onToggle={() => go({ name: nav.name === 'login' ? 'register' : 'login' })}
+        onSubmit={(f) => {
+          const r = dispatch(nav.name === 'register'
+            ? { type: 'REGISTER', name: f.name, pass: f.pass, email: f.email }
+            : { type: 'LOGIN', name: f.name, pass: f.pass });
+          if (r.error) return;
+          if (r.needSkills) go({ name: 'skills' });
+          else go({ name: 'feed' });
+        }}
+      />
+    );
+  } else if (nav.name === 'skills') {
+    body = <Yj1Skills state={state} error={formErr} onSave={(skills) => { const r = dispatch({ type: 'SET_SKILLS', skills }); if (!r.error) go({ name: 'feed' }); }} />;
+  } else if (nav.name === 'compose') {
+    body = (
+      <Yj1Compose
+        state={state}
+        error={formErr}
+        onClose={() => go({ name: 'feed' })}
+        onSubmit={(f) => { const r = dispatch({ type: 'ADD_POST', ...f }); if (!r.error) go({ name: 'detail', postId: r.postId }); }}
+      />
+    );
+  } else if (nav.name === 'detail') {
+    body = (
+      <Yj1Detail
+        state={state}
+        postId={nav.postId}
+        onBack={() => go({ name: 'feed' })}
+        onReply={(text) => { if (need('回复')) return; dispatch({ type: 'ADD_REPLY', postId: nav.postId, text }); }}
+        onRecognize={(replyId) => dispatch({ type: 'RECOGNIZE', postId: nav.postId, replyId })}
+        onFriend={(to, text) => { const r = dispatch({ type: 'REQUEST_FRIEND', to, text }); if (!r.error) setToast('请求已送出'); }}
+        onChat={(peerId) => go({ name: 'chat', peerId })}
+      />
+    );
+  } else if (nav.name === 'help') {
+    body = <Yj1Help state={state} onOpen={(postId) => go({ name: 'detail', postId })} />;
+  } else if (nav.name === 'inbox') {
+    body = (
+      <Yj1Inbox
+        state={state}
+        onChat={(peerId) => go({ name: 'chat', peerId })}
+        onAccept={(id) => { const r = dispatch({ type: 'ACCEPT_FRIEND', id }); if (r.peerId) go({ name: 'chat', peerId: r.peerId }); }}
+        onDecline={(id) => dispatch({ type: 'DECLINE_FRIEND', id })}
+      />
+    );
+  } else if (nav.name === 'chat') {
+    body = (
+      <Yj1Chat
+        state={state}
+        peerId={nav.peerId}
+        error={formErr}
+        onBack={() => go({ name: 'inbox' })}
+        onSend={(text) => dispatch({ type: 'SEND_MESSAGE', peerId: nav.peerId, text })}
+      />
+    );
+  } else if (nav.name === 'me') {
+    body = (
+      <Yj1Profile
+        state={state}
+        onSkills={() => go({ name: 'skills' })}
+        onRefill={() => { dispatch({ type: 'REFILL' }); setToast('已模拟一周，发声额已按规则恢复'); }}
+        onLogout={() => { dispatch({ type: 'LOGOUT' }); go({ name: 'feed' }); }}
+        onReset={() => { const r = dispatch({ type: 'RESET' }); setState(makeSeed()); go({ name: 'feed' }); setToast('演示数据已重置'); }}
+      />
+    );
+  } else {
+    body = (
+      <Yj1Feed
+        state={state}
+        type={type}
+        cat={cat}
+        onType={setType}
+        onCat={setCat}
+        onOpen={(postId) => go({ name: 'detail', postId })}
+        onCompose={() => { if (need('写一帖')) return; go({ name: 'compose' }); }}
+      />
+    );
+  }
+
+  const showTab = ['feed', 'help', 'inbox', 'me'].indexOf(nav.name) >= 0;
+
+  return (
+    <IosFrame width={390} height={844} time="9:41" battery={84} screenBg={screenBg || '#EFE6D6'}>
+      <div className="yj1-app">
+        {body}
+        {showTab && (
+          <Yj1Tab
+            tab={tab}
+            session={state.session}
+            onLogin={() => go({ name: 'login' })}
+            onTab={(id) => {
+              if (!state.session && (id === 'help' || id === 'inbox' || id === 'me')) { setGate('使用这一页'); return; }
+              go({ name: id });
+            }}
+          />
+        )}
+        <Yj1Banner gate={gate} onLogin={() => { setGate(null); go({ name: 'login' }); }} onClose={() => setGate(null)} />
+        <Yj1Toast text={toast} onClose={() => setToast('')} />
+      </div>
+    </IosFrame>
+  );
+}
+
+function Yj1Board() {
+  const theme = {
+    bg: '#E8E0D0',
+    fg: '#1C1A16',
+    muted: '#5C564C',
+    accent: '#A83B2C',
+    font: '"Noto Serif SC", "Newsreader", serif',
+  };
+  const logged = { session: 'jiangcheng' };
+  const screens = [
+    { id: 'feed', label: '游客读帖', note: '先读，不登录也能把字看完', main: true, node: <Yj1Phone preset={{}} initial={{ name: 'feed' }} /> },
+    { id: 'detail', label: '一帖详情', note: '认可建议，善心盖在人名旁', node: <Yj1Phone preset={logged} initial={{ name: 'detail', postId: 'p1' }} /> },
+    { id: 'help', label: '可应之帖', note: '按技能收下与你有关的求助', node: <Yj1Phone preset={logged} initial={{ name: 'help' }} /> },
+    { id: 'me', label: '发声额与善心', note: '还能开口几次，一周后如何恢复', node: <Yj1Phone preset={logged} initial={{ name: 'me' }} /> },
+    { id: 'chat', label: '等待回笔', note: '先送出一条，输入框被锁住', node: <Yj1Phone preset={logged} initial={{ name: 'chat', peerId: 'heqiming' }} /> },
+    { id: 'inbox', label: '好友请求', note: '陈予安的开场白等你接受', node: <Yj1Phone preset={logged} initial={{ name: 'inbox' }} /> },
+  ];
+  return (
+    <div>
+      <Showboard
+        layout="hero"
+        theme={theme}
+        title="愿笺"
+        kicker="愿笺 · 一帖一书"
+        lede="把要说的话写成一帖，系到树上。红笺是开口，水墨是纸与枝。发声额是还能系几帖，善心是盖在人名旁的朱印。"
+        screens={screens}
+        phoneW={414}
+        phoneH={868}
+        footnote="每台手机都可以点。若要走完登录、写帖和私信的全程，打开上方「单机完整体验」。演示账号 江澄 / yuanjian"
+      />
+    </div>
+  );
+}
+
+function Yj1Root() {
+  const params = new URLSearchParams(location.search);
+  const shot = params.get('shot');
+  const solo = params.get('app') === '1' || !!shot || window.innerWidth <= 500;
+  const map = {
+    guest: { name: 'feed' },
+    feed: { name: 'feed' },
+    login: { name: 'login' },
+    register: { name: 'register' },
+    skills: { name: 'skills' },
+    compose: { name: 'compose' },
+    detail: { name: 'detail', postId: params.get('id') || 'p2' },
+    help: { name: 'help' },
+    profile: { name: 'me' },
+    me: { name: 'me' },
+    friends: { name: 'inbox' },
+    inbox: { name: 'inbox' },
+    chat: { name: 'chat', peerId: params.get('peer') || 'heqiming' },
+    chatopen: { name: 'chat', peerId: 'linxiaoman' },
+  };
+  if (solo) {
+    const initial = map[shot] || { name: 'feed' };
+    const preset = (shot === 'guest' || shot === 'login' || shot === 'register' || !shot)
+      ? (shot === 'login' || shot === 'register' || shot === 'guest' ? {} : { session: 'jiangcheng' })
+      : { session: shot === 'skills' && params.get('fresh') ? null : 'jiangcheng' };
+    // For app=1 full experience, use persist and start as guest unless already logged in
+    const persist = shot ? null : 'yuanjian-dir1-ink';
+    const presetForSolo = shot ? (
+      shot === 'guest' || shot === 'login' || shot === 'register' ? {} : { session: 'jiangcheng' }
+    ) : undefined;
+    return (
+      <div className={'yj1-solo' + (shot ? ' is-shot' : '')}>
+        <Yj1Phone initial={initial} persistKey={persist} preset={presetForSolo} />
+        {!shot && (
+          <div className="yj1-solo-note">
+            <p>愿笺 · 单机完整体验。演示账号 江澄，密码 yuanjian。</p>
+            <p><a href="index.html">返回展示板</a></p>
+          </div>
+        )}
+      </div>
+    );
+  }
+  return (
+    <div className="yj1-boardpage">
+      <div className="yj1-boardbar">
+        <div>
+          <strong>愿笺</strong>
+          <span>方向一 · 一帖一书</span>
+        </div>
+        <a className="yj1-bar-link" href="index.html?app=1">单机完整体验</a>
+      </div>
+      <Yj1Board />
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<Yj1Root />);
+
+  </script>
+</body>
+</html>

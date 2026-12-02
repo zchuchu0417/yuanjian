@@ -1,0 +1,4 @@
+.DS_Store
+.beacon/
+*.token
+publish.json

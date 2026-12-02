@@ -1,0 +1,691 @@
+function yj1NeedLogin(session, onGate, actionLabel) {
+  if (session) return false;
+  onGate(actionLabel || '继续');
+  return true;
+}
+
+function Yj1Stamp({ n, label }) {
+  return (
+    <span className="yj1-stamp" title={label || '善心'}>
+      <b>善</b>
+      <i>{n}</i>
+    </span>
+  );
+}
+
+function Yj1Tag({ children, active, onClick }) {
+  return (
+    <button type="button" className={'yj1-tag' + (active ? ' is-on' : '')} onClick={onClick}>{children}</button>
+  );
+}
+
+function Yj1Banner({ gate, onLogin, onClose }) {
+  if (!gate) return null;
+  return (
+    <div className="yj1-gate">
+      <div className="yj1-gate-card">
+        <p className="yj1-gate-k">需要先进入</p>
+        <p className="yj1-gate-t">登录之后，才能{gate}。</p>
+        <p className="yj1-gate-d">游客可以读帖。开口、应一声、加好友或写信，都要有一个账号。</p>
+        <button type="button" className="yj1-btn" onClick={onLogin}>去登录</button>
+        <button type="button" className="yj1-btn-ghost" onClick={onClose}>先继续读</button>
+      </div>
+    </div>
+  );
+}
+
+function Yj1Toast({ text, onClose }) {
+  React.useEffect(() => {
+    if (!text) return undefined;
+    const t = setTimeout(() => onClose(), 2200);
+    return () => clearTimeout(t);
+  }, [text]);
+  if (!text) return null;
+  return (
+    <button type="button" className="yj1-toast" onClick={onClose}>{text}</button>
+  );
+}
+
+function Yj1Tab({ tab, onTab, session, onLogin }) {
+  const items = session
+    ? [['feed', '读帖'], ['help', '可应'], ['inbox', '来信'], ['me', '我的']]
+    : [['feed', '读帖'], ['login', '登录']];
+  return (
+    <nav className={"yj1-tab" + (session ? "" : " is-two")}>
+      {items.map(([id, label]) => (
+        <button
+          key={id}
+          type="button"
+          className={tab === id ? 'is-on' : ''}
+          onClick={() => {
+            if (id === 'login') onLogin();
+            else onTab(id);
+          }}
+        >{label}</button>
+      ))}
+    </nav>
+  );
+}
+
+function Yj1AuthorLine({ state, post }) {
+  const u = post.anonymous ? null : state.users[post.author];
+  return (
+    <div className="yj1-by">
+      <span className="yj1-by-name">{post.anonymous ? '匿名' : (u ? u.name : '')}</span>
+      {u && <Yj1Stamp n={u.kindness} />}
+      {u && u.skills && u.skills.length > 0 && (
+        <span className="yj1-by-sk">{u.skills.join('  ')}</span>
+      )}
+    </div>
+  );
+}
+
+function Yj1PostBlock({ state, post, onOpen }) {
+  return (
+    <article className={'yj1-post' + (post.type === '求助' ? ' is-help' : ' is-voice')} onClick={() => onOpen(post.id)} role="button">
+      <header className="yj1-post-hd">
+        <span className="yj1-label">{post.cat}</span>
+        <span className="yj1-type">{post.type}{post.paid ? '  ' + post.paid : ''}</span>
+        <span className="yj1-time">{post.time}</span>
+      </header>
+      <h2 className="yj1-title">{post.title}</h2>
+      <p className="yj1-body">{post.body}</p>
+      {post.budget ? <p className="yj1-budget">有偿说明：{post.budget}</p> : null}
+      <Yj1AuthorLine state={state} post={post} />
+    </article>
+  );
+}
+
+function Yj1Filters({ type, cat, onType, onCat }) {
+  return (
+    <div className="yj1-filters">
+      <div className="yj1-row">
+        {[['全部', ''], ['求助', '求助'], ['心声', '心声'], ['吐槽', '吐槽']].map(([lab, val]) => (
+          <Yj1Tag key={lab} active={type === val} onClick={() => onType(val)}>{lab}</Yj1Tag>
+        ))}
+      </div>
+      <div className="yj1-row">
+        <Yj1Tag active={!cat} onClick={() => onCat('')}>不限门类</Yj1Tag>
+        {CATEGORIES.map((c) => (
+          <Yj1Tag key={c} active={cat === c} onClick={() => onCat(c)}>{c}</Yj1Tag>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Yj1Feed({ state, onOpen, onCompose, type, cat, onType, onCat }) {
+  const me = state.session ? state.users[state.session] : null;
+  const list = state.posts.filter((p) => (!type || p.type === type) && (!cat || p.cat === cat));
+  return (
+    <div className="yj1-col">
+      <header className="yj1-hero">
+        <div className="yj1-hero-bar">
+          <div>
+            <p className="yj1-brand">愿笺</p>
+            <p className="yj1-lede">{me ? '把要说的话，写成一帖，系到树上。' : '先读树上的笺。要开口，再进入。'}</p>
+          </div>
+        </div>
+        <Yj1WishTree posts={list} onOpen={onOpen} onWrite={onCompose} />
+        {me ? <Yj1VoiceQuota n={me.voice} /> : <p className="yj1-quota-lab yj1-quota-guest">游客可以读笺，系上去需要登录。</p>}
+      </header>
+      <Yj1Filters type={type} cat={cat} onType={onType} onCat={onCat} />
+      <div className="yj1-scroll yj1-slip-list">
+        {list.length === 0 && <Yj1EmptyTree text="这根枝上还没有笺。换一个门类，或自己写一帖系上去。" />}
+        {list.map((p) => <Yj1PostBlock key={p.id} state={state} post={p} onOpen={onOpen} />)}
+      </div>
+    </div>
+  );
+}
+
+function Yj1Login({ mode, onToggle, onSubmit, error }) {
+  const [name, setName] = React.useState('');
+  const [pass, setPass] = React.useState('');
+  const [email, setEmail] = React.useState('');
+  const isReg = mode === 'register';
+  return (
+    <div className="yj1-col yj1-pad yj1-auth">
+      <Yj1WishTree compact posts={[]} />
+      <p className="yj1-brand yj1-brand-lg">愿笺</p>
+      <h1 className="yj1-h">{isReg ? '记下一个入口' : '进入这棵树下'}</h1>
+      <p className="yj1-lede">{isReg ? '账号、密码，再留一个邮箱，方便以后找回。' : '用账号和密码进入。第一版没有短信，也没有微信。'}</p>
+      <form className="yj1-form" onSubmit={(e) => { e.preventDefault(); onSubmit({ name, pass, email }); }}>
+        <label>账号<input value={name} onChange={(e) => setName(e.target.value)} autoComplete="username" /></label>
+        <label>密码<input type="password" value={pass} onChange={(e) => setPass(e.target.value)} autoComplete={isReg ? 'new-password' : 'current-password'} /></label>
+        {isReg && <label>邮箱<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" /></label>}
+        {error && <p className="yj1-err">{error}</p>}
+        <button type="submit" className="yj1-btn">{isReg ? '注册并选择技能' : '进入'}</button>
+      </form>
+      <button type="button" className="yj1-btn-ghost" onClick={onToggle}>{isReg ? '已有账号，改为进入' : '没有账号，去注册'}</button>
+      {!isReg && (
+        <p className="yj1-hint">演示账号：江澄，密码 yuanjian。进入后可以直接认可读帖、应帖和写信。</p>
+      )}
+    </div>
+  );
+}
+
+function Yj1Skills({ state, onSave, error }) {
+  const me = state.users[state.session] || { skills: [] };
+  const [skills, setSkills] = React.useState(me.skills || []);
+  const toggle = (c) => setSkills((xs) => xs.indexOf(c) >= 0 ? xs.filter((x) => x !== c) : xs.concat(c));
+  const first = !(me.skills && me.skills.length);
+  return (
+    <div className="yj1-col yj1-pad">
+      <p className="yj1-brand">愿笺</p>
+      <h1 className="yj1-h">{first ? '先选你会的事' : '修订技能'}</h1>
+      <p className="yj1-lede">{first ? '选完之后，你会得到 10 个发声额。公开求助每帖用去 1 个。' : '「可应」会按这些技能为你收帖。'}</p>
+      <div className="yj1-skill-grid">
+        {CATEGORIES.map((c) => (
+          <button type="button" key={c} className={'yj1-skill' + (skills.indexOf(c) >= 0 ? ' is-on' : '')} onClick={() => toggle(c)}>
+            <b>{c}</b>
+            <span>{CAT_HINT[c]}</span>
+          </button>
+        ))}
+      </div>
+      {error && <p className="yj1-err">{error}</p>}
+      <button type="button" className="yj1-btn" onClick={() => onSave(skills)}>{first ? '领 10 个发声额' : '保存'}</button>
+    </div>
+  );
+}
+
+function Yj1Compose({ state, onSubmit, onClose, error }) {
+  const me = state.users[state.session];
+  const [postType, setPostType] = React.useState('求助');
+  const [paid, setPaid] = React.useState('无偿');
+  const [cat, setCat] = React.useState('生活');
+  const [title, setTitle] = React.useState('');
+  const [body, setBody] = React.useState('');
+  const [budget, setBudget] = React.useState('');
+  const [anonymous, setAnonymous] = React.useState(false);
+  const cost = postType === '求助' ? 1 : 0;
+  return (
+    <div className="yj1-col">
+      <header className="yj1-top">
+        <button type="button" className="yj1-back" onClick={onClose}>返回</button>
+        <p className="yj1-brand">系一帖</p>
+        <span className="yj1-top-slip" aria-hidden="true">笺</span>
+      </header>
+      <div className="yj1-scroll yj1-pad yj1-compose-sheet">
+        <p className="yj1-lede">{cost ? ('把求助系上树，要用去 1 个发声额。你现在有 ' + me.voice + ' 个，系完后剩 ' + Math.max(0, me.voice - 1) + ' 个。') : '吐槽和心声不消耗发声额，也可以系上去。'}</p>
+        <div className="yj1-row">
+          {['求助', '心声', '吐槽'].map((t) => <Yj1Tag key={t} active={postType === t} onClick={() => setPostType(t)}>{t}</Yj1Tag>)}
+        </div>
+        {postType === '求助' && (
+          <div className="yj1-row">
+            <Yj1Tag active={paid === '无偿'} onClick={() => setPaid('无偿')}>无偿</Yj1Tag>
+            <Yj1Tag active={paid === '有偿'} onClick={() => setPaid('有偿')}>有偿（只备注预算，不收款）</Yj1Tag>
+          </div>
+        )}
+        <div className="yj1-row">
+          {CATEGORIES.map((c) => <Yj1Tag key={c} active={cat === c} onClick={() => setCat(c)}>{c}</Yj1Tag>)}
+        </div>
+        <form className="yj1-form" onSubmit={(e) => { e.preventDefault(); onSubmit({ postType, paid, cat, title, body, budget, anonymous }); }}>
+          <label>标题<input value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={40} placeholder="一句话把事情说清" /></label>
+          <label>正文<textarea value={body} onChange={(e) => setBody(e.target.value)} required rows={7} placeholder="把你希望对方知道的写在这里。" /></label>
+          {postType === '求助' && paid === '有偿' && (
+            <label>预算备注<input value={budget} onChange={(e) => setBudget(e.target.value)} placeholder="例如：请咖啡，或 200 元" /></label>
+          )}
+          {postType !== '求助' && (
+            <label className="yj1-check"><input type="checkbox" checked={anonymous} onChange={(e) => setAnonymous(e.target.checked)} /> 匿名发表</label>
+          )}
+          {error && <p className="yj1-err">{error}</p>}
+          <button type="submit" className="yj1-btn" disabled={cost && me.voice < 1}>{cost && me.voice < 1 ? '发声额不足' : '把这一帖系上'}</button>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+function Yj1Detail({ state, postId, onBack, onReply, onRecognize, onFriend, onChat, dispatchToast }) {
+  const post = state.posts.find((p) => p.id === postId);
+  const me = state.session;
+  const [text, setText] = React.useState('');
+  const [openFriend, setOpenFriend] = React.useState(false);
+  const [hello, setHello] = React.useState('');
+  if (!post) return <div className="yj1-pad"><p>这帖已经不在了。</p><button className="yj1-back" onClick={onBack}>返回</button></div>;
+  const author = state.users[post.author];
+  const isMine = me && post.author === me;
+  const canAdd = me && !isMine && !post.anonymous && author && !isFriend(state, me, author.id);
+  return (
+    <div className="yj1-col">
+      <header className="yj1-top">
+        <button type="button" className="yj1-back" onClick={onBack}>返回</button>
+        <p className="yj1-brand">读帖</p>
+        <span />
+      </header>
+      <div className="yj1-scroll">
+        <article className={'yj1-post yj1-post-full' + (post.type === '求助' ? ' is-help' : ' is-voice')}>
+          <header className="yj1-post-hd">
+            <span className="yj1-label">{post.cat}</span>
+            <span className="yj1-type">{post.type}{post.paid ? '  ' + post.paid : ''}</span>
+            <span className="yj1-time">{post.time}</span>
+          </header>
+          <h1 className="yj1-title yj1-title-lg">{post.title}</h1>
+          <p className="yj1-body">{post.body}</p>
+          {post.budget ? <p className="yj1-budget">有偿说明：{post.budget}</p> : null}
+          <Yj1AuthorLine state={state} post={post} />
+          <div className="yj1-actions">
+            {canAdd && <button type="button" className="yj1-btn-ghost" onClick={() => setOpenFriend(true)}>加为好友</button>}
+            {me && !isMine && !post.anonymous && author && isFriend(state, me, author.id) && (
+              <button type="button" className="yj1-btn-ghost" onClick={() => onChat(author.id)}>写信</button>
+            )}
+          </div>
+        </article>
+        <section className="yj1-replies">
+          <h2 className="yj1-sec">回复 {post.replies.length ? post.replies.length : '尚无'}　已认可 {post.recognized.length}/3</h2>
+          {post.replies.map((r) => {
+            const ru = state.users[r.author];
+            const ok = post.recognized.indexOf(r.id) >= 0;
+            return (
+              <div key={r.id} className={'yj1-reply' + (ok ? ' is-ok' : '')}>
+                <div className="yj1-by">
+                  <span className="yj1-by-name">{ru ? ru.name : ''}</span>
+                  {ru && <Yj1Stamp n={ru.kindness} />}
+                  <span className="yj1-time">{r.time}</span>
+                </div>
+                <p className="yj1-body">{r.text}</p>
+                {ok && <p className="yj1-ok">已认可。对方得到 1 个善心，并恢复 1 个发声额。</p>}
+                {canRecognize(state, post, r) && (
+                  <button type="button" className="yj1-btn-sm" onClick={() => onRecognize(r.id)}>认可这则建议</button>
+                )}
+              </div>
+            );
+          })}
+        </section>
+      </div>
+      <form className="yj1-composer yj1-reply-dock" onSubmit={(e) => { e.preventDefault(); if (!text.trim()) return; onReply(text.trim()); setText(''); }}>
+        <label>写一条建议或安慰<textarea value={text} onChange={(e) => setText(e.target.value)} rows={2} placeholder={me ? '把你能做的、或想说的写下。' : '登录后才能回复。'} /></label>
+        <button type="submit">送出回复</button>
+      </form>
+      {openFriend && (
+        <div className="yj1-gate">
+          <div className="yj1-gate-card">
+            <p className="yj1-gate-t">向{author.name}发出好友请求</p>
+            <p className="yj1-gate-d">可以附一句开场白。对方同意后，这句会成为你先送出的第一条私信，需等对方回复才能继续写。</p>
+            <textarea className="yj1-inline" value={hello} onChange={(e) => setHello(e.target.value)} rows={3} placeholder="可选，一句就好" />
+            <button type="button" className="yj1-btn" onClick={() => { onFriend(author.id, hello); setOpenFriend(false); }}>发出请求</button>
+            <button type="button" className="yj1-btn-ghost" onClick={() => setOpenFriend(false)}>取消</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Yj1Help({ state, onOpen }) {
+  const me = state.users[state.session];
+  const list = me ? helpPostsFor(state, me.skills) : [];
+  return (
+    <div className="yj1-col">
+      <header className="yj1-top">
+        <div>
+          <p className="yj1-brand">可应之帖</p>
+          <p className="yj1-lede">按你的技能收来，像从树上取下你能应的那几帖。你现在会：{me ? me.skills.join('、') : '尚未选择'}。</p>
+        </div>
+      </header>
+      <div className="yj1-scroll yj1-slip-list">
+        {list.length === 0 && <Yj1EmptyTree text="暂时没有与你技能相符的求助。这根枝是空的，可以先去读帖，或修订技能。" />}
+        {list.map((p) => <Yj1PostBlock key={p.id} state={state} post={p} onOpen={onOpen} />)}
+      </div>
+    </div>
+  );
+}
+
+function Yj1Inbox({ state, onChat, onAccept, onDecline }) {
+  const me = state.session;
+  const reqs = incomingRequests(state, me);
+  const chats = state.chats.filter((c) => c.members.indexOf(me) >= 0);
+  return (
+    <div className="yj1-col">
+      <header className="yj1-top">
+        <div>
+          <p className="yj1-brand">来信</p>
+          <p className="yj1-lede">先回一笺，路才打开。</p>
+        </div>
+      </header>
+      <div className="yj1-scroll">
+        {reqs.length > 0 && <h2 className="yj1-sec">待处理的好友请求</h2>}
+        {reqs.map((r) => {
+          const u = state.users[r.from];
+          return (
+            <div key={r.id} className="yj1-letter">
+              <p className="yj1-by-name">{u ? u.name : ''}想加你为好友</p>
+              {r.text && <p className="yj1-body">「{r.text}」</p>}
+              <div className="yj1-actions">
+                <button type="button" className="yj1-btn-sm" onClick={() => onAccept(r.id)}>接受</button>
+                <button type="button" className="yj1-btn-ghost" onClick={() => onDecline(r.id)}>忽略</button>
+              </div>
+            </div>
+          );
+        })}
+        <h2 className="yj1-sec">往来</h2>
+        {chats.length === 0 && <p className="yj1-empty">还没有私信。</p>}
+        {chats.map((c) => {
+          const peer = state.users[otherOf(c, me)];
+          const last = c.messages[c.messages.length - 1];
+          const locked = chatLockedFor(c, me);
+          const waitingYou = c.gate === 'waiting' && last && last.from !== me;
+          return (
+            <button type="button" key={c.id} className="yj1-letter yj1-letter-btn" onClick={() => onChat(peer.id)}>
+              <span className="yj1-by-name">{peer ? peer.name : ''}</span>
+              {locked && <span className="yj1-pill">等待对方回笔</span>}
+              {waitingYou && <span className="yj1-pill yj1-pill-ink">等你回笔</span>}
+              <p className="yj1-body">{last ? last.text : '还没有句子'}</p>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function Yj1Chat({ state, peerId, onBack, onSend, error }) {
+  const me = state.session;
+  const peer = state.users[peerId];
+  const chat = findChat(state, me, peerId);
+  const [text, setText] = React.useState('');
+  const locked = chat ? chatLockedFor(chat, me) : false;
+  const msgs = chat ? chat.messages : [];
+  return (
+    <div className="yj1-col">
+      <header className="yj1-top">
+        <button type="button" className="yj1-back" onClick={onBack}>返回</button>
+        <p className="yj1-brand">{peer ? peer.name : '私信'}</p>
+        <span />
+      </header>
+      <div className="yj1-scroll yj1-chat">
+        {msgs.length === 0 && <p className="yj1-empty">还没有句子。你可以先写一条，然后等待回复。</p>}
+        {msgs.map((m, i) => (
+          <div key={i} className={'yj1-msg' + (m.from === me ? ' is-mine' : '')}>
+            <p className="yj1-msg-meta">{m.from === me ? '去信' : '来信'}　{m.time}</p>
+            <p className="yj1-body">{m.text}</p>
+          </div>
+        ))}
+      </div>
+      <form className="yj1-composer" onSubmit={(e) => { e.preventDefault(); if (locked || !text.trim()) return; onSend(text.trim()); setText(''); }}>
+        {locked && <p className="yj1-lock">你已先系上一笺。等{peer ? peer.name : '对方'}回笔之前，不能再写。</p>}
+        {error && <p className="yj1-err">{error}</p>}
+        <div className="yj1-composer-row">
+          <input value={text} disabled={locked} onChange={(e) => setText(e.target.value)} placeholder={locked ? '输入已锁定' : '写一句，送给对方'} />
+          <button type="submit" disabled={locked}>送出</button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+function Yj1Profile({ state, onSkills, onRefill, onLogout, onReset }) {
+  const me = state.users[state.session];
+  if (!me) return null;
+  return (
+    <div className="yj1-col">
+      <header className="yj1-top">
+        <div>
+          <p className="yj1-brand">我的</p>
+          <p className="yj1-lede">一页关于你还剩多少开口，以及你帮过的人。</p>
+        </div>
+      </header>
+      <div className="yj1-scroll yj1-pad">
+        <h1 className="yj1-name">{me.name}</h1>
+        <Yj1VoiceQuota n={me.voice} />
+        <div className="yj1-nums">
+          <div>
+            <b>{me.voice}</b>
+            <span>发声额</span>
+          </div>
+          <div>
+            <b>{me.kindness}</b>
+            <span>善心</span>
+          </div>
+        </div>
+        <p className="yj1-lede">{me.weeklyInDays} 天后将恢复 3 个发声额，上限 10。红笺还剩多少，就是你还能公开求助几次。善心只增不减，是盖在人名旁的印。</p>
+        <button type="button" className="yj1-link" onClick={onRefill}>模拟一周过去了</button>
+        <h2 className="yj1-sec">技能</h2>
+        <div className="yj1-row">{(me.skills || []).map((c) => <span key={c} className="yj1-tag is-on">{c}</span>)}</div>
+        <button type="button" className="yj1-link" onClick={onSkills}>修订技能</button>
+        <h2 className="yj1-sec">账号</h2>
+        <p className="yj1-body">邮箱 {me.email || '未填写'}。密码只保存在这台设备的浏览器里。</p>
+        <div className="yj1-actions">
+          <button type="button" className="yj1-link" onClick={onLogout}>退出登录</button>
+          <button type="button" className="yj1-link" onClick={onReset}>重置演示数据</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Yj1Phone({ initial, persistKey, preset, screenBg }) {
+  const [state, setState] = React.useState(() => {
+    if (preset && preset.state) return deep(preset.state);
+    if (persistKey) return loadState(persistKey);
+    const s = makeSeed();
+    if (preset && preset.session) s.session = preset.session;
+    return s;
+  });
+  React.useEffect(() => { if (persistKey) persistState(persistKey, state); }, [state, persistKey]);
+
+  const [nav, setNav] = React.useState(initial || { name: 'feed' });
+  const [type, setType] = React.useState(preset && preset.type || '');
+  const [cat, setCat] = React.useState(preset && preset.cat || '');
+  const [gate, setGate] = React.useState(null);
+  const [toast, setToast] = React.useState('');
+  const [formErr, setFormErr] = React.useState('');
+  const [authMode, setAuthMode] = React.useState('login');
+
+  const go = (next) => { setFormErr(''); setNav(next); };
+  const dispatch = (action) => {
+    const r = applyAction(state, action);
+    if (r.error) { setFormErr(r.error); setToast(r.error); return r; }
+    setState(r.state);
+    setFormErr('');
+    setToast('');
+    return r;
+  };
+  const need = (label) => yj1NeedLogin(state.session, setGate, label);
+
+  const tab = (['feed', 'help', 'inbox', 'me'].indexOf(nav.name) >= 0) ? nav.name : (
+    nav.name === 'detail' || nav.name === 'compose' ? 'feed' :
+    nav.name === 'chat' ? 'inbox' :
+    nav.name === 'skills' ? 'me' : 'feed'
+  );
+
+  let body = null;
+  if (nav.name === 'login' || nav.name === 'register') {
+    body = (
+      <Yj1Login
+        mode={nav.name}
+        error={formErr}
+        onToggle={() => go({ name: nav.name === 'login' ? 'register' : 'login' })}
+        onSubmit={(f) => {
+          const r = dispatch(nav.name === 'register'
+            ? { type: 'REGISTER', name: f.name, pass: f.pass, email: f.email }
+            : { type: 'LOGIN', name: f.name, pass: f.pass });
+          if (r.error) return;
+          if (r.needSkills) go({ name: 'skills' });
+          else go({ name: 'feed' });
+        }}
+      />
+    );
+  } else if (nav.name === 'skills') {
+    body = <Yj1Skills state={state} error={formErr} onSave={(skills) => { const r = dispatch({ type: 'SET_SKILLS', skills }); if (!r.error) go({ name: 'feed' }); }} />;
+  } else if (nav.name === 'compose') {
+    body = (
+      <Yj1Compose
+        state={state}
+        error={formErr}
+        onClose={() => go({ name: 'feed' })}
+        onSubmit={(f) => { const r = dispatch({ type: 'ADD_POST', ...f }); if (!r.error) go({ name: 'detail', postId: r.postId }); }}
+      />
+    );
+  } else if (nav.name === 'detail') {
+    body = (
+      <Yj1Detail
+        state={state}
+        postId={nav.postId}
+        onBack={() => go({ name: 'feed' })}
+        onReply={(text) => { if (need('回复')) return; dispatch({ type: 'ADD_REPLY', postId: nav.postId, text }); }}
+        onRecognize={(replyId) => dispatch({ type: 'RECOGNIZE', postId: nav.postId, replyId })}
+        onFriend={(to, text) => { const r = dispatch({ type: 'REQUEST_FRIEND', to, text }); if (!r.error) setToast('请求已送出'); }}
+        onChat={(peerId) => go({ name: 'chat', peerId })}
+      />
+    );
+  } else if (nav.name === 'help') {
+    body = <Yj1Help state={state} onOpen={(postId) => go({ name: 'detail', postId })} />;
+  } else if (nav.name === 'inbox') {
+    body = (
+      <Yj1Inbox
+        state={state}
+        onChat={(peerId) => go({ name: 'chat', peerId })}
+        onAccept={(id) => { const r = dispatch({ type: 'ACCEPT_FRIEND', id }); if (r.peerId) go({ name: 'chat', peerId: r.peerId }); }}
+        onDecline={(id) => dispatch({ type: 'DECLINE_FRIEND', id })}
+      />
+    );
+  } else if (nav.name === 'chat') {
+    body = (
+      <Yj1Chat
+        state={state}
+        peerId={nav.peerId}
+        error={formErr}
+        onBack={() => go({ name: 'inbox' })}
+        onSend={(text) => dispatch({ type: 'SEND_MESSAGE', peerId: nav.peerId, text })}
+      />
+    );
+  } else if (nav.name === 'me') {
+    body = (
+      <Yj1Profile
+        state={state}
+        onSkills={() => go({ name: 'skills' })}
+        onRefill={() => { dispatch({ type: 'REFILL' }); setToast('已模拟一周，发声额已按规则恢复'); }}
+        onLogout={() => { dispatch({ type: 'LOGOUT' }); go({ name: 'feed' }); }}
+        onReset={() => { const r = dispatch({ type: 'RESET' }); setState(makeSeed()); go({ name: 'feed' }); setToast('演示数据已重置'); }}
+      />
+    );
+  } else {
+    body = (
+      <Yj1Feed
+        state={state}
+        type={type}
+        cat={cat}
+        onType={setType}
+        onCat={setCat}
+        onOpen={(postId) => go({ name: 'detail', postId })}
+        onCompose={() => { if (need('写一帖')) return; go({ name: 'compose' }); }}
+      />
+    );
+  }
+
+  const showTab = ['feed', 'help', 'inbox', 'me'].indexOf(nav.name) >= 0;
+
+  return (
+    <IosFrame width={390} height={844} time="9:41" battery={84} screenBg={screenBg || '#EFE6D6'}>
+      <div className="yj1-app">
+        {body}
+        {showTab && (
+          <Yj1Tab
+            tab={tab}
+            session={state.session}
+            onLogin={() => go({ name: 'login' })}
+            onTab={(id) => {
+              if (!state.session && (id === 'help' || id === 'inbox' || id === 'me')) { setGate('使用这一页'); return; }
+              go({ name: id });
+            }}
+          />
+        )}
+        <Yj1Banner gate={gate} onLogin={() => { setGate(null); go({ name: 'login' }); }} onClose={() => setGate(null)} />
+        <Yj1Toast text={toast} onClose={() => setToast('')} />
+      </div>
+    </IosFrame>
+  );
+}
+
+function Yj1Board() {
+  const theme = {
+    bg: '#E8E0D0',
+    fg: '#1C1A16',
+    muted: '#5C564C',
+    accent: '#A83B2C',
+    font: '"Noto Serif SC", "Newsreader", serif',
+  };
+  const logged = { session: 'jiangcheng' };
+  const screens = [
+    { id: 'feed', label: '游客读帖', note: '先读，不登录也能把字看完', main: true, node: <Yj1Phone preset={{}} initial={{ name: 'feed' }} /> },
+    { id: 'detail', label: '一帖详情', note: '认可建议，善心盖在人名旁', node: <Yj1Phone preset={logged} initial={{ name: 'detail', postId: 'p1' }} /> },
+    { id: 'help', label: '可应之帖', note: '按技能收下与你有关的求助', node: <Yj1Phone preset={logged} initial={{ name: 'help' }} /> },
+    { id: 'me', label: '发声额与善心', note: '还能开口几次，一周后如何恢复', node: <Yj1Phone preset={logged} initial={{ name: 'me' }} /> },
+    { id: 'chat', label: '等待回笔', note: '先送出一条，输入框被锁住', node: <Yj1Phone preset={logged} initial={{ name: 'chat', peerId: 'heqiming' }} /> },
+    { id: 'inbox', label: '好友请求', note: '陈予安的开场白等你接受', node: <Yj1Phone preset={logged} initial={{ name: 'inbox' }} /> },
+  ];
+  return (
+    <div>
+      <Showboard
+        layout="hero"
+        theme={theme}
+        title="愿笺"
+        kicker="愿笺 · 一帖一书"
+        lede="把要说的话写成一帖，系到树上。红笺是开口，水墨是纸与枝。发声额是还能系几帖，善心是盖在人名旁的朱印。"
+        screens={screens}
+        phoneW={414}
+        phoneH={868}
+        footnote="每台手机都可以点。若要走完登录、写帖和私信的全程，打开上方「单机完整体验」。演示账号 江澄 / yuanjian"
+      />
+    </div>
+  );
+}
+
+function Yj1Root() {
+  const params = new URLSearchParams(location.search);
+  const shot = params.get('shot');
+  const solo = params.get('app') === '1' || !!shot || window.innerWidth <= 500;
+  const map = {
+    guest: { name: 'feed' },
+    feed: { name: 'feed' },
+    login: { name: 'login' },
+    register: { name: 'register' },
+    skills: { name: 'skills' },
+    compose: { name: 'compose' },
+    detail: { name: 'detail', postId: params.get('id') || 'p2' },
+    help: { name: 'help' },
+    profile: { name: 'me' },
+    me: { name: 'me' },
+    friends: { name: 'inbox' },
+    inbox: { name: 'inbox' },
+    chat: { name: 'chat', peerId: params.get('peer') || 'heqiming' },
+    chatopen: { name: 'chat', peerId: 'linxiaoman' },
+  };
+  if (solo) {
+    const initial = map[shot] || { name: 'feed' };
+    const preset = (shot === 'guest' || shot === 'login' || shot === 'register' || !shot)
+      ? (shot === 'login' || shot === 'register' || shot === 'guest' ? {} : { session: 'jiangcheng' })
+      : { session: shot === 'skills' && params.get('fresh') ? null : 'jiangcheng' };
+    // For app=1 full experience, use persist and start as guest unless already logged in
+    const persist = shot ? null : 'yuanjian-dir1-ink';
+    const presetForSolo = shot ? (
+      shot === 'guest' || shot === 'login' || shot === 'register' ? {} : { session: 'jiangcheng' }
+    ) : undefined;
+    return (
+      <div className={'yj1-solo' + (shot ? ' is-shot' : '')}>
+        <Yj1Phone initial={initial} persistKey={persist} preset={presetForSolo} />
+        {!shot && (
+          <div className="yj1-solo-note">
+            <p>愿笺 · 单机完整体验。演示账号 江澄，密码 yuanjian。</p>
+            <p><a href="index.html">返回展示板</a></p>
+          </div>
+        )}
+      </div>
+    );
+  }
+  return (
+    <div className="yj1-boardpage">
+      <div className="yj1-boardbar">
+        <div>
+          <strong>愿笺</strong>
+          <span>方向一 · 一帖一书</span>
+        </div>
+        <a className="yj1-bar-link" href="index.html?app=1">单机完整体验</a>
+      </div>
+      <Yj1Board />
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<Yj1Root />);

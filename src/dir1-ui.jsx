@@ -1,3 +1,17 @@
+const YJ1_DEFINITION = '愿笺是人类互助聚集地：你用发声额公开求助，帮到人会得到善心。';
+const YJ1_VOICE_NOTE = '发声额：公开求助每帖扣 1 个，心声和吐槽不扣。';
+const YJ1_KINDNESS_NOTE = '善心：帮到人后得到，只增不减。';
+
+function Yj1ProductDefinition() {
+  return (
+    <>
+      <h1 className="yj1-def">{YJ1_DEFINITION}</h1>
+      <p className="yj1-def-note">{YJ1_VOICE_NOTE}</p>
+      <p className="yj1-def-note">{YJ1_KINDNESS_NOTE}</p>
+    </>
+  );
+}
+
 function yj1NeedLogin(session, onGate, actionLabel) {
   if (session) return false;
   onGate(actionLabel || '继续');
@@ -123,7 +137,7 @@ function Yj1Feed({ state, onOpen, onCompose, type, cat, onType, onCat }) {
         <div className="yj1-hero-bar">
           <div>
             <p className="yj1-brand">愿笺</p>
-            <p className="yj1-lede">{me ? '把要说的话，写成一帖，系到树上。' : '先读树上的笺。要开口，再进入。'}</p>
+            {me ? <p className="yj1-lede">把要说的话，写成一帖，系到树上。</p> : <Yj1ProductDefinition />}
           </div>
         </div>
         <Yj1WishTree posts={list} onOpen={onOpen} onWrite={onCompose} />
@@ -147,7 +161,7 @@ function Yj1Login({ mode, onToggle, onSubmit, error }) {
     <div className="yj1-col yj1-pad yj1-auth">
       <Yj1WishTree compact posts={[]} />
       <p className="yj1-brand yj1-brand-lg">愿笺</p>
-      <h1 className="yj1-h">{isReg ? '记下一个入口' : '进入这棵树下'}</h1>
+      <Yj1ProductDefinition />
       <p className="yj1-lede">{isReg ? '账号、密码，再留一个邮箱，方便以后找回。' : '用账号和密码进入。第一版没有短信，也没有微信。'}</p>
       <form className="yj1-form" onSubmit={(e) => { e.preventDefault(); onSubmit({ name, pass, email }); }}>
         <label>账号<input value={name} onChange={(e) => setName(e.target.value)} autoComplete="username" /></label>
@@ -611,7 +625,7 @@ function Yj1Board() {
     { id: 'feed', label: '游客读帖', note: '先读，不登录也能把字看完', main: true, node: <Yj1Phone preset={{}} initial={{ name: 'feed' }} /> },
     { id: 'detail', label: '一帖详情', note: '认可建议，善心盖在人名旁', node: <Yj1Phone preset={logged} initial={{ name: 'detail', postId: 'p1' }} /> },
     { id: 'help', label: '可应之帖', note: '按技能收下与你有关的求助', node: <Yj1Phone preset={logged} initial={{ name: 'help' }} /> },
-    { id: 'me', label: '发声额与善心', note: '还能开口几次，一周后如何恢复', node: <Yj1Phone preset={logged} initial={{ name: 'me' }} /> },
+    { id: 'me', label: '发声额与善心', note: '公开求助还剩几次，一周后如何恢复', node: <Yj1Phone preset={logged} initial={{ name: 'me' }} /> },
     { id: 'chat', label: '等待回笔', note: '先送出一条，输入框被锁住', node: <Yj1Phone preset={logged} initial={{ name: 'chat', peerId: 'heqiming' }} /> },
     { id: 'inbox', label: '好友请求', note: '陈予安的开场白等你接受', node: <Yj1Phone preset={logged} initial={{ name: 'inbox' }} /> },
   ];
@@ -622,7 +636,12 @@ function Yj1Board() {
         theme={theme}
         title="愿笺"
         kicker="愿笺 · 一帖一书"
-        lede="把要说的话写成一帖，系到树上。红笺是开口，水墨是纸与枝。发声额是还能系几帖，善心是盖在人名旁的朱印。"
+        lede={(
+          <>
+            <span style={{ display: 'block', fontWeight: 700 }}>{YJ1_DEFINITION}</span>
+            <span style={{ display: 'block' }}>{YJ1_VOICE_NOTE}{YJ1_KINDNESS_NOTE}</span>
+          </>
+        )}
         screens={screens}
         phoneW={414}
         phoneH={868}

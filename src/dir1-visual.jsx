@@ -104,7 +104,7 @@ function Yj1VoiceQuota({ n, cap }) {
           <span key={i} className={'yj1-quota-slip' + (i < left ? ' is-left' : ' is-used')} />
         ))}
       </div>
-      <p className="yj1-quota-lab">还能写 {left} 帖</p>
+      <p className="yj1-quota-lab">公开求助还剩 {left} 次</p>
     </div>
   );
 }

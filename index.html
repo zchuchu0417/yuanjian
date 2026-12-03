@@ -118,6 +118,10 @@ a { color: #A83B2C; }
   color: #A83B2C;
   box-shadow: inset 0 0 0 1.5px #A83B2C, 0 2px 4px rgba(28,26,22,0.12);
 }
+.yj1-hang.is-ask .yj1-hang-paper { background: #3A6EA5; color: #F7F1E6; }
+.yj1-hang.is-wish .yj1-hang-paper { background: #E7A3B8; color: #1C1A16; }
+.yj1-hang.is-rant .yj1-hang-paper { background: #8A8378; color: #F7F1E6; }
+.yj1-hang.is-share .yj1-hang-paper { background: #C6A15B; color: #1C1A16; }
 .yj1-hang-paper b {
   font-size: 11px;
   font-weight: 700;
@@ -449,6 +453,55 @@ a { color: #A83B2C; }
 .yj1-empty-tree { text-align: center; padding: 20px 12px 36px; color: #5C564C; }
 .yj1-empty-tree p { font-size: 13px; line-height: 1.75; margin-top: 8px; }
 .yj1-compose-sheet { background: linear-gradient(180deg, rgba(196,71,56,0.08), transparent 28px); }
+
+.yj1-tab button { letter-spacing: 0.08em; }
+.yj1-home-scroll { padding-top: 4px; }
+.yj1-home-tree { height: 168px; overflow: hidden; animation: yj1-sway 7s ease-in-out infinite; transform-origin: 50% 100%; }
+.yj1-tree-sway { animation: yj1-sway 8s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes yj1-sway { 0%, 100% { transform: rotate(-0.6deg); } 50% { transform: rotate(0.8deg); } }
+.yj1-adventure {
+  display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+  width: calc(100% - 36px); min-height: 112px; margin: 8px 18px 14px; padding: 16px 18px;
+  text-align: left; background: #A83B2C; color: #F7F1E6;
+  box-shadow: 0 8px 18px rgba(168,59,44,0.22);
+  animation: yj1-float 4.5s ease-in-out infinite;
+}
+.yj1-adventure b { font-size: 22px; letter-spacing: 0.14em; font-weight: 700; }
+.yj1-adventure span { margin-top: 6px; font-size: 15px; }
+@keyframes yj1-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+.yj1-leaf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 18px 24px; }
+.yj1-leaf {
+  min-height: 56px; padding: 10px 12px; text-align: left;
+  background: #F7F1E6; color: #1C1A16;
+  box-shadow: 0 1px 0 rgba(28,26,22,0.08);
+  border-left: 3px solid #A83B2C;
+}
+.yj1-leaf b { font-size: 15px; font-weight: 700; }
+.yj1-leaf.is-on { background: rgba(168,59,44,0.12); }
+.yj1-note-card {
+  display: block; width: calc(100% - 8px); margin: 0 0 12px; padding: 14px;
+  text-align: left; background: #F7F1E6; cursor: pointer;
+  box-shadow: 0 1px 0 rgba(28,26,22,0.06);
+}
+.yj1-note-card.is-ask { border-left: 3px solid #3A6EA5; }
+.yj1-note-card.is-wish { border-left: 3px solid #E7A3B8; }
+.yj1-note-card.is-rant { border-left: 3px solid #8A8378; }
+.yj1-note-card.is-share { border-left: 3px solid #C6A15B; }
+.yj1-note-sum { font-size: 14px; line-height: 1.7; color: #3A342C; margin-top: 6px; }
+.yj1-from {
+  font-size: 12px; color: #A83B2C; border-bottom: 1px solid #A83B2C; padding: 0;
+}
+.yj1-crisis {
+  margin: 0; padding: 10px 18px; background: #1C1A16; color: #F7F1E6;
+  font-size: 13px; line-height: 1.65;
+}
+.yj1-ritual {
+  position: absolute; inset: 0; z-index: 12;
+  display: flex; align-items: center; justify-content: center;
+  background: #EFE6D6;
+}
+.yj1-ritual p { font-size: 22px; font-weight: 700; letter-spacing: 0.08em; text-align: center; padding: 0 28px; }
+.yj1-pull { text-align: center; color: #5C564C; font-size: 12px; padding: 6px 0 2px; }
   </style>
 </head>
 <body>
@@ -788,8 +841,51 @@ const CAT_HINT = {
   办事: '流程、材料、窗口经验',
 };
 const DEMO_PASS = 'yuanjian';
+const DOMAINS = ['旅行生活', '学业', '事业', '婚姻', '爱情', '亲子关系', '人际相处', '情绪心理', '成长困惑', '其他'];
+const NOTE_TYPES = ['求助', '许愿', '吐槽', '分享'];
+const DOMAIN_SKILL = {
+  旅行生活: '生活',
+  学业: '学习',
+  事业: '技术',
+  婚姻: '情绪',
+  爱情: '情绪',
+  亲子关系: '生活',
+  人际相处: '办事',
+  情绪心理: '情绪',
+  成长困惑: '学习',
+  其他: '办事',
+};
+
+function treeTitle(domain) {
+  if (domain === '其他') return '万事树';
+  return domain + '树';
+}
 
 function nowLabel() { return '刚刚'; }
+
+function timeLabel(at) {
+  if (at >= 90) return '今天';
+  if (at >= 50) return '昨天';
+  return '更早';
+}
+
+function note(id, domain, type, author, title, body, at, anonymous, replies, recognized, removed) {
+  return {
+    id: id,
+    domain: domain,
+    type: type,
+    author: author,
+    title: title,
+    body: body,
+    at: at,
+    anonymous: !!anonymous,
+    cat: DOMAIN_SKILL[domain] || '生活',
+    time: timeLabel(at),
+    replies: replies || [],
+    recognized: recognized || [],
+    removed: !!removed,
+  };
+}
 
 function makeSeed() {
   const users = {
@@ -802,28 +898,49 @@ function makeSeed() {
     suqinghe: { id: 'suqinghe', name: '苏青禾', skills: ['技术', '学习'], inspiration: 6, glow: 1, echo: 9, streak: 0, lastLoginDay: null },
   };
   const posts = [
-    { id: 'p1', type: '求助', paid: '无偿', cat: '生活', author: 'linxiaoman', title: '搬家那天，有人能在新家陪一下猫吗', body: '这周六上午要从旧出租屋搬到两个地铁站外的新家。猫很认生，搬家公司进门它就会躲。希望有人能在新家先待两小时，让它有个熟面孔。我会准备好猫粮和饮用水。', time: '今天 09:14', replies: [
-      { id: 'r1', author: 'heqiming', text: '我周末上午有空，可以过去陪。你把新家小区名发给我，我十点前到。', time: '今天 09:40' },
-      { id: 'r2', author: 'chenan', text: '如果临时找不到人，也可以先把它放在习惯的小房间，少开门，会比一直抱着稳一些。', time: '今天 10:02' },
-    ], recognized: [] },
-    { id: 'p2', type: '求助', paid: '有偿', cat: '技术', author: 'abei', title: '个人站点卡在 GitHub Actions 部署', body: '静态页已经能在本地预览，推上去之后 Action 一直停在 Deploy to Pages。日志看不太懂。如果你走过同样的坑，愿意远程看一眼，我请一杯咖啡，或按你的时间给 200 元。', budget: '预算约 200 元，或请咖啡', time: '今天 11:02', replies: [
-      { id: 'r3', author: 'suqinghe', text: '我上周刚踩过，多半是 Pages 的 branch 没选对。你先看设置里是不是还停在 main，而工作流在发 gh-pages。', time: '今天 11:31' },
-    ], recognized: [] },
-    { id: 'p3', type: '心声', paid: null, cat: '情绪', author: 'zhouwan', anonymous: true, title: '不太想让熟人看见的一句', body: '最近帮不上别人，自己的事也堆着，又觉得把这些发出来很矫情。写在这里，是因为这里的人不必认识我。', time: '昨天 22:41', replies: [
-      { id: 'r4', author: 'chenan', text: '能写下来就已经不是矫情。你要是想说得更细，我可以只听，不给建议。', time: '昨天 23:06' },
-    ], recognized: [] },
-    { id: 'p4', type: '吐槽', paid: null, cat: '生活', author: 'heqiming', title: '物业群又在转发水果团购', body: '一周三次，群消息把停水通知都顶没了。不是反对团购，是想请物业把通知和广告分开。', time: '昨天 16:20', replies: [], recognized: [] },
-    { id: 'p5', type: '求助', paid: '无偿', cat: '办事', author: 'suqinghe', title: '第一次去派出所办临时身份证，要带什么', body: '身份证丢了，下周要坐高铁。户籍不在这个城市。有人刚办过的话，想知道要带户口本还是只要报案回执。', time: '昨天 14:05', replies: [
-      { id: 'r5', author: 'heqiming', text: '我去年在本地办过。带身份证遗失报警回执和户口本复印件就够，现场再填表。建议早一点取号。', time: '昨天 14:44' },
-    ], recognized: [] },
-    { id: 'p6', type: '求助', paid: '无偿', cat: '学习', author: 'chenan', title: '论文答辩的十分钟，怎么开头比较稳', body: '文科硕士，答辩委员里有两位不太熟我的方向。想把研究问题在两分钟内讲清楚，后面再展开方法。求走过这条路的人分享开场结构。', time: '11月27日', replies: [
-      { id: 'r6', author: 'zhouwan', text: '我是先用一句「我要回答的问题是……」开场，委员会往往就会安静下来。然后才说材料和方法。', time: '11月27日' },
-    ], recognized: [] },
-    { id: 'p7', type: '心声', paid: null, cat: '情绪', author: 'zhouwan', anonymous: false, title: '今天终于把拖了三个月的电话打完了', body: '没有戏剧性，就是打完了。想记一下，免得明天又觉得自己什么都没做成。', time: '11月27日', replies: [], recognized: [] },
-    { id: 'p8', type: '求助', paid: '有偿', cat: '生活', author: 'linxiaoman', title: '求推荐能上门的膝关节护理', body: '家里老人膝关节不适，希望找过上门护理或可靠康复建议的人指一条路。可以付咨询费，也先听无偿的经验。', budget: '可付咨询费', time: '11月26日', replies: [], recognized: [] },
-    { id: 'p9', type: '求助', paid: '无偿', cat: '技术', author: 'jiangcheng', title: '家里打印机连不上这台新电脑', body: '换了笔记本之后，同一台打印机怎么也搜不到。系统是 macOS。如果有人愿意远程看一眼，我很感谢。', time: '11月26日', replies: [
-      { id: 'r7', author: 'abei', text: '先确认两者在同一个 Wi-Fi，然后到系统设置的打印机里删掉旧设备再添一次。若是 USB，换一个口再试。', time: '11月26日' },
-    ], recognized: [] },
+    note('n1', '旅行生活', '分享', 'zhouwan', '把路线写短一点，出发前会安心', '这次只去两个地方，每天留一段什么都不安排的空白。分享给同样容易把行程塞满的人。', 120, false),
+    note('n2', '旅行生活', '求助', 'linxiaoman', '短途出行，猫单独在家怎么安排才稳', '周末要离开两天。想听有经验的人说说自动喂食、熟悉的被子和邻居串门之外，还有什么该提前准备。不约人来家里。', 110, false, [
+      { id: 'r1', author: 'heqiming', text: '留一件你常穿的衣服，灯光用定时，比一直开着更不容易吓到它。', time: '今天' },
+      { id: 'r2', author: 'chenan', text: '我是把食水分成两处，并请熟人只在固定时间看一眼监控，不进门。', time: '今天' },
+    ], ['r1']),
+    note('n3', '旅行生活', '许愿', 'chenan', '希望下一次出门能真正把手机放下', '不是去更远的地方，只是走到哪算哪，回来还能记得风的味道。', 70, false),
+    note('n4', '学业', '求助', 'chenan', '论文答辩的十分钟，怎么开头比较稳', '想把研究问题在两分钟内讲清楚，后面再展开方法。求走过这条路的人分享开场结构。', 100, false, [
+      { id: 'r6', author: 'zhouwan', text: '我是先用一句「我要回答的问题是……」开场，委员会往往就会安静下来。', time: '昨天' },
+    ], ['r6']),
+    note('n5', '学业', '许愿', 'suqinghe', '愿这学期的阅读不再只是打卡', '想真的读进去一本，而不是收藏夹里又多一个标题。', 60, false),
+    note('n6', '学业', '吐槽', 'zhouwan', '小组作业里永远有人最后一晚才出现', '不是不能帮忙，是希望一开始就把分工写下来。', 40, false),
+    note('n7', '事业', '求助', 'abei', '个人站点卡在 GitHub Actions 部署', '静态页能在本地预览，推上去之后 Action 停在 Deploy to Pages。如果你走过同样的坑，愿意用文字指一条路。', 105, false, [
+      { id: 'r3', author: 'suqinghe', text: '多半是 Pages 的 branch 没选对。先看设置是不是还停在 main，而工作流在发 gh-pages。', time: '今天' },
+    ]),
+    note('n8', '事业', '吐槽', 'jiangcheng', '周报写得越长，越像什么都没做成', '真正推进的那一件，往往只有两行。', 55, false),
+    note('n9', '婚姻', '许愿', 'linxiaoman', '愿我们还能把小事说完', '不是要解决所有分歧，只是晚饭后留十分钟，不看屏幕。', 66, false),
+    note('n10', '婚姻', '分享', 'heqiming', '把家务写成一张两人都能改的清单', '谁做了就划掉，不再靠记性互相猜。我们用了两个月，争吵少了一截。', 36, false),
+    note('n11', '爱情', '求助', 'zhouwan', '不知道该不该把在意说得更明白', '对方很忙，我又怕一句太重。想听别人怎么判断「现在说」和「再等等」。', 30, false, [
+      { id: 'r8', author: 'linxiaoman', text: '我后来只问了一句：你这周有没有二十分钟。比写长信更容易得到回应。', time: '更早' },
+      { id: 'r9', author: 'abei', text: '如果连一个具体的时间都约不出来，答案往往已经在那里了。', time: '更早' },
+    ], ['r8', 'r9']),
+    note('n12', '爱情', '吐槽', 'chenan', '已读不回被解释成「我在忙」已经第三次', '忙可以理解，消失一整周再回来若无其事，让人不知道这段关系停在哪。', 28, false),
+    note('n13', '爱情', '分享', 'linxiaoman', '把期待写成彼此听得懂的句子', '「多陪陪我」改成「周六下午留两小时走路」。对方终于知道要做什么。', 88, false),
+    note('n14', '亲子关系', '求助', 'suqinghe', '孩子一写作业就崩溃，家长该先停在哪', '不是要人来家里盯着。想知道别人怎么把「催」换成一个能执行的小步骤。', 48, false, [
+      { id: 'r10', author: 'heqiming', text: '我们改成只约定开始的十分钟，做完就停。崩溃少在「永远写不完」。', time: '昨天' },
+    ]),
+    note('n15', '亲子关系', '分享', 'zhouwan', '晚饭时每人只讲一件今天的小事', '不评价，不比较。孩子后来会自己开头。', 44, false),
+    note('n16', '人际相处', '吐槽', 'heqiming', '物业群又在转发水果团购', '一周三次，群消息把停水通知都顶没了。想请物业把通知和广告分开。', 72, false),
+    note('n17', '人际相处', '许愿', 'abei', '愿同事之间的帮忙可以直说谢谢', '不必变成欠情，也不必假装没关系。', 33, false),
+    note('n18', '情绪心理', '许愿', 'zhouwan', '不太想让熟人看见的一句', '最近帮不上别人，自己的事也堆着。写在这里，是因为这里的人不必认识我。', 95, true, [
+      { id: 'r4', author: 'chenan', text: '能写下来就已经不是矫情。你要是想说得更细，我可以只在文字里听。', time: '昨天' },
+    ]),
+    note('n19', '情绪心理', '求助', 'chenan', '连续几天睡不着，怎么跟自己说才不会更慌', '不是找人见面。想要一个能在夜里用的、很短的说法，提醒自己这不是永久的。', 52, false, [
+      { id: 'r11', author: 'zhouwan', text: '我对自己说：现在只负责躺好，天亮再决定。把任务缩到这一夜。', time: '昨天' },
+    ], ['r11']),
+    note('n20', '成长困惑', '分享', 'suqinghe', '把「我应该变成某种人」从年初清单里划掉', '留下的是三件这周就做得到的小事。', 26, false),
+    note('n21', '成长困惑', '求助', 'jiangcheng', '家里打印机连不上这台新电脑', '换了笔记本之后，同一台打印机怎么也搜不到。系统是 macOS。如果有人愿意用文字说一个排查顺序，我很感谢。', 24, false, [
+      { id: 'r7', author: 'abei', text: '先确认同一网络，再删掉旧设备重加。驱动名和打印机屏幕上的型号要对上。', time: '更早' },
+      { id: 'r12', author: 'jiangcheng', text: '补充：USB 也试过，灯会亮，但电脑列表里仍是空的。', time: '更早' },
+    ]),
+    note('n22', '其他', '吐槽', 'abei', '说明书喜欢把最关键的一步放在最后', '翻到附录才看见「请先关机」。', 22, false),
+    note('n23', '其他', '分享', 'heqiming', '把常用文件名改成自己看得懂的日期', '半年后的自己会感谢现在的自己。', 18, false),
+    note('n-removed', '其他', '吐槽', 'abei', '这条已下架的违规示例', '这里写了不该公开传播的内容，仅用于确认奇遇树不会把它捞出来。', 200, false, [], [], true),
   ];
   const friendRequests = [
     { id: 'fr1', from: 'chenan', to: 'jiangcheng', text: '看到你标了技术，想请教一个很小的问题，不着急。', status: 'pending' },
@@ -890,7 +1007,52 @@ function findChat(state, a, b) {
 }
 
 function helpPostsFor(state, skills) {
-  return state.posts.filter((p) => p.type === '求助' && skills && skills.indexOf(p.cat) >= 0);
+  return state.posts.filter((p) => !p.removed && p.type === '求助' && skills && skills.indexOf(p.cat) >= 0);
+}
+
+function publicPosts(state) {
+  return state.posts.filter((p) => p && !p.removed);
+}
+
+function sortLatest(list) {
+  return list.slice().sort((a, b) => (b.at || 0) - (a.at || 0));
+}
+
+function sortHottest(list) {
+  return list.slice().sort((a, b) => {
+    const rc = (b.recognized || []).length - (a.recognized || []).length;
+    if (rc) return rc;
+    const rp = (b.replies || []).length - (a.replies || []).length;
+    if (rp) return rp;
+    return (b.at || 0) - (a.at || 0);
+  });
+}
+
+function interleaveAdventure(list) {
+  const latest = sortLatest(list);
+  const hottest = sortHottest(list);
+  const used = {};
+  const out = [];
+  let i = 0;
+  let j = 0;
+  while (i < latest.length || j < hottest.length) {
+    while (i < latest.length && used[latest[i].id]) i += 1;
+    if (i < latest.length) { used[latest[i].id] = 1; out.push(latest[i]); i += 1; }
+    while (j < hottest.length && used[hottest[j].id]) j += 1;
+    if (j < hottest.length) { used[hottest[j].id] = 1; out.push(hottest[j]); j += 1; }
+  }
+  return out;
+}
+
+function scatterNotes(list) {
+  const a = list.slice();
+  for (let i = a.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = a[i];
+    a[i] = a[j];
+    a[j] = t;
+  }
+  return a;
 }
 
 function applyAction(state, action) {
@@ -928,25 +1090,25 @@ function applyAction(state, action) {
     case 'ADD_POST': {
       if (!me) return { state, error: '请先登录' };
       const u = s.users[me];
-      if (action.postType === '求助') {
-        if ((u.inspiration || 0) < 1) return { state, error: '灵感值不足。公开求助会用去 1 个灵感值。' };
-        if (action.paid !== '无偿' && action.paid !== '有偿') return { state, error: '求助请标明无偿或有偿' };
-        u.inspiration -= 1;
-      }
+      if (NOTE_TYPES.indexOf(action.postType) < 0) return { state, error: '请先选择纸条类型' };
+      if (!action.domain || action.domain === '奇遇树' || DOMAINS.indexOf(action.domain) < 0) return { state, error: '请选择一棵具体的树' };
+      if (action.postType === '求助' && (u.inspiration || 0) < 1) return { state, error: '灵感值不足。公开求助会用去 1 个灵感值。' };
+      if (action.postType === '求助') u.inspiration -= 1;
       const id = 'p' + Date.now();
       s.posts.unshift({
         id,
         type: action.postType,
-        paid: action.postType === '求助' ? action.paid : null,
-        cat: action.cat,
+        domain: action.domain,
+        cat: DOMAIN_SKILL[action.domain] || '生活',
         author: me,
         title: action.title,
         body: action.body,
-        budget: action.paid === '有偿' ? (action.budget || '') : '',
         anonymous: !!action.anonymous && action.postType !== '求助',
         time: nowLabel(),
+        at: 1000 + (s.posts.reduce((m, p) => Math.max(m, p.at || 0), 0)),
         replies: [],
         recognized: [],
+        removed: false,
       });
       return { state: s, postId: id };
     }
@@ -956,7 +1118,7 @@ function applyAction(state, action) {
       if (!p) return { state, error: '帖子不在了' };
       p.replies.push({ id: 'r' + Date.now(), author: me, text: action.text, time: nowLabel() });
       let glowAdded = 0;
-      if (p.type === '求助' && p.author !== me) {
+      if (p.author !== me && !p.removed) {
         const u = s.users[me];
         if (u) { u.glow = (u.glow || 0) + 1; glowAdded = 1; }
       }
@@ -975,7 +1137,7 @@ function applyAction(state, action) {
       const helper = s.users[reply.author];
       if (helper) {
         helper.echo = (helper.echo || 0) + 1;
-        helper.inspiration = (helper.inspiration || 0) + 1;
+        if (p.type === '求助') helper.inspiration = (helper.inspiration || 0) + 1;
       }
       return { state: s };
     }
@@ -1067,6 +1229,7 @@ function loadState(key) {
     const s = JSON.parse(raw);
     const base = makeSeed();
     if (!s.users || !s.posts) return base;
+    if (!s.posts.length || s.posts.some((p) => !p.domain)) return base;
     Object.keys(s.users).forEach((id) => migrateUser(s.users[id]));
     if (s.clockDay == null) s.clockDay = 0;
     return s;
@@ -1218,9 +1381,300 @@ function Yj1EmptyTree({ text }) {
   );
 }
 
-const YJ1_DEFINITION = '人类互助聚集地：让每份求助都有回响。';
-const YJ1_INSPIRATION_NOTE = '灵感值：公开求助每帖扣 1 个，心声和吐槽不扣；注册送 5 个，每日首次登录 +1，连续第 7 天再额外 +5，被认可后恢复 1 个。';
-const YJ1_GLOW_NOTE = '微光值：回答他人求助后得到 1 个，只增不减。';
+const YJ1_CRISIS = '如果你正处于危险之中，或有伤害自己的想法，请立刻联系当地紧急求助渠道。';
+const YJ1_SEEN_KEY = 'yuanjian-adventure-seen';
+const YJ1_ROUND = 6;
+
+function yj1SeenMap() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(YJ1_SEEN_KEY) || '{}');
+    const now = Date.now();
+    const keep = {};
+    Object.keys(raw || {}).forEach((id) => {
+      if (now - raw[id] < 24 * 60 * 60 * 1000) keep[id] = raw[id];
+    });
+    return keep;
+  } catch (e) {
+    return {};
+  }
+}
+
+function yj1MarkSeen(ids) {
+  const seen = yj1SeenMap();
+  const now = Date.now();
+  ids.forEach((id) => { seen[id] = now; });
+  try { localStorage.setItem(YJ1_SEEN_KEY, JSON.stringify(seen)); } catch (e) {}
+}
+
+function yj1AdventureRound(posts) {
+  const seen = yj1SeenMap();
+  const pool = publicPosts({ posts: posts }).filter((p) => !seen[p.id]);
+  const mixed = scatterNotes(interleaveAdventure(pool)).slice(0, YJ1_ROUND);
+  yj1MarkSeen(mixed.map((p) => p.id));
+  return mixed;
+}
+
+function yj1Ritual(type) {
+  if (type === '许愿') return '你的许愿已被种下。';
+  if (type === '求助') return '你的求助已被挂出。';
+  return '纸条已挂上树。';
+}
+
+function yj1Summary(text) {
+  const s = text || '';
+  return s.length > 42 ? s.slice(0, 42) + '…' : s;
+}
+
+function Yj1Crisis() {
+  return <p className="yj1-crisis">{YJ1_CRISIS}</p>;
+}
+
+function Yj1NoteTree({ posts, onOpen }) {
+  const shown = (posts || []).slice(0, 4);
+  return (
+    <div className="yj1-tree yj1-tree-sway">
+      <Yj1InkTreeSvg />
+      {shown.map((p, i) => (
+        <Yj1HangSlip
+          key={p.id}
+          hook={YJ1_HOOKS[i]}
+          kind={p.type === '求助' ? 'ask' : p.type === '许愿' ? 'wish' : p.type === '吐槽' ? 'rant' : 'share'}
+          text={p.title.slice(0, 4)}
+          sub={p.type}
+          onClick={() => onOpen && onOpen(p.id)}
+        />
+      ))}
+    </div>
+  );
+}
+
+function Yj1NoteCard({ state, post, onOpen, fromLabel, onFrom }) {
+  const u = post.anonymous ? null : state.users[post.author];
+  return (
+    <article className={'yj1-note-card is-' + (post.type === '求助' ? 'ask' : post.type === '许愿' ? 'wish' : post.type === '吐槽' ? 'rant' : 'share')} onClick={() => onOpen(post.id)}>
+      <header className="yj1-post-hd">
+        <span className="yj1-label">{post.type}</span>
+        <span className="yj1-type">{post.domain}</span>
+        <span className="yj1-time">{(post.replies || []).length} 回复 · {(post.recognized || []).length} 认可</span>
+      </header>
+      <h2 className="yj1-title">{post.title}</h2>
+      <p className="yj1-note-sum">{yj1Summary(post.body)}</p>
+      <div className="yj1-by">
+        <span className="yj1-by-name">{post.anonymous ? '匿名' : (u ? u.name : '')}</span>
+        {fromLabel && (
+          <button type="button" className="yj1-from" onClick={(e) => { e.stopPropagation(); onFrom && onFrom(post.domain); }}>{fromLabel}</button>
+        )}
+      </div>
+    </article>
+  );
+}
+
+function Yj1Home({ onAdventure, onDomain }) {
+  return (
+    <div className="yj1-col">
+      <header className="yj1-hero">
+        <div className="yj1-hero-bar">
+          <div>
+            <p className="yj1-brand">愿笺</p>
+            <h1 className="yj1-def">人类互助聚集地：你的提问、回复、被认可，都会被看见。</h1>
+          </div>
+        </div>
+      </header>
+      <div className="yj1-scroll yj1-home-scroll">
+        <div className="yj1-home-tree" aria-hidden="true">
+          <Yj1InkTreeSvg />
+        </div>
+        <button type="button" className="yj1-adventure" onClick={onAdventure}>
+          <b>奇遇树</b>
+          <span>懒得选？逛逛奇遇树</span>
+        </button>
+        <div className="yj1-leaf-grid">
+          {DOMAINS.map((d) => (
+            <button type="button" key={d} className="yj1-leaf" onClick={() => onDomain(d)}>
+              <i />
+              <b>{d}</b>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Yj1TreePage({ state, title, posts, onOpen, onFrom, showFrom, crisis, onPublish, onRefresh }) {
+  const [type, setType] = React.useState('');
+  const [sort, setSort] = React.useState(showFrom ? 'round' : 'latest');
+  const [pull, setPull] = React.useState(0);
+  const startY = React.useRef(0);
+  const pullRef = React.useRef(0);
+  const filtered = posts.filter((p) => !type || p.type === type);
+  const ordered = sort === 'hot' ? sortHottest(filtered) : sort === 'round' ? filtered : sortLatest(filtered);
+  const endPull = (dy, scrollTop) => {
+    if (onRefresh && scrollTop <= 0 && dy > 56) onRefresh();
+    setPull(0);
+  };
+  return (
+    <div className="yj1-col">
+      <header className="yj1-top">
+        <div>
+          <p className="yj1-brand">{title}</p>
+          {onPublish && <button type="button" className="yj1-link" onClick={onPublish}>在这棵树上写</button>}
+        </div>
+      </header>
+      {crisis && <Yj1Crisis />}
+      <div
+        className="yj1-scroll yj1-slip-list"
+        onMouseDown={(e) => { startY.current = e.clientY; }}
+        onMouseUp={(e) => { endPull(e.clientY - startY.current, e.currentTarget.scrollTop); }}
+        onTouchStart={(e) => { startY.current = e.touches[0].clientY; }}
+        onTouchMove={(e) => {
+          if (e.currentTarget.scrollTop <= 0) {
+            const dy = Math.max(0, e.touches[0].clientY - startY.current);
+            pullRef.current = dy;
+            setPull(dy);
+          }
+        }}
+        onTouchEnd={(e) => { endPull(pullRef.current, e.currentTarget.scrollTop); }}
+      >
+        {showFrom && pull > 24 && <p className="yj1-pull">松开换一批</p>}
+        <Yj1NoteTree posts={ordered} onOpen={onOpen} />
+        <div className="yj1-filters">
+          <div className="yj1-row">
+            {[['全部', ''], ['求助', '求助'], ['许愿', '许愿'], ['吐槽', '吐槽'], ['分享', '分享']].map(([lab, val]) => (
+              <Yj1Tag key={lab} active={type === val} onClick={() => setType(val)}>{lab}</Yj1Tag>
+            ))}
+          </div>
+          <div className="yj1-row">
+            {showFrom && <Yj1Tag active={sort === 'round'} onClick={() => setSort('round')}>本轮</Yj1Tag>}
+            <Yj1Tag active={sort === 'latest'} onClick={() => setSort('latest')}>最新</Yj1Tag>
+            <Yj1Tag active={sort === 'hot'} onClick={() => setSort('hot')}>最热</Yj1Tag>
+          </div>
+        </div>
+        {ordered.length === 0 && <Yj1EmptyTree text={showFrom ? '这一轮已经看完了，过一会再来，或下拉换一批。' : '这棵树上还没有这样的纸条。'} />}
+        {ordered.map((p) => (
+          <Yj1NoteCard
+            key={p.id}
+            state={state}
+            post={p}
+            onOpen={onOpen}
+            fromLabel={showFrom ? ('来自' + treeTitle(p.domain)) : ''}
+            onFrom={onFrom}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Yj1Domain({ state, domain, onOpen, onPublish }) {
+  const posts = publicPosts(state).filter((p) => p.domain === domain);
+  return (
+    <Yj1TreePage
+      state={state}
+      title={treeTitle(domain)}
+      posts={posts}
+      onOpen={onOpen}
+      crisis={domain === '情绪心理'}
+      onPublish={onPublish}
+    />
+  );
+}
+
+function Yj1Adventure({ state, round, onRefresh, onOpen, onFrom }) {
+  return (
+    <Yj1TreePage
+      state={state}
+      title="奇遇树"
+      posts={round}
+      onOpen={onOpen}
+      onFrom={onFrom}
+      showFrom
+      onRefresh={onRefresh}
+    />
+  );
+}
+
+function Yj1Publish({ state, presetDomain, error, onClose, onSubmit, onDone }) {
+  const [step, setStep] = React.useState('type');
+  const [postType, setPostType] = React.useState('求助');
+  const [domain, setDomain] = React.useState(presetDomain || '');
+  const [title, setTitle] = React.useState('');
+  const [body, setBody] = React.useState('');
+  const [anonymous, setAnonymous] = React.useState(false);
+  const [ritual, setRitual] = React.useState('');
+  const me = state.users[state.session];
+  const lockedDomain = !!presetDomain;
+  const showCrisis = domain === '情绪心理' || presetDomain === '情绪心理';
+  const goWrite = (nextType) => {
+    setPostType(nextType);
+    setStep(lockedDomain ? 'write' : 'domain');
+  };
+  return (
+    <div className="yj1-col">
+      <header className="yj1-top">
+        <button type="button" className="yj1-back" onClick={onClose}>返回</button>
+        <p className="yj1-brand">发布</p>
+        <span />
+      </header>
+      {showCrisis && <Yj1Crisis />}
+      <div className="yj1-scroll yj1-pad">
+        {step === 'type' && (
+          <div>
+            <h1 className="yj1-h">先选纸条</h1>
+            <p className="yj1-lede">求助会扣 1 个灵感值。许愿、吐槽和分享不扣。</p>
+            <div className="yj1-skill-grid">
+              {NOTE_TYPES.map((t) => (
+                <button type="button" key={t} className="yj1-skill" onClick={() => goWrite(t)}><b>{t}</b></button>
+              ))}
+            </div>
+          </div>
+        )}
+        {step === 'domain' && (
+          <div>
+            <h1 className="yj1-h">挂到哪棵树</h1>
+            <p className="yj1-lede">选一棵具体的树。奇遇树只负责遇见，不能往上挂。</p>
+            <div className="yj1-leaf-grid">
+              {DOMAINS.map((d) => (
+                <button type="button" key={d} className={'yj1-leaf' + (domain === d ? ' is-on' : '')} onClick={() => { setDomain(d); setStep('write'); }}>
+                  <b>{d}</b>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+        {step === 'write' && (
+          <form className="yj1-form" onSubmit={(e) => {
+            e.preventDefault();
+            const result = onSubmit({ postType, domain: presetDomain || domain, title, body, anonymous });
+            if (result && !result.error) {
+              setRitual(yj1Ritual(postType));
+              setTimeout(() => onDone(presetDomain || domain), 1100);
+            }
+          }}>
+            <p className="yj1-lede">{treeTitle(presetDomain || domain)} · {postType}</p>
+            {postType === '求助' && me && <p className="yj1-lede">这条求助会扣 1 个灵感值。你现在有 {me.inspiration} 个。</p>}
+            <label>标题<input value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={40} placeholder="一句话把事情说清" /></label>
+            <label>正文<textarea value={body} onChange={(e) => setBody(e.target.value)} required rows={7} placeholder="把你希望对方看见的写在这里。" /></label>
+            {postType !== '求助' && (
+              <label className="yj1-check"><input type="checkbox" checked={anonymous} onChange={(e) => setAnonymous(e.target.checked)} /> 匿名发表</label>
+            )}
+            {error && <p className="yj1-err">{error}</p>}
+            <button type="submit" className="yj1-btn" disabled={postType === '求助' && me && me.inspiration < 1}>{postType === '求助' && me && me.inspiration < 1 ? '灵感值不足' : '挂上这棵树'}</button>
+          </form>
+        )}
+      </div>
+      {ritual && (
+        <div className="yj1-ritual">
+          <p>{ritual}</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+const YJ1_DEFINITION = '人类互助聚集地：你的提问、回复、被认可，都会被看见。';
+const YJ1_INSPIRATION_NOTE = '灵感值：公开求助每帖扣 1 个，许愿、吐槽和分享不扣；注册送 5 个，每日首次登录 +1，连续第 7 天再额外 +5，求助被认可后恢复 1 个。';
+const YJ1_GLOW_NOTE = '微光值：回复后得到 1 个，只增不减。';
 const YJ1_ECHO_NOTE = '回响值：回答被认可后得到 1 个，只增不减。';
 
 function Yj1ProductDefinition() {
@@ -1275,19 +1729,17 @@ function Yj1Toast({ text, onClose }) {
   );
 }
 
-function Yj1Tab({ tab, onTab, session, onLogin }) {
-  const items = session
-    ? [['feed', '读帖'], ['help', '可应'], ['inbox', '来信'], ['me', '我的']]
-    : [['feed', '读帖'], ['login', '登录']];
+function Yj1Tab({ tab, onTab, session, onNeed }) {
+  const items = [['home', '首页'], ['publish', '发布'], ['inbox', '消息'], ['me', '我的']];
   return (
-    <nav className={"yj1-tab" + (session ? "" : " is-two")}>
+    <nav className="yj1-tab">
       {items.map(([id, label]) => (
         <button
           key={id}
           type="button"
           className={tab === id ? 'is-on' : ''}
           onClick={() => {
-            if (id === 'login') onLogin();
+            if (!session && id !== 'home') onNeed(id === 'publish' ? '发布' : id === 'inbox' ? '看消息' : '打开我的');
             else onTab(id);
           }}
         >{label}</button>
@@ -1313,57 +1765,14 @@ function Yj1PostBlock({ state, post, onOpen }) {
   return (
     <article className={'yj1-post' + (post.type === '求助' ? ' is-help' : ' is-voice')} onClick={() => onOpen(post.id)} role="button">
       <header className="yj1-post-hd">
-        <span className="yj1-label">{post.cat}</span>
-        <span className="yj1-type">{post.type}{post.paid ? '  ' + post.paid : ''}</span>
+        <span className="yj1-label">{post.domain || post.cat}</span>
+        <span className="yj1-type">{post.type}</span>
         <span className="yj1-time">{post.time}</span>
       </header>
       <h2 className="yj1-title">{post.title}</h2>
       <p className="yj1-body">{post.body}</p>
-      {post.budget ? <p className="yj1-budget">有偿说明：{post.budget}</p> : null}
       <Yj1AuthorLine state={state} post={post} />
     </article>
-  );
-}
-
-function Yj1Filters({ type, cat, onType, onCat }) {
-  return (
-    <div className="yj1-filters">
-      <div className="yj1-row">
-        {[['全部', ''], ['求助', '求助'], ['心声', '心声'], ['吐槽', '吐槽']].map(([lab, val]) => (
-          <Yj1Tag key={lab} active={type === val} onClick={() => onType(val)}>{lab}</Yj1Tag>
-        ))}
-      </div>
-      <div className="yj1-row">
-        <Yj1Tag active={!cat} onClick={() => onCat('')}>不限门类</Yj1Tag>
-        {CATEGORIES.map((c) => (
-          <Yj1Tag key={c} active={cat === c} onClick={() => onCat(c)}>{c}</Yj1Tag>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function Yj1Feed({ state, onOpen, onCompose, type, cat, onType, onCat }) {
-  const me = state.session ? state.users[state.session] : null;
-  const list = state.posts.filter((p) => (!type || p.type === type) && (!cat || p.cat === cat));
-  return (
-    <div className="yj1-col">
-      <header className="yj1-hero">
-        <div className="yj1-hero-bar">
-          <div>
-            <p className="yj1-brand">愿笺</p>
-            {me ? <p className="yj1-lede">把要说的话，写成一帖，系到树上。</p> : <Yj1ProductDefinition />}
-          </div>
-        </div>
-        <Yj1WishTree posts={list} onOpen={onOpen} onWrite={onCompose} />
-        {me ? <Yj1VoiceQuota n={me.inspiration} /> : <p className="yj1-quota-lab yj1-quota-guest">游客可以读笺，系上去需要登录。</p>}
-      </header>
-      <Yj1Filters type={type} cat={cat} onType={onType} onCat={onCat} />
-      <div className="yj1-scroll yj1-slip-list">
-        {list.length === 0 && <Yj1EmptyTree text="这根枝上还没有笺。换一个门类，或自己写一帖系上去。" />}
-        {list.map((p) => <Yj1PostBlock key={p.id} state={state} post={p} onOpen={onOpen} />)}
-      </div>
-    </div>
   );
 }
 
@@ -1417,55 +1826,6 @@ function Yj1Skills({ state, onSave, error }) {
   );
 }
 
-function Yj1Compose({ state, onSubmit, onClose, error }) {
-  const me = state.users[state.session];
-  const [postType, setPostType] = React.useState('求助');
-  const [paid, setPaid] = React.useState('无偿');
-  const [cat, setCat] = React.useState('生活');
-  const [title, setTitle] = React.useState('');
-  const [body, setBody] = React.useState('');
-  const [budget, setBudget] = React.useState('');
-  const [anonymous, setAnonymous] = React.useState(false);
-  const cost = postType === '求助' ? 1 : 0;
-  return (
-    <div className="yj1-col">
-      <header className="yj1-top">
-        <button type="button" className="yj1-back" onClick={onClose}>返回</button>
-        <p className="yj1-brand">系一帖</p>
-        <span className="yj1-top-slip" aria-hidden="true">笺</span>
-      </header>
-      <div className="yj1-scroll yj1-pad yj1-compose-sheet">
-        <p className="yj1-def-note">{YJ1_INSPIRATION_NOTE}</p>
-        <p className="yj1-lede">{cost ? ('你现在有 ' + me.inspiration + ' 个灵感值，这条求助发出后剩 ' + Math.max(0, me.inspiration - 1) + ' 个。') : '心声和吐槽不扣灵感值。'}</p>
-        <div className="yj1-row">
-          {['求助', '心声', '吐槽'].map((t) => <Yj1Tag key={t} active={postType === t} onClick={() => setPostType(t)}>{t}</Yj1Tag>)}
-        </div>
-        {postType === '求助' && (
-          <div className="yj1-row">
-            <Yj1Tag active={paid === '无偿'} onClick={() => setPaid('无偿')}>无偿</Yj1Tag>
-            <Yj1Tag active={paid === '有偿'} onClick={() => setPaid('有偿')}>有偿（只备注预算，不收款）</Yj1Tag>
-          </div>
-        )}
-        <div className="yj1-row">
-          {CATEGORIES.map((c) => <Yj1Tag key={c} active={cat === c} onClick={() => setCat(c)}>{c}</Yj1Tag>)}
-        </div>
-        <form className="yj1-form" onSubmit={(e) => { e.preventDefault(); onSubmit({ postType, paid, cat, title, body, budget, anonymous }); }}>
-          <label>标题<input value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={40} placeholder="一句话把事情说清" /></label>
-          <label>正文<textarea value={body} onChange={(e) => setBody(e.target.value)} required rows={7} placeholder="把你希望对方知道的写在这里。" /></label>
-          {postType === '求助' && paid === '有偿' && (
-            <label>预算备注<input value={budget} onChange={(e) => setBudget(e.target.value)} placeholder="例如：请咖啡，或 200 元" /></label>
-          )}
-          {postType !== '求助' && (
-            <label className="yj1-check"><input type="checkbox" checked={anonymous} onChange={(e) => setAnonymous(e.target.checked)} /> 匿名发表</label>
-          )}
-          {error && <p className="yj1-err">{error}</p>}
-          <button type="submit" className="yj1-btn" disabled={cost && me.inspiration < 1}>{cost && me.inspiration < 1 ? '灵感值不足' : '把这一帖系上'}</button>
-        </form>
-      </div>
-    </div>
-  );
-}
-
 function Yj1Detail({ state, postId, onBack, onReply, onRecognize, onFriend, onChat, dispatchToast }) {
   const post = state.posts.find((p) => p.id === postId);
   const me = state.session;
@@ -1484,15 +1844,15 @@ function Yj1Detail({ state, postId, onBack, onReply, onRecognize, onFriend, onCh
         <span />
       </header>
       <div className="yj1-scroll">
-        <article className={'yj1-post yj1-post-full' + (post.type === '求助' ? ' is-help' : ' is-voice')}>
+        {post.domain === '情绪心理' && <Yj1Crisis />}
+        <article className={'yj1-post yj1-post-full is-' + (post.type === '求助' ? 'ask' : post.type === '许愿' ? 'wish' : post.type === '吐槽' ? 'rant' : 'share')}>
           <header className="yj1-post-hd">
-            <span className="yj1-label">{post.cat}</span>
-            <span className="yj1-type">{post.type}{post.paid ? '  ' + post.paid : ''}</span>
+            <span className="yj1-label">{post.type}</span>
+            <span className="yj1-type">{post.domain ? treeTitle(post.domain) : post.cat}</span>
             <span className="yj1-time">{post.time}</span>
           </header>
           <h1 className="yj1-title yj1-title-lg">{post.title}</h1>
           <p className="yj1-body">{post.body}</p>
-          {post.budget ? <p className="yj1-budget">有偿说明：{post.budget}</p> : null}
           <Yj1AuthorLine state={state} post={post} />
           <div className="yj1-actions">
             {canAdd && <button type="button" className="yj1-btn-ghost" onClick={() => setOpenFriend(true)}>加为好友</button>}
@@ -1514,7 +1874,7 @@ function Yj1Detail({ state, postId, onBack, onReply, onRecognize, onFriend, onCh
                   <span className="yj1-time">{r.time}</span>
                 </div>
                 <p className="yj1-body">{r.text}</p>
-                {ok && <p className="yj1-ok">已认可。对方恢复 1 个灵感值，并得到 1 个回响值。</p>}
+                {ok && <p className="yj1-ok">{post.type === '求助' ? '已认可。对方得到 1 个回响值，并恢复 1 个灵感值。' : '已认可。对方得到 1 个回响值。'}</p>}
                 {canRecognize(state, post, r) && (
                   <button type="button" className="yj1-btn-sm" onClick={() => onRecognize(r.id)}>认可这则建议</button>
                 )}
@@ -1644,13 +2004,14 @@ function Yj1Chat({ state, peerId, onBack, onSend, error }) {
   );
 }
 
-function Yj1Profile({ state, onSkills, onAdvance, onLogout, onReset, onOpen }) {
+function Yj1Profile({ state, onSkills, onAdvance, onLogout, onReset, onOpen, onHelp }) {
   const me = state.users[state.session];
   if (!me) return null;
   const todayClaimed = me.lastLoginDay === (state.clockDay || 0);
-  const questions = state.posts.filter((p) => p.author === me.id);
+  const questions = state.posts.filter((p) => p.author === me.id && !p.removed);
   const answers = [];
   state.posts.forEach((p) => {
+    if (p.removed) return;
     (p.replies || []).forEach((r) => {
       if (r.author === me.id) answers.push({ post: p, reply: r });
     });
@@ -1700,6 +2061,8 @@ function Yj1Profile({ state, onSkills, onAdvance, onLogout, onReset, onOpen }) {
             <span>回应「{post.title}」</span>
           </button>
         ))}
+        <h2 className="yj1-sec">可应</h2>
+        <button type="button" className="yj1-link" onClick={onHelp}>按技能看可应之帖</button>
         <h2 className="yj1-sec">技能</h2>
         <div className="yj1-row">{(me.skills || []).map((c) => <span key={c} className="yj1-tag is-on">{c}</span>)}</div>
         <button type="button" className="yj1-link" onClick={onSkills}>修订技能</button>
@@ -1724,7 +2087,11 @@ function Yj1Phone({ initial, persistKey, preset, screenBg }) {
   });
   React.useEffect(() => { if (persistKey) persistState(persistKey, state); }, [state, persistKey]);
 
-  const [nav, setNav] = React.useState(initial || { name: 'feed' });
+  const [nav, setNav] = React.useState(initial || { name: 'home' });
+  const [round, setRound] = React.useState([]);
+  React.useEffect(() => {
+    if (nav.name === 'adventure' && round.length === 0) setRound(yj1AdventureRound(state.posts));
+  }, []);
   const [type, setType] = React.useState(preset && preset.type || '');
   const [cat, setCat] = React.useState(preset && preset.cat || '');
   const [gate, setGate] = React.useState(null);
@@ -1743,11 +2110,11 @@ function Yj1Phone({ initial, persistKey, preset, screenBg }) {
   };
   const need = (label) => yj1NeedLogin(state.session, setGate, label);
 
-  const tab = (['feed', 'help', 'inbox', 'me'].indexOf(nav.name) >= 0) ? nav.name : (
-    nav.name === 'detail' || nav.name === 'compose' ? 'feed' :
-    nav.name === 'chat' ? 'inbox' :
-    nav.name === 'skills' ? 'me' : 'feed'
-  );
+  const tab = nav.name === 'publish' || nav.name === 'compose' ? 'publish'
+    : nav.name === 'inbox' || nav.name === 'chat' ? 'inbox'
+    : nav.name === 'me' || nav.name === 'skills' || nav.name === 'help' ? 'me'
+    : 'home';
+  const openAdventure = () => { setRound(yj1AdventureRound(state.posts)); go({ name: 'adventure' }); };
 
   let body = null;
   if (nav.name === 'login' || nav.name === 'register') {
@@ -1762,19 +2129,40 @@ function Yj1Phone({ initial, persistKey, preset, screenBg }) {
             : { type: 'LOGIN', name: f.name, pass: f.pass });
           if (r.error) return;
           if (r.needSkills) go({ name: 'skills' });
-          else go({ name: 'feed' });
+          else go({ name: 'home' });
         }}
       />
     );
   } else if (nav.name === 'skills') {
-    body = <Yj1Skills state={state} error={formErr} onSave={(skills) => { const r = dispatch({ type: 'SET_SKILLS', skills }); if (!r.error) go({ name: 'feed' }); }} />;
-  } else if (nav.name === 'compose') {
+    body = <Yj1Skills state={state} error={formErr} onSave={(skills) => { const r = dispatch({ type: 'SET_SKILLS', skills }); if (!r.error) go({ name: 'home' }); }} />;
+  } else if (nav.name === 'publish' || nav.name === 'compose') {
     body = (
-      <Yj1Compose
+      <Yj1Publish
         state={state}
+        presetDomain={nav.domain}
         error={formErr}
-        onClose={() => go({ name: 'feed' })}
-        onSubmit={(f) => { const r = dispatch({ type: 'ADD_POST', ...f }); if (!r.error) go({ name: 'detail', postId: r.postId }); }}
+        onClose={() => go(nav.domain ? { name: 'domain', domain: nav.domain } : { name: 'home' })}
+        onSubmit={(f) => dispatch({ type: 'ADD_POST', postType: f.postType, domain: f.domain, title: f.title, body: f.body, anonymous: f.anonymous })}
+        onDone={(domain) => go({ name: 'domain', domain })}
+      />
+    );
+  } else if (nav.name === 'domain') {
+    body = (
+      <Yj1Domain
+        state={state}
+        domain={nav.domain}
+        onOpen={(postId) => go({ name: 'detail', postId, back: { name: 'domain', domain: nav.domain } })}
+        onPublish={() => { if (need('发布')) return; go({ name: 'publish', domain: nav.domain }); }}
+      />
+    );
+  } else if (nav.name === 'adventure') {
+    body = (
+      <Yj1Adventure
+        state={state}
+        round={round}
+        onRefresh={() => setRound(yj1AdventureRound(state.posts))}
+        onOpen={(postId) => go({ name: 'detail', postId, back: { name: 'adventure' } })}
+        onFrom={(domain) => go({ name: 'domain', domain })}
       />
     );
   } else if (nav.name === 'detail') {
@@ -1782,7 +2170,7 @@ function Yj1Phone({ initial, persistKey, preset, screenBg }) {
       <Yj1Detail
         state={state}
         postId={nav.postId}
-        onBack={() => go({ name: 'feed' })}
+        onBack={() => go(nav.back || { name: 'home' })}
         onReply={(text) => { if (need('回复')) return; const r = dispatch({ type: 'ADD_REPLY', postId: nav.postId, text }); if (r && r.glowAdded) setToast('微光值 +1'); }}
         onRecognize={(replyId) => dispatch({ type: 'RECOGNIZE', postId: nav.postId, replyId })}
         onFriend={(to, text) => { const r = dispatch({ type: 'REQUEST_FRIEND', to, text }); if (!r.error) setToast('请求已送出'); }}
@@ -1815,7 +2203,8 @@ function Yj1Phone({ initial, persistKey, preset, screenBg }) {
       <Yj1Profile
         state={state}
         onSkills={() => go({ name: 'skills' })}
-        onOpen={(postId) => go({ name: 'detail', postId })}
+        onHelp={() => go({ name: 'help' })}
+        onOpen={(postId) => go({ name: 'detail', postId, back: { name: 'me' } })}
         onAdvance={() => {
           const r = dispatch({ type: 'ADVANCE_DAY' });
           if (!r || r.error) return;
@@ -1823,25 +2212,20 @@ function Yj1Phone({ initial, persistKey, preset, screenBg }) {
           else if (r.added) setToast('首次登录：灵感值 +' + r.added);
           else setToast('今天的登录已经领取');
         }}
-        onLogout={() => { dispatch({ type: 'LOGOUT' }); go({ name: 'feed' }); }}
-        onReset={() => { const r = dispatch({ type: 'RESET' }); setState(makeSeed()); go({ name: 'feed' }); setToast('演示数据已重置'); }}
+        onLogout={() => { dispatch({ type: 'LOGOUT' }); go({ name: 'home' }); }}
+        onReset={() => { dispatch({ type: 'RESET' }); setState(makeSeed()); go({ name: 'home' }); setToast('演示数据已重置'); }}
       />
     );
   } else {
     body = (
-      <Yj1Feed
-        state={state}
-        type={type}
-        cat={cat}
-        onType={setType}
-        onCat={setCat}
-        onOpen={(postId) => go({ name: 'detail', postId })}
-        onCompose={() => { if (need('写一帖')) return; go({ name: 'compose' }); }}
+      <Yj1Home
+        onAdventure={openAdventure}
+        onDomain={(domain) => go({ name: 'domain', domain })}
       />
     );
   }
 
-  const showTab = ['feed', 'help', 'inbox', 'me'].indexOf(nav.name) >= 0;
+  const showTab = ['home', 'feed', 'publish', 'inbox', 'me', 'domain', 'adventure', 'help'].indexOf(nav.name) >= 0;
 
   return (
     <IosFrame width={390} height={844} time="9:41" battery={84} screenBg={screenBg || '#EFE6D6'}>
@@ -1851,9 +2235,10 @@ function Yj1Phone({ initial, persistKey, preset, screenBg }) {
           <Yj1Tab
             tab={tab}
             session={state.session}
-            onLogin={() => go({ name: 'login' })}
+            onNeed={(label) => setGate(label)}
             onTab={(id) => {
-              if (!state.session && (id === 'help' || id === 'inbox' || id === 'me')) { setGate('使用这一页'); return; }
+              if (id === 'publish') { if (need('发布')) return; go({ name: 'publish' }); return; }
+              if (id === 'adventure') { openAdventure(); return; }
               go({ name: id });
             }}
           />

@@ -1,6 +1,6 @@
-const YJ1_DEFINITION = '人类互助聚集地：让每份求助都有回响。';
-const YJ1_INSPIRATION_NOTE = '灵感值：公开求助每帖扣 1 个，心声和吐槽不扣；注册送 5 个，每日首次登录 +1，连续第 7 天再额外 +5，被认可后恢复 1 个。';
-const YJ1_GLOW_NOTE = '微光值：回答他人求助后得到 1 个，只增不减。';
+const YJ1_DEFINITION = '人类互助聚集地：你的提问、回复、被认可，都会被看见。';
+const YJ1_INSPIRATION_NOTE = '灵感值：公开求助每帖扣 1 个，许愿、吐槽和分享不扣；注册送 5 个，每日首次登录 +1，连续第 7 天再额外 +5，求助被认可后恢复 1 个。';
+const YJ1_GLOW_NOTE = '微光值：回复后得到 1 个，只增不减。';
 const YJ1_ECHO_NOTE = '回响值：回答被认可后得到 1 个，只增不减。';
 
 function Yj1ProductDefinition() {
@@ -55,19 +55,17 @@ function Yj1Toast({ text, onClose }) {
   );
 }
 
-function Yj1Tab({ tab, onTab, session, onLogin }) {
-  const items = session
-    ? [['feed', '读帖'], ['help', '可应'], ['inbox', '来信'], ['me', '我的']]
-    : [['feed', '读帖'], ['login', '登录']];
+function Yj1Tab({ tab, onTab, session, onNeed }) {
+  const items = [['home', '首页'], ['publish', '发布'], ['inbox', '消息'], ['me', '我的']];
   return (
-    <nav className={"yj1-tab" + (session ? "" : " is-two")}>
+    <nav className="yj1-tab">
       {items.map(([id, label]) => (
         <button
           key={id}
           type="button"
           className={tab === id ? 'is-on' : ''}
           onClick={() => {
-            if (id === 'login') onLogin();
+            if (!session && id !== 'home') onNeed(id === 'publish' ? '发布' : id === 'inbox' ? '看消息' : '打开我的');
             else onTab(id);
           }}
         >{label}</button>
@@ -93,57 +91,14 @@ function Yj1PostBlock({ state, post, onOpen }) {
   return (
     <article className={'yj1-post' + (post.type === '求助' ? ' is-help' : ' is-voice')} onClick={() => onOpen(post.id)} role="button">
       <header className="yj1-post-hd">
-        <span className="yj1-label">{post.cat}</span>
-        <span className="yj1-type">{post.type}{post.paid ? '  ' + post.paid : ''}</span>
+        <span className="yj1-label">{post.domain || post.cat}</span>
+        <span className="yj1-type">{post.type}</span>
         <span className="yj1-time">{post.time}</span>
       </header>
       <h2 className="yj1-title">{post.title}</h2>
       <p className="yj1-body">{post.body}</p>
-      {post.budget ? <p className="yj1-budget">有偿说明：{post.budget}</p> : null}
       <Yj1AuthorLine state={state} post={post} />
     </article>
-  );
-}
-
-function Yj1Filters({ type, cat, onType, onCat }) {
-  return (
-    <div className="yj1-filters">
-      <div className="yj1-row">
-        {[['全部', ''], ['求助', '求助'], ['心声', '心声'], ['吐槽', '吐槽']].map(([lab, val]) => (
-          <Yj1Tag key={lab} active={type === val} onClick={() => onType(val)}>{lab}</Yj1Tag>
-        ))}
-      </div>
-      <div className="yj1-row">
-        <Yj1Tag active={!cat} onClick={() => onCat('')}>不限门类</Yj1Tag>
-        {CATEGORIES.map((c) => (
-          <Yj1Tag key={c} active={cat === c} onClick={() => onCat(c)}>{c}</Yj1Tag>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function Yj1Feed({ state, onOpen, onCompose, type, cat, onType, onCat }) {
-  const me = state.session ? state.users[state.session] : null;
-  const list = state.posts.filter((p) => (!type || p.type === type) && (!cat || p.cat === cat));
-  return (
-    <div className="yj1-col">
-      <header className="yj1-hero">
-        <div className="yj1-hero-bar">
-          <div>
-            <p className="yj1-brand">愿笺</p>
-            {me ? <p className="yj1-lede">把要说的话，写成一帖，系到树上。</p> : <Yj1ProductDefinition />}
-          </div>
-        </div>
-        <Yj1WishTree posts={list} onOpen={onOpen} onWrite={onCompose} />
-        {me ? <Yj1VoiceQuota n={me.inspiration} /> : <p className="yj1-quota-lab yj1-quota-guest">游客可以读笺，系上去需要登录。</p>}
-      </header>
-      <Yj1Filters type={type} cat={cat} onType={onType} onCat={onCat} />
-      <div className="yj1-scroll yj1-slip-list">
-        {list.length === 0 && <Yj1EmptyTree text="这根枝上还没有笺。换一个门类，或自己写一帖系上去。" />}
-        {list.map((p) => <Yj1PostBlock key={p.id} state={state} post={p} onOpen={onOpen} />)}
-      </div>
-    </div>
   );
 }
 
@@ -197,55 +152,6 @@ function Yj1Skills({ state, onSave, error }) {
   );
 }
 
-function Yj1Compose({ state, onSubmit, onClose, error }) {
-  const me = state.users[state.session];
-  const [postType, setPostType] = React.useState('求助');
-  const [paid, setPaid] = React.useState('无偿');
-  const [cat, setCat] = React.useState('生活');
-  const [title, setTitle] = React.useState('');
-  const [body, setBody] = React.useState('');
-  const [budget, setBudget] = React.useState('');
-  const [anonymous, setAnonymous] = React.useState(false);
-  const cost = postType === '求助' ? 1 : 0;
-  return (
-    <div className="yj1-col">
-      <header className="yj1-top">
-        <button type="button" className="yj1-back" onClick={onClose}>返回</button>
-        <p className="yj1-brand">系一帖</p>
-        <span className="yj1-top-slip" aria-hidden="true">笺</span>
-      </header>
-      <div className="yj1-scroll yj1-pad yj1-compose-sheet">
-        <p className="yj1-def-note">{YJ1_INSPIRATION_NOTE}</p>
-        <p className="yj1-lede">{cost ? ('你现在有 ' + me.inspiration + ' 个灵感值，这条求助发出后剩 ' + Math.max(0, me.inspiration - 1) + ' 个。') : '心声和吐槽不扣灵感值。'}</p>
-        <div className="yj1-row">
-          {['求助', '心声', '吐槽'].map((t) => <Yj1Tag key={t} active={postType === t} onClick={() => setPostType(t)}>{t}</Yj1Tag>)}
-        </div>
-        {postType === '求助' && (
-          <div className="yj1-row">
-            <Yj1Tag active={paid === '无偿'} onClick={() => setPaid('无偿')}>无偿</Yj1Tag>
-            <Yj1Tag active={paid === '有偿'} onClick={() => setPaid('有偿')}>有偿（只备注预算，不收款）</Yj1Tag>
-          </div>
-        )}
-        <div className="yj1-row">
-          {CATEGORIES.map((c) => <Yj1Tag key={c} active={cat === c} onClick={() => setCat(c)}>{c}</Yj1Tag>)}
-        </div>
-        <form className="yj1-form" onSubmit={(e) => { e.preventDefault(); onSubmit({ postType, paid, cat, title, body, budget, anonymous }); }}>
-          <label>标题<input value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={40} placeholder="一句话把事情说清" /></label>
-          <label>正文<textarea value={body} onChange={(e) => setBody(e.target.value)} required rows={7} placeholder="把你希望对方知道的写在这里。" /></label>
-          {postType === '求助' && paid === '有偿' && (
-            <label>预算备注<input value={budget} onChange={(e) => setBudget(e.target.value)} placeholder="例如：请咖啡，或 200 元" /></label>
-          )}
-          {postType !== '求助' && (
-            <label className="yj1-check"><input type="checkbox" checked={anonymous} onChange={(e) => setAnonymous(e.target.checked)} /> 匿名发表</label>
-          )}
-          {error && <p className="yj1-err">{error}</p>}
-          <button type="submit" className="yj1-btn" disabled={cost && me.inspiration < 1}>{cost && me.inspiration < 1 ? '灵感值不足' : '把这一帖系上'}</button>
-        </form>
-      </div>
-    </div>
-  );
-}
-
 function Yj1Detail({ state, postId, onBack, onReply, onRecognize, onFriend, onChat, dispatchToast }) {
   const post = state.posts.find((p) => p.id === postId);
   const me = state.session;
@@ -264,15 +170,15 @@ function Yj1Detail({ state, postId, onBack, onReply, onRecognize, onFriend, onCh
         <span />
       </header>
       <div className="yj1-scroll">
-        <article className={'yj1-post yj1-post-full' + (post.type === '求助' ? ' is-help' : ' is-voice')}>
+        {post.domain === '情绪心理' && <Yj1Crisis />}
+        <article className={'yj1-post yj1-post-full is-' + (post.type === '求助' ? 'ask' : post.type === '许愿' ? 'wish' : post.type === '吐槽' ? 'rant' : 'share')}>
           <header className="yj1-post-hd">
-            <span className="yj1-label">{post.cat}</span>
-            <span className="yj1-type">{post.type}{post.paid ? '  ' + post.paid : ''}</span>
+            <span className="yj1-label">{post.type}</span>
+            <span className="yj1-type">{post.domain ? treeTitle(post.domain) : post.cat}</span>
             <span className="yj1-time">{post.time}</span>
           </header>
           <h1 className="yj1-title yj1-title-lg">{post.title}</h1>
           <p className="yj1-body">{post.body}</p>
-          {post.budget ? <p className="yj1-budget">有偿说明：{post.budget}</p> : null}
           <Yj1AuthorLine state={state} post={post} />
           <div className="yj1-actions">
             {canAdd && <button type="button" className="yj1-btn-ghost" onClick={() => setOpenFriend(true)}>加为好友</button>}
@@ -294,7 +200,7 @@ function Yj1Detail({ state, postId, onBack, onReply, onRecognize, onFriend, onCh
                   <span className="yj1-time">{r.time}</span>
                 </div>
                 <p className="yj1-body">{r.text}</p>
-                {ok && <p className="yj1-ok">已认可。对方恢复 1 个灵感值，并得到 1 个回响值。</p>}
+                {ok && <p className="yj1-ok">{post.type === '求助' ? '已认可。对方得到 1 个回响值，并恢复 1 个灵感值。' : '已认可。对方得到 1 个回响值。'}</p>}
                 {canRecognize(state, post, r) && (
                   <button type="button" className="yj1-btn-sm" onClick={() => onRecognize(r.id)}>认可这则建议</button>
                 )}
@@ -424,13 +330,14 @@ function Yj1Chat({ state, peerId, onBack, onSend, error }) {
   );
 }
 
-function Yj1Profile({ state, onSkills, onAdvance, onLogout, onReset, onOpen }) {
+function Yj1Profile({ state, onSkills, onAdvance, onLogout, onReset, onOpen, onHelp }) {
   const me = state.users[state.session];
   if (!me) return null;
   const todayClaimed = me.lastLoginDay === (state.clockDay || 0);
-  const questions = state.posts.filter((p) => p.author === me.id);
+  const questions = state.posts.filter((p) => p.author === me.id && !p.removed);
   const answers = [];
   state.posts.forEach((p) => {
+    if (p.removed) return;
     (p.replies || []).forEach((r) => {
       if (r.author === me.id) answers.push({ post: p, reply: r });
     });
@@ -480,6 +387,8 @@ function Yj1Profile({ state, onSkills, onAdvance, onLogout, onReset, onOpen }) {
             <span>回应「{post.title}」</span>
           </button>
         ))}
+        <h2 className="yj1-sec">可应</h2>
+        <button type="button" className="yj1-link" onClick={onHelp}>按技能看可应之帖</button>
         <h2 className="yj1-sec">技能</h2>
         <div className="yj1-row">{(me.skills || []).map((c) => <span key={c} className="yj1-tag is-on">{c}</span>)}</div>
         <button type="button" className="yj1-link" onClick={onSkills}>修订技能</button>
@@ -504,7 +413,11 @@ function Yj1Phone({ initial, persistKey, preset, screenBg }) {
   });
   React.useEffect(() => { if (persistKey) persistState(persistKey, state); }, [state, persistKey]);
 
-  const [nav, setNav] = React.useState(initial || { name: 'feed' });
+  const [nav, setNav] = React.useState(initial || { name: 'home' });
+  const [round, setRound] = React.useState([]);
+  React.useEffect(() => {
+    if (nav.name === 'adventure' && round.length === 0) setRound(yj1AdventureRound(state.posts));
+  }, []);
   const [type, setType] = React.useState(preset && preset.type || '');
   const [cat, setCat] = React.useState(preset && preset.cat || '');
   const [gate, setGate] = React.useState(null);
@@ -523,11 +436,11 @@ function Yj1Phone({ initial, persistKey, preset, screenBg }) {
   };
   const need = (label) => yj1NeedLogin(state.session, setGate, label);
 
-  const tab = (['feed', 'help', 'inbox', 'me'].indexOf(nav.name) >= 0) ? nav.name : (
-    nav.name === 'detail' || nav.name === 'compose' ? 'feed' :
-    nav.name === 'chat' ? 'inbox' :
-    nav.name === 'skills' ? 'me' : 'feed'
-  );
+  const tab = nav.name === 'publish' || nav.name === 'compose' ? 'publish'
+    : nav.name === 'inbox' || nav.name === 'chat' ? 'inbox'
+    : nav.name === 'me' || nav.name === 'skills' || nav.name === 'help' ? 'me'
+    : 'home';
+  const openAdventure = () => { setRound(yj1AdventureRound(state.posts)); go({ name: 'adventure' }); };
 
   let body = null;
   if (nav.name === 'login' || nav.name === 'register') {
@@ -542,19 +455,40 @@ function Yj1Phone({ initial, persistKey, preset, screenBg }) {
             : { type: 'LOGIN', name: f.name, pass: f.pass });
           if (r.error) return;
           if (r.needSkills) go({ name: 'skills' });
-          else go({ name: 'feed' });
+          else go({ name: 'home' });
         }}
       />
     );
   } else if (nav.name === 'skills') {
-    body = <Yj1Skills state={state} error={formErr} onSave={(skills) => { const r = dispatch({ type: 'SET_SKILLS', skills }); if (!r.error) go({ name: 'feed' }); }} />;
-  } else if (nav.name === 'compose') {
+    body = <Yj1Skills state={state} error={formErr} onSave={(skills) => { const r = dispatch({ type: 'SET_SKILLS', skills }); if (!r.error) go({ name: 'home' }); }} />;
+  } else if (nav.name === 'publish' || nav.name === 'compose') {
     body = (
-      <Yj1Compose
+      <Yj1Publish
         state={state}
+        presetDomain={nav.domain}
         error={formErr}
-        onClose={() => go({ name: 'feed' })}
-        onSubmit={(f) => { const r = dispatch({ type: 'ADD_POST', ...f }); if (!r.error) go({ name: 'detail', postId: r.postId }); }}
+        onClose={() => go(nav.domain ? { name: 'domain', domain: nav.domain } : { name: 'home' })}
+        onSubmit={(f) => dispatch({ type: 'ADD_POST', postType: f.postType, domain: f.domain, title: f.title, body: f.body, anonymous: f.anonymous })}
+        onDone={(domain) => go({ name: 'domain', domain })}
+      />
+    );
+  } else if (nav.name === 'domain') {
+    body = (
+      <Yj1Domain
+        state={state}
+        domain={nav.domain}
+        onOpen={(postId) => go({ name: 'detail', postId, back: { name: 'domain', domain: nav.domain } })}
+        onPublish={() => { if (need('发布')) return; go({ name: 'publish', domain: nav.domain }); }}
+      />
+    );
+  } else if (nav.name === 'adventure') {
+    body = (
+      <Yj1Adventure
+        state={state}
+        round={round}
+        onRefresh={() => setRound(yj1AdventureRound(state.posts))}
+        onOpen={(postId) => go({ name: 'detail', postId, back: { name: 'adventure' } })}
+        onFrom={(domain) => go({ name: 'domain', domain })}
       />
     );
   } else if (nav.name === 'detail') {
@@ -562,7 +496,7 @@ function Yj1Phone({ initial, persistKey, preset, screenBg }) {
       <Yj1Detail
         state={state}
         postId={nav.postId}
-        onBack={() => go({ name: 'feed' })}
+        onBack={() => go(nav.back || { name: 'home' })}
         onReply={(text) => { if (need('回复')) return; const r = dispatch({ type: 'ADD_REPLY', postId: nav.postId, text }); if (r && r.glowAdded) setToast('微光值 +1'); }}
         onRecognize={(replyId) => dispatch({ type: 'RECOGNIZE', postId: nav.postId, replyId })}
         onFriend={(to, text) => { const r = dispatch({ type: 'REQUEST_FRIEND', to, text }); if (!r.error) setToast('请求已送出'); }}
@@ -595,7 +529,8 @@ function Yj1Phone({ initial, persistKey, preset, screenBg }) {
       <Yj1Profile
         state={state}
         onSkills={() => go({ name: 'skills' })}
-        onOpen={(postId) => go({ name: 'detail', postId })}
+        onHelp={() => go({ name: 'help' })}
+        onOpen={(postId) => go({ name: 'detail', postId, back: { name: 'me' } })}
         onAdvance={() => {
           const r = dispatch({ type: 'ADVANCE_DAY' });
           if (!r || r.error) return;
@@ -603,25 +538,20 @@ function Yj1Phone({ initial, persistKey, preset, screenBg }) {
           else if (r.added) setToast('首次登录：灵感值 +' + r.added);
           else setToast('今天的登录已经领取');
         }}
-        onLogout={() => { dispatch({ type: 'LOGOUT' }); go({ name: 'feed' }); }}
-        onReset={() => { const r = dispatch({ type: 'RESET' }); setState(makeSeed()); go({ name: 'feed' }); setToast('演示数据已重置'); }}
+        onLogout={() => { dispatch({ type: 'LOGOUT' }); go({ name: 'home' }); }}
+        onReset={() => { dispatch({ type: 'RESET' }); setState(makeSeed()); go({ name: 'home' }); setToast('演示数据已重置'); }}
       />
     );
   } else {
     body = (
-      <Yj1Feed
-        state={state}
-        type={type}
-        cat={cat}
-        onType={setType}
-        onCat={setCat}
-        onOpen={(postId) => go({ name: 'detail', postId })}
-        onCompose={() => { if (need('写一帖')) return; go({ name: 'compose' }); }}
+      <Yj1Home
+        onAdventure={openAdventure}
+        onDomain={(domain) => go({ name: 'domain', domain })}
       />
     );
   }
 
-  const showTab = ['feed', 'help', 'inbox', 'me'].indexOf(nav.name) >= 0;
+  const showTab = ['home', 'feed', 'publish', 'inbox', 'me', 'domain', 'adventure', 'help'].indexOf(nav.name) >= 0;
 
   return (
     <IosFrame width={390} height={844} time="9:41" battery={84} screenBg={screenBg || '#EFE6D6'}>
@@ -631,9 +561,10 @@ function Yj1Phone({ initial, persistKey, preset, screenBg }) {
           <Yj1Tab
             tab={tab}
             session={state.session}
-            onLogin={() => go({ name: 'login' })}
+            onNeed={(label) => setGate(label)}
             onTab={(id) => {
-              if (!state.session && (id === 'help' || id === 'inbox' || id === 'me')) { setGate('使用这一页'); return; }
+              if (id === 'publish') { if (need('发布')) return; go({ name: 'publish' }); return; }
+              if (id === 'adventure') { openAdventure(); return; }
               go({ name: id });
             }}
           />

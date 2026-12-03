@@ -7,8 +7,51 @@ const CAT_HINT = {
   办事: '流程、材料、窗口经验',
 };
 const DEMO_PASS = 'yuanjian';
+const DOMAINS = ['旅行生活', '学业', '事业', '婚姻', '爱情', '亲子关系', '人际相处', '情绪心理', '成长困惑', '其他'];
+const NOTE_TYPES = ['求助', '许愿', '吐槽', '分享'];
+const DOMAIN_SKILL = {
+  旅行生活: '生活',
+  学业: '学习',
+  事业: '技术',
+  婚姻: '情绪',
+  爱情: '情绪',
+  亲子关系: '生活',
+  人际相处: '办事',
+  情绪心理: '情绪',
+  成长困惑: '学习',
+  其他: '办事',
+};
+
+function treeTitle(domain) {
+  if (domain === '其他') return '万事树';
+  return domain + '树';
+}
 
 function nowLabel() { return '刚刚'; }
+
+function timeLabel(at) {
+  if (at >= 90) return '今天';
+  if (at >= 50) return '昨天';
+  return '更早';
+}
+
+function note(id, domain, type, author, title, body, at, anonymous, replies, recognized, removed) {
+  return {
+    id: id,
+    domain: domain,
+    type: type,
+    author: author,
+    title: title,
+    body: body,
+    at: at,
+    anonymous: !!anonymous,
+    cat: DOMAIN_SKILL[domain] || '生活',
+    time: timeLabel(at),
+    replies: replies || [],
+    recognized: recognized || [],
+    removed: !!removed,
+  };
+}
 
 function makeSeed() {
   const users = {
@@ -21,28 +64,49 @@ function makeSeed() {
     suqinghe: { id: 'suqinghe', name: '苏青禾', skills: ['技术', '学习'], inspiration: 6, glow: 1, echo: 9, streak: 0, lastLoginDay: null },
   };
   const posts = [
-    { id: 'p1', type: '求助', paid: '无偿', cat: '生活', author: 'linxiaoman', title: '搬家那天，有人能在新家陪一下猫吗', body: '这周六上午要从旧出租屋搬到两个地铁站外的新家。猫很认生，搬家公司进门它就会躲。希望有人能在新家先待两小时，让它有个熟面孔。我会准备好猫粮和饮用水。', time: '今天 09:14', replies: [
-      { id: 'r1', author: 'heqiming', text: '我周末上午有空，可以过去陪。你把新家小区名发给我，我十点前到。', time: '今天 09:40' },
-      { id: 'r2', author: 'chenan', text: '如果临时找不到人，也可以先把它放在习惯的小房间，少开门，会比一直抱着稳一些。', time: '今天 10:02' },
-    ], recognized: [] },
-    { id: 'p2', type: '求助', paid: '有偿', cat: '技术', author: 'abei', title: '个人站点卡在 GitHub Actions 部署', body: '静态页已经能在本地预览，推上去之后 Action 一直停在 Deploy to Pages。日志看不太懂。如果你走过同样的坑，愿意远程看一眼，我请一杯咖啡，或按你的时间给 200 元。', budget: '预算约 200 元，或请咖啡', time: '今天 11:02', replies: [
-      { id: 'r3', author: 'suqinghe', text: '我上周刚踩过，多半是 Pages 的 branch 没选对。你先看设置里是不是还停在 main，而工作流在发 gh-pages。', time: '今天 11:31' },
-    ], recognized: [] },
-    { id: 'p3', type: '心声', paid: null, cat: '情绪', author: 'zhouwan', anonymous: true, title: '不太想让熟人看见的一句', body: '最近帮不上别人，自己的事也堆着，又觉得把这些发出来很矫情。写在这里，是因为这里的人不必认识我。', time: '昨天 22:41', replies: [
-      { id: 'r4', author: 'chenan', text: '能写下来就已经不是矫情。你要是想说得更细，我可以只听，不给建议。', time: '昨天 23:06' },
-    ], recognized: [] },
-    { id: 'p4', type: '吐槽', paid: null, cat: '生活', author: 'heqiming', title: '物业群又在转发水果团购', body: '一周三次，群消息把停水通知都顶没了。不是反对团购，是想请物业把通知和广告分开。', time: '昨天 16:20', replies: [], recognized: [] },
-    { id: 'p5', type: '求助', paid: '无偿', cat: '办事', author: 'suqinghe', title: '第一次去派出所办临时身份证，要带什么', body: '身份证丢了，下周要坐高铁。户籍不在这个城市。有人刚办过的话，想知道要带户口本还是只要报案回执。', time: '昨天 14:05', replies: [
-      { id: 'r5', author: 'heqiming', text: '我去年在本地办过。带身份证遗失报警回执和户口本复印件就够，现场再填表。建议早一点取号。', time: '昨天 14:44' },
-    ], recognized: [] },
-    { id: 'p6', type: '求助', paid: '无偿', cat: '学习', author: 'chenan', title: '论文答辩的十分钟，怎么开头比较稳', body: '文科硕士，答辩委员里有两位不太熟我的方向。想把研究问题在两分钟内讲清楚，后面再展开方法。求走过这条路的人分享开场结构。', time: '11月27日', replies: [
-      { id: 'r6', author: 'zhouwan', text: '我是先用一句「我要回答的问题是……」开场，委员会往往就会安静下来。然后才说材料和方法。', time: '11月27日' },
-    ], recognized: [] },
-    { id: 'p7', type: '心声', paid: null, cat: '情绪', author: 'zhouwan', anonymous: false, title: '今天终于把拖了三个月的电话打完了', body: '没有戏剧性，就是打完了。想记一下，免得明天又觉得自己什么都没做成。', time: '11月27日', replies: [], recognized: [] },
-    { id: 'p8', type: '求助', paid: '有偿', cat: '生活', author: 'linxiaoman', title: '求推荐能上门的膝关节护理', body: '家里老人膝关节不适，希望找过上门护理或可靠康复建议的人指一条路。可以付咨询费，也先听无偿的经验。', budget: '可付咨询费', time: '11月26日', replies: [], recognized: [] },
-    { id: 'p9', type: '求助', paid: '无偿', cat: '技术', author: 'jiangcheng', title: '家里打印机连不上这台新电脑', body: '换了笔记本之后，同一台打印机怎么也搜不到。系统是 macOS。如果有人愿意远程看一眼，我很感谢。', time: '11月26日', replies: [
-      { id: 'r7', author: 'abei', text: '先确认两者在同一个 Wi-Fi，然后到系统设置的打印机里删掉旧设备再添一次。若是 USB，换一个口再试。', time: '11月26日' },
-    ], recognized: [] },
+    note('n1', '旅行生活', '分享', 'zhouwan', '把路线写短一点，出发前会安心', '这次只去两个地方，每天留一段什么都不安排的空白。分享给同样容易把行程塞满的人。', 120, false),
+    note('n2', '旅行生活', '求助', 'linxiaoman', '短途出行，猫单独在家怎么安排才稳', '周末要离开两天。想听有经验的人说说自动喂食、熟悉的被子和邻居串门之外，还有什么该提前准备。不约人来家里。', 110, false, [
+      { id: 'r1', author: 'heqiming', text: '留一件你常穿的衣服，灯光用定时，比一直开着更不容易吓到它。', time: '今天' },
+      { id: 'r2', author: 'chenan', text: '我是把食水分成两处，并请熟人只在固定时间看一眼监控，不进门。', time: '今天' },
+    ], ['r1']),
+    note('n3', '旅行生活', '许愿', 'chenan', '希望下一次出门能真正把手机放下', '不是去更远的地方，只是走到哪算哪，回来还能记得风的味道。', 70, false),
+    note('n4', '学业', '求助', 'chenan', '论文答辩的十分钟，怎么开头比较稳', '想把研究问题在两分钟内讲清楚，后面再展开方法。求走过这条路的人分享开场结构。', 100, false, [
+      { id: 'r6', author: 'zhouwan', text: '我是先用一句「我要回答的问题是……」开场，委员会往往就会安静下来。', time: '昨天' },
+    ], ['r6']),
+    note('n5', '学业', '许愿', 'suqinghe', '愿这学期的阅读不再只是打卡', '想真的读进去一本，而不是收藏夹里又多一个标题。', 60, false),
+    note('n6', '学业', '吐槽', 'zhouwan', '小组作业里永远有人最后一晚才出现', '不是不能帮忙，是希望一开始就把分工写下来。', 40, false),
+    note('n7', '事业', '求助', 'abei', '个人站点卡在 GitHub Actions 部署', '静态页能在本地预览，推上去之后 Action 停在 Deploy to Pages。如果你走过同样的坑，愿意用文字指一条路。', 105, false, [
+      { id: 'r3', author: 'suqinghe', text: '多半是 Pages 的 branch 没选对。先看设置是不是还停在 main，而工作流在发 gh-pages。', time: '今天' },
+    ]),
+    note('n8', '事业', '吐槽', 'jiangcheng', '周报写得越长，越像什么都没做成', '真正推进的那一件，往往只有两行。', 55, false),
+    note('n9', '婚姻', '许愿', 'linxiaoman', '愿我们还能把小事说完', '不是要解决所有分歧，只是晚饭后留十分钟，不看屏幕。', 66, false),
+    note('n10', '婚姻', '分享', 'heqiming', '把家务写成一张两人都能改的清单', '谁做了就划掉，不再靠记性互相猜。我们用了两个月，争吵少了一截。', 36, false),
+    note('n11', '爱情', '求助', 'zhouwan', '不知道该不该把在意说得更明白', '对方很忙，我又怕一句太重。想听别人怎么判断「现在说」和「再等等」。', 30, false, [
+      { id: 'r8', author: 'linxiaoman', text: '我后来只问了一句：你这周有没有二十分钟。比写长信更容易得到回应。', time: '更早' },
+      { id: 'r9', author: 'abei', text: '如果连一个具体的时间都约不出来，答案往往已经在那里了。', time: '更早' },
+    ], ['r8', 'r9']),
+    note('n12', '爱情', '吐槽', 'chenan', '已读不回被解释成「我在忙」已经第三次', '忙可以理解，消失一整周再回来若无其事，让人不知道这段关系停在哪。', 28, false),
+    note('n13', '爱情', '分享', 'linxiaoman', '把期待写成彼此听得懂的句子', '「多陪陪我」改成「周六下午留两小时走路」。对方终于知道要做什么。', 88, false),
+    note('n14', '亲子关系', '求助', 'suqinghe', '孩子一写作业就崩溃，家长该先停在哪', '不是要人来家里盯着。想知道别人怎么把「催」换成一个能执行的小步骤。', 48, false, [
+      { id: 'r10', author: 'heqiming', text: '我们改成只约定开始的十分钟，做完就停。崩溃少在「永远写不完」。', time: '昨天' },
+    ]),
+    note('n15', '亲子关系', '分享', 'zhouwan', '晚饭时每人只讲一件今天的小事', '不评价，不比较。孩子后来会自己开头。', 44, false),
+    note('n16', '人际相处', '吐槽', 'heqiming', '物业群又在转发水果团购', '一周三次，群消息把停水通知都顶没了。想请物业把通知和广告分开。', 72, false),
+    note('n17', '人际相处', '许愿', 'abei', '愿同事之间的帮忙可以直说谢谢', '不必变成欠情，也不必假装没关系。', 33, false),
+    note('n18', '情绪心理', '许愿', 'zhouwan', '不太想让熟人看见的一句', '最近帮不上别人，自己的事也堆着。写在这里，是因为这里的人不必认识我。', 95, true, [
+      { id: 'r4', author: 'chenan', text: '能写下来就已经不是矫情。你要是想说得更细，我可以只在文字里听。', time: '昨天' },
+    ]),
+    note('n19', '情绪心理', '求助', 'chenan', '连续几天睡不着，怎么跟自己说才不会更慌', '不是找人见面。想要一个能在夜里用的、很短的说法，提醒自己这不是永久的。', 52, false, [
+      { id: 'r11', author: 'zhouwan', text: '我对自己说：现在只负责躺好，天亮再决定。把任务缩到这一夜。', time: '昨天' },
+    ], ['r11']),
+    note('n20', '成长困惑', '分享', 'suqinghe', '把「我应该变成某种人」从年初清单里划掉', '留下的是三件这周就做得到的小事。', 26, false),
+    note('n21', '成长困惑', '求助', 'jiangcheng', '家里打印机连不上这台新电脑', '换了笔记本之后，同一台打印机怎么也搜不到。系统是 macOS。如果有人愿意用文字说一个排查顺序，我很感谢。', 24, false, [
+      { id: 'r7', author: 'abei', text: '先确认同一网络，再删掉旧设备重加。驱动名和打印机屏幕上的型号要对上。', time: '更早' },
+      { id: 'r12', author: 'jiangcheng', text: '补充：USB 也试过，灯会亮，但电脑列表里仍是空的。', time: '更早' },
+    ]),
+    note('n22', '其他', '吐槽', 'abei', '说明书喜欢把最关键的一步放在最后', '翻到附录才看见「请先关机」。', 22, false),
+    note('n23', '其他', '分享', 'heqiming', '把常用文件名改成自己看得懂的日期', '半年后的自己会感谢现在的自己。', 18, false),
+    note('n-removed', '其他', '吐槽', 'abei', '这条已下架的违规示例', '这里写了不该公开传播的内容，仅用于确认奇遇树不会把它捞出来。', 200, false, [], [], true),
   ];
   const friendRequests = [
     { id: 'fr1', from: 'chenan', to: 'jiangcheng', text: '看到你标了技术，想请教一个很小的问题，不着急。', status: 'pending' },
@@ -109,7 +173,52 @@ function findChat(state, a, b) {
 }
 
 function helpPostsFor(state, skills) {
-  return state.posts.filter((p) => p.type === '求助' && skills && skills.indexOf(p.cat) >= 0);
+  return state.posts.filter((p) => !p.removed && p.type === '求助' && skills && skills.indexOf(p.cat) >= 0);
+}
+
+function publicPosts(state) {
+  return state.posts.filter((p) => p && !p.removed);
+}
+
+function sortLatest(list) {
+  return list.slice().sort((a, b) => (b.at || 0) - (a.at || 0));
+}
+
+function sortHottest(list) {
+  return list.slice().sort((a, b) => {
+    const rc = (b.recognized || []).length - (a.recognized || []).length;
+    if (rc) return rc;
+    const rp = (b.replies || []).length - (a.replies || []).length;
+    if (rp) return rp;
+    return (b.at || 0) - (a.at || 0);
+  });
+}
+
+function interleaveAdventure(list) {
+  const latest = sortLatest(list);
+  const hottest = sortHottest(list);
+  const used = {};
+  const out = [];
+  let i = 0;
+  let j = 0;
+  while (i < latest.length || j < hottest.length) {
+    while (i < latest.length && used[latest[i].id]) i += 1;
+    if (i < latest.length) { used[latest[i].id] = 1; out.push(latest[i]); i += 1; }
+    while (j < hottest.length && used[hottest[j].id]) j += 1;
+    if (j < hottest.length) { used[hottest[j].id] = 1; out.push(hottest[j]); j += 1; }
+  }
+  return out;
+}
+
+function scatterNotes(list) {
+  const a = list.slice();
+  for (let i = a.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = a[i];
+    a[i] = a[j];
+    a[j] = t;
+  }
+  return a;
 }
 
 function applyAction(state, action) {
@@ -147,25 +256,25 @@ function applyAction(state, action) {
     case 'ADD_POST': {
       if (!me) return { state, error: '请先登录' };
       const u = s.users[me];
-      if (action.postType === '求助') {
-        if ((u.inspiration || 0) < 1) return { state, error: '灵感值不足。公开求助会用去 1 个灵感值。' };
-        if (action.paid !== '无偿' && action.paid !== '有偿') return { state, error: '求助请标明无偿或有偿' };
-        u.inspiration -= 1;
-      }
+      if (NOTE_TYPES.indexOf(action.postType) < 0) return { state, error: '请先选择纸条类型' };
+      if (!action.domain || action.domain === '奇遇树' || DOMAINS.indexOf(action.domain) < 0) return { state, error: '请选择一棵具体的树' };
+      if (action.postType === '求助' && (u.inspiration || 0) < 1) return { state, error: '灵感值不足。公开求助会用去 1 个灵感值。' };
+      if (action.postType === '求助') u.inspiration -= 1;
       const id = 'p' + Date.now();
       s.posts.unshift({
         id,
         type: action.postType,
-        paid: action.postType === '求助' ? action.paid : null,
-        cat: action.cat,
+        domain: action.domain,
+        cat: DOMAIN_SKILL[action.domain] || '生活',
         author: me,
         title: action.title,
         body: action.body,
-        budget: action.paid === '有偿' ? (action.budget || '') : '',
         anonymous: !!action.anonymous && action.postType !== '求助',
         time: nowLabel(),
+        at: 1000 + (s.posts.reduce((m, p) => Math.max(m, p.at || 0), 0)),
         replies: [],
         recognized: [],
+        removed: false,
       });
       return { state: s, postId: id };
     }
@@ -175,7 +284,7 @@ function applyAction(state, action) {
       if (!p) return { state, error: '帖子不在了' };
       p.replies.push({ id: 'r' + Date.now(), author: me, text: action.text, time: nowLabel() });
       let glowAdded = 0;
-      if (p.type === '求助' && p.author !== me) {
+      if (p.author !== me && !p.removed) {
         const u = s.users[me];
         if (u) { u.glow = (u.glow || 0) + 1; glowAdded = 1; }
       }
@@ -194,7 +303,7 @@ function applyAction(state, action) {
       const helper = s.users[reply.author];
       if (helper) {
         helper.echo = (helper.echo || 0) + 1;
-        helper.inspiration = (helper.inspiration || 0) + 1;
+        if (p.type === '求助') helper.inspiration = (helper.inspiration || 0) + 1;
       }
       return { state: s };
     }
@@ -286,6 +395,7 @@ function loadState(key) {
     const s = JSON.parse(raw);
     const base = makeSeed();
     if (!s.users || !s.posts) return base;
+    if (!s.posts.length || s.posts.some((p) => !p.domain)) return base;
     Object.keys(s.users).forEach((id) => migrateUser(s.users[id]));
     if (s.clockDay == null) s.clockDay = 0;
     return s;

@@ -368,8 +368,17 @@ a { color: #A83B2C; }
   padding: 16px 0;
   margin: 8px 0 14px;
 }
+.yj1-nums-three { grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .yj1-nums b { display: block; font-size: 48px; line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; }
-.yj1-nums span { font-size: 13px; letter-spacing: 0.12em; color: #5C564C; }
+.yj1-nums-three b { font-size: 32px; }
+.yj1-nums span { font-size: 13px; letter-spacing: 0.08em; color: #5C564C; }
+.yj1-mine {
+  display: block; width: 100%; text-align: left;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(28,26,22,0.12);
+}
+.yj1-mine b { display: block; font-size: 15px; font-weight: 700; line-height: 1.45; }
+.yj1-mine span { display: block; margin-top: 2px; font-size: 12px; color: #5C564C; line-height: 1.5; }
 
 .yj1-chat { padding-top: 8px; }
 .yj1-msg { padding: 12px 0; border-bottom: 1px dashed rgba(28,26,22,0.2); }

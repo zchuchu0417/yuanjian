@@ -1,15 +1,10 @@
-const YJ1_DEFINITION = '愿笺是人类互助聚集地：你用发声额公开求助，帮到人会得到善心。';
-const YJ1_VOICE_NOTE = '发声额：公开求助每帖扣 1 个，心声和吐槽不扣。';
-const YJ1_KINDNESS_NOTE = '善心：帮到人后得到，只增不减。';
+const YJ1_DEFINITION = '人类互助聚集地：让每份求助都有回响。';
+const YJ1_INSPIRATION_NOTE = '灵感值：公开求助每帖扣 1 个，心声和吐槽不扣；注册送 5 个，每日首次登录 +1，连续第 7 天再额外 +5，被认可后恢复 1 个。';
+const YJ1_GLOW_NOTE = '微光值：回答他人求助后得到 1 个，只增不减。';
+const YJ1_ECHO_NOTE = '回响值：回答被认可后得到 1 个，只增不减。';
 
 function Yj1ProductDefinition() {
-  return (
-    <>
-      <h1 className="yj1-def">{YJ1_DEFINITION}</h1>
-      <p className="yj1-def-note">{YJ1_VOICE_NOTE}</p>
-      <p className="yj1-def-note">{YJ1_KINDNESS_NOTE}</p>
-    </>
-  );
+  return <h1 className="yj1-def">{YJ1_DEFINITION}</h1>;
 }
 
 function yj1NeedLogin(session, onGate, actionLabel) {
@@ -20,8 +15,8 @@ function yj1NeedLogin(session, onGate, actionLabel) {
 
 function Yj1Stamp({ n, label }) {
   return (
-    <span className="yj1-stamp" title={label || '善心'}>
-      <b>善</b>
+    <span className="yj1-stamp" title={label || '回响值'}>
+      <b>响</b>
       <i>{n}</i>
     </span>
   );
@@ -86,7 +81,7 @@ function Yj1AuthorLine({ state, post }) {
   return (
     <div className="yj1-by">
       <span className="yj1-by-name">{post.anonymous ? '匿名' : (u ? u.name : '')}</span>
-      {u && <Yj1Stamp n={u.kindness} />}
+      {u && <Yj1Stamp n={u.echo || 0} />}
       {u && u.skills && u.skills.length > 0 && (
         <span className="yj1-by-sk">{u.skills.join('  ')}</span>
       )}
@@ -141,7 +136,7 @@ function Yj1Feed({ state, onOpen, onCompose, type, cat, onType, onCat }) {
           </div>
         </div>
         <Yj1WishTree posts={list} onOpen={onOpen} onWrite={onCompose} />
-        {me ? <Yj1VoiceQuota n={me.voice} /> : <p className="yj1-quota-lab yj1-quota-guest">游客可以读笺，系上去需要登录。</p>}
+        {me ? <Yj1VoiceQuota n={me.inspiration} /> : <p className="yj1-quota-lab yj1-quota-guest">游客可以读笺，系上去需要登录。</p>}
       </header>
       <Yj1Filters type={type} cat={cat} onType={onType} onCat={onCat} />
       <div className="yj1-scroll yj1-slip-list">
@@ -187,7 +182,7 @@ function Yj1Skills({ state, onSave, error }) {
     <div className="yj1-col yj1-pad">
       <p className="yj1-brand">愿笺</p>
       <h1 className="yj1-h">{first ? '先选你会的事' : '修订技能'}</h1>
-      <p className="yj1-lede">{first ? '选完之后，你会得到 10 个发声额。公开求助每帖用去 1 个。' : '「可应」会按这些技能为你收帖。'}</p>
+      <p className="yj1-lede">「可应」会按这些技能为你收帖。</p>
       <div className="yj1-skill-grid">
         {CATEGORIES.map((c) => (
           <button type="button" key={c} className={'yj1-skill' + (skills.indexOf(c) >= 0 ? ' is-on' : '')} onClick={() => toggle(c)}>
@@ -197,7 +192,7 @@ function Yj1Skills({ state, onSave, error }) {
         ))}
       </div>
       {error && <p className="yj1-err">{error}</p>}
-      <button type="button" className="yj1-btn" onClick={() => onSave(skills)}>{first ? '领 10 个发声额' : '保存'}</button>
+      <button type="button" className="yj1-btn" onClick={() => onSave(skills)}>保存</button>
     </div>
   );
 }
@@ -220,7 +215,8 @@ function Yj1Compose({ state, onSubmit, onClose, error }) {
         <span className="yj1-top-slip" aria-hidden="true">笺</span>
       </header>
       <div className="yj1-scroll yj1-pad yj1-compose-sheet">
-        <p className="yj1-lede">{cost ? ('把求助系上树，要用去 1 个发声额。你现在有 ' + me.voice + ' 个，系完后剩 ' + Math.max(0, me.voice - 1) + ' 个。') : '吐槽和心声不消耗发声额，也可以系上去。'}</p>
+        <p className="yj1-def-note">{YJ1_INSPIRATION_NOTE}</p>
+        <p className="yj1-lede">{cost ? ('你现在有 ' + me.inspiration + ' 个灵感值，这条求助发出后剩 ' + Math.max(0, me.inspiration - 1) + ' 个。') : '心声和吐槽不扣灵感值。'}</p>
         <div className="yj1-row">
           {['求助', '心声', '吐槽'].map((t) => <Yj1Tag key={t} active={postType === t} onClick={() => setPostType(t)}>{t}</Yj1Tag>)}
         </div>
@@ -243,7 +239,7 @@ function Yj1Compose({ state, onSubmit, onClose, error }) {
             <label className="yj1-check"><input type="checkbox" checked={anonymous} onChange={(e) => setAnonymous(e.target.checked)} /> 匿名发表</label>
           )}
           {error && <p className="yj1-err">{error}</p>}
-          <button type="submit" className="yj1-btn" disabled={cost && me.voice < 1}>{cost && me.voice < 1 ? '发声额不足' : '把这一帖系上'}</button>
+          <button type="submit" className="yj1-btn" disabled={cost && me.inspiration < 1}>{cost && me.inspiration < 1 ? '灵感值不足' : '把这一帖系上'}</button>
         </form>
       </div>
     </div>
@@ -294,11 +290,11 @@ function Yj1Detail({ state, postId, onBack, onReply, onRecognize, onFriend, onCh
               <div key={r.id} className={'yj1-reply' + (ok ? ' is-ok' : '')}>
                 <div className="yj1-by">
                   <span className="yj1-by-name">{ru ? ru.name : ''}</span>
-                  {ru && <Yj1Stamp n={ru.kindness} />}
+                  {ru && <Yj1Stamp n={ru.echo || 0} />}
                   <span className="yj1-time">{r.time}</span>
                 </div>
                 <p className="yj1-body">{r.text}</p>
-                {ok && <p className="yj1-ok">已认可。对方得到 1 个善心，并恢复 1 个发声额。</p>}
+                {ok && <p className="yj1-ok">已认可。对方恢复 1 个灵感值，并得到 1 个回响值。</p>}
                 {canRecognize(state, post, r) && (
                   <button type="button" className="yj1-btn-sm" onClick={() => onRecognize(r.id)}>认可这则建议</button>
                 )}
@@ -428,32 +424,62 @@ function Yj1Chat({ state, peerId, onBack, onSend, error }) {
   );
 }
 
-function Yj1Profile({ state, onSkills, onRefill, onLogout, onReset }) {
+function Yj1Profile({ state, onSkills, onAdvance, onLogout, onReset, onOpen }) {
   const me = state.users[state.session];
   if (!me) return null;
+  const todayClaimed = me.lastLoginDay === (state.clockDay || 0);
+  const questions = state.posts.filter((p) => p.author === me.id);
+  const answers = [];
+  state.posts.forEach((p) => {
+    (p.replies || []).forEach((r) => {
+      if (r.author === me.id) answers.push({ post: p, reply: r });
+    });
+  });
   return (
     <div className="yj1-col">
       <header className="yj1-top">
         <div>
           <p className="yj1-brand">我的</p>
-          <p className="yj1-lede">一页关于你还剩多少开口，以及你帮过的人。</p>
+          <p className="yj1-lede">灵感值、微光值和回响值，以及你写下的问题和回答。</p>
         </div>
       </header>
       <div className="yj1-scroll yj1-pad">
         <h1 className="yj1-name">{me.name}</h1>
-        <Yj1VoiceQuota n={me.voice} />
-        <div className="yj1-nums">
+        <div className="yj1-nums yj1-nums-three">
           <div>
-            <b>{me.voice}</b>
-            <span>发声额</span>
+            <b>{me.inspiration || 0}</b>
+            <span>灵感值</span>
           </div>
           <div>
-            <b>{me.kindness}</b>
-            <span>善心</span>
+            <b>{me.glow || 0}</b>
+            <span>微光值</span>
+          </div>
+          <div>
+            <b>{me.echo || 0}</b>
+            <span>回响值</span>
           </div>
         </div>
-        <p className="yj1-lede">{me.weeklyInDays} 天后将恢复 3 个发声额，上限 10。红笺还剩多少，就是你还能公开求助几次。善心只增不减，是盖在人名旁的印。</p>
-        <button type="button" className="yj1-link" onClick={onRefill}>模拟一周过去了</button>
+        <p className="yj1-def-note">{YJ1_INSPIRATION_NOTE}</p>
+        <p className="yj1-def-note">{YJ1_GLOW_NOTE}</p>
+        <p className="yj1-def-note">{YJ1_ECHO_NOTE}</p>
+        <p className="yj1-lede">已连续登录 {me.streak || 0} 天。每日首次登录 +1；连续第 7 天，当天再额外 +5。</p>
+        <button type="button" className="yj1-link" onClick={onAdvance}>{todayClaimed ? '模拟明天首次登录' : '模拟今日首次登录'}</button>
+        <h2 className="yj1-sec">我的问题</h2>
+        {questions.length === 0 && <p className="yj1-empty">还没有提问。</p>}
+        {questions.map((p) => (
+          <button type="button" key={p.id} className="yj1-mine" onClick={() => onOpen && onOpen(p.id)}>
+            <b>{p.title}</b>
+            <span>{p.type}{p.paid ? '  ' + p.paid : ''}</span>
+          </button>
+        ))}
+        <h2 className="yj1-sec">我的回答</h2>
+        {answers.length === 0 && <p className="yj1-empty">还没有回答。</p>}
+        {answers.map(({ post, reply }) => (
+          <button type="button" key={reply.id} className="yj1-mine" onClick={() => onOpen && onOpen(post.id)}>
+            <b>{reply.text}</b>
+            <span>回应「{post.title}」</span>
+          </button>
+        ))}
         <h2 className="yj1-sec">技能</h2>
         <div className="yj1-row">{(me.skills || []).map((c) => <span key={c} className="yj1-tag is-on">{c}</span>)}</div>
         <button type="button" className="yj1-link" onClick={onSkills}>修订技能</button>
@@ -537,7 +563,7 @@ function Yj1Phone({ initial, persistKey, preset, screenBg }) {
         state={state}
         postId={nav.postId}
         onBack={() => go({ name: 'feed' })}
-        onReply={(text) => { if (need('回复')) return; dispatch({ type: 'ADD_REPLY', postId: nav.postId, text }); }}
+        onReply={(text) => { if (need('回复')) return; const r = dispatch({ type: 'ADD_REPLY', postId: nav.postId, text }); if (r && r.glowAdded) setToast('微光值 +1'); }}
         onRecognize={(replyId) => dispatch({ type: 'RECOGNIZE', postId: nav.postId, replyId })}
         onFriend={(to, text) => { const r = dispatch({ type: 'REQUEST_FRIEND', to, text }); if (!r.error) setToast('请求已送出'); }}
         onChat={(peerId) => go({ name: 'chat', peerId })}
@@ -569,7 +595,14 @@ function Yj1Phone({ initial, persistKey, preset, screenBg }) {
       <Yj1Profile
         state={state}
         onSkills={() => go({ name: 'skills' })}
-        onRefill={() => { dispatch({ type: 'REFILL' }); setToast('已模拟一周，发声额已按规则恢复'); }}
+        onOpen={(postId) => go({ name: 'detail', postId })}
+        onAdvance={() => {
+          const r = dispatch({ type: 'ADVANCE_DAY' });
+          if (!r || r.error) return;
+          if (r.day7) setToast('连续第 7 天：灵感值 +1，并额外 +5');
+          else if (r.added) setToast('首次登录：灵感值 +' + r.added);
+          else setToast('今天的登录已经领取');
+        }}
         onLogout={() => { dispatch({ type: 'LOGOUT' }); go({ name: 'feed' }); }}
         onReset={() => { const r = dispatch({ type: 'RESET' }); setState(makeSeed()); go({ name: 'feed' }); setToast('演示数据已重置'); }}
       />
@@ -623,9 +656,9 @@ function Yj1Board() {
   const logged = { session: 'jiangcheng' };
   const screens = [
     { id: 'feed', label: '游客读帖', note: '先读，不登录也能把字看完', main: true, node: <Yj1Phone preset={{}} initial={{ name: 'feed' }} /> },
-    { id: 'detail', label: '一帖详情', note: '认可建议，善心盖在人名旁', node: <Yj1Phone preset={logged} initial={{ name: 'detail', postId: 'p1' }} /> },
+    { id: 'detail', label: '一帖详情', note: '认可后回响值加 1，并恢复 1 个灵感值', node: <Yj1Phone preset={logged} initial={{ name: 'detail', postId: 'p1' }} /> },
     { id: 'help', label: '可应之帖', note: '按技能收下与你有关的求助', node: <Yj1Phone preset={logged} initial={{ name: 'help' }} /> },
-    { id: 'me', label: '发声额与善心', note: '公开求助还剩几次，一周后如何恢复', node: <Yj1Phone preset={logged} initial={{ name: 'me' }} /> },
+    { id: 'me', label: '三个数值', note: '问题、回答，以及每日登录', node: <Yj1Phone preset={logged} initial={{ name: 'me' }} /> },
     { id: 'chat', label: '等待回笔', note: '先送出一条，输入框被锁住', node: <Yj1Phone preset={logged} initial={{ name: 'chat', peerId: 'heqiming' }} /> },
     { id: 'inbox', label: '好友请求', note: '陈予安的开场白等你接受', node: <Yj1Phone preset={logged} initial={{ name: 'inbox' }} /> },
   ];
@@ -637,13 +670,14 @@ function Yj1Board() {
         title="愿笺"
         kicker="愿笺 · 一帖一书"
         lede={(
-          <>
+          <span style={{ display: 'block', maxWidth: 420 }}>
             <span style={{ display: 'block', fontWeight: 700 }}>{YJ1_DEFINITION}</span>
-            <span style={{ display: 'block', marginTop: 6 }}>{YJ1_VOICE_NOTE}</span>
-            <span style={{ display: 'block', marginTop: 4 }}>{YJ1_KINDNESS_NOTE}</span>
-          </>
+            <span style={{ display: 'block', marginTop: 8 }}>{YJ1_INSPIRATION_NOTE}</span>
+            <span style={{ display: 'block', marginTop: 6 }}>{YJ1_GLOW_NOTE}</span>
+            <span style={{ display: 'block', marginTop: 6 }}>{YJ1_ECHO_NOTE}</span>
+          </span>
         )}
-        heroY={330}
+        heroY={440}
         screens={screens}
         phoneW={414}
         phoneH={868}

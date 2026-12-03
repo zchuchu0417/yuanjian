@@ -12,13 +12,13 @@ function nowLabel() { return '刚刚'; }
 
 function makeSeed() {
   const users = {
-    jiangcheng: { id: 'jiangcheng', name: '江澄', email: 'jiangcheng@mail.com', pass: DEMO_PASS, skills: ['技术', '生活'], voice: 7, kindness: 4, weeklyInDays: 3 },
-    linxiaoman: { id: 'linxiaoman', name: '林小满', skills: ['生活', '办事'], kindness: 12, voice: 6 },
-    abei: { id: 'abei', name: '阿北', skills: ['技术'], kindness: 8, voice: 5 },
-    chenan: { id: 'chenan', name: '陈予安', skills: ['学习', '情绪'], kindness: 21, voice: 9 },
-    zhouwan: { id: 'zhouwan', name: '周晚晚', skills: ['情绪', '生活'], kindness: 5, voice: 4 },
-    heqiming: { id: 'heqiming', name: '何启明', skills: ['办事', '生活'], kindness: 16, voice: 8 },
-    suqinghe: { id: 'suqinghe', name: '苏青禾', skills: ['技术', '学习'], kindness: 9, voice: 6 },
+    jiangcheng: { id: 'jiangcheng', name: '江澄', email: 'jiangcheng@mail.com', pass: DEMO_PASS, skills: ['技术', '生活'], inspiration: 7, glow: 2, echo: 4, streak: 6, lastLoginDay: -1 },
+    linxiaoman: { id: 'linxiaoman', name: '林小满', skills: ['生活', '办事'], inspiration: 6, glow: 0, echo: 12, streak: 0, lastLoginDay: null },
+    abei: { id: 'abei', name: '阿北', skills: ['技术'], inspiration: 5, glow: 1, echo: 8, streak: 0, lastLoginDay: null },
+    chenan: { id: 'chenan', name: '陈予安', skills: ['学习', '情绪'], inspiration: 9, glow: 1, echo: 21, streak: 0, lastLoginDay: null },
+    zhouwan: { id: 'zhouwan', name: '周晚晚', skills: ['情绪', '生活'], inspiration: 4, glow: 1, echo: 5, streak: 0, lastLoginDay: null },
+    heqiming: { id: 'heqiming', name: '何启明', skills: ['办事', '生活'], inspiration: 8, glow: 2, echo: 16, streak: 0, lastLoginDay: null },
+    suqinghe: { id: 'suqinghe', name: '苏青禾', skills: ['技术', '学习'], inspiration: 6, glow: 1, echo: 9, streak: 0, lastLoginDay: null },
   };
   const posts = [
     { id: 'p1', type: '求助', paid: '无偿', cat: '生活', author: 'linxiaoman', title: '搬家那天，有人能在新家陪一下猫吗', body: '这周六上午要从旧出租屋搬到两个地铁站外的新家。猫很认生，搬家公司进门它就会躲。希望有人能在新家先待两小时，让它有个熟面孔。我会准备好猫粮和饮用水。', time: '今天 09:14', replies: [
@@ -73,7 +73,22 @@ function makeSeed() {
       ],
     },
   ];
-  return { users, posts, friendRequests, friends, chats, session: null, didOnboard: false };
+  return { users, posts, friendRequests, friends, chats, session: null, didOnboard: false, clockDay: 0 };
+}
+
+function applyFirstLogin(user, day) {
+  const prev = user.lastLoginDay;
+  if (prev === day) return { added: 0, streak: user.streak || 0, day7: false, already: true };
+  let streak;
+  if (prev == null || day !== prev + 1) streak = 1;
+  else streak = (user.streak || 0) >= 7 ? 1 : (user.streak || 0) + 1;
+  let added = 1;
+  const day7 = streak === 7;
+  if (day7) added += 5;
+  user.inspiration = (user.inspiration || 0) + added;
+  user.streak = streak;
+  user.lastLoginDay = day;
+  return { added, streak, day7, already: false };
 }
 
 function deep(o) { return JSON.parse(JSON.stringify(o)); }
@@ -105,13 +120,15 @@ function applyAction(state, action) {
       const u = Object.values(s.users).find((x) => x.name === action.name && x.pass === action.pass);
       if (!u) return { state, error: '账号或密码不对' };
       s.session = u.id;
-      return { state: s, needSkills: !(u.skills && u.skills.length) };
+      const bonus = applyFirstLogin(u, s.clockDay || 0);
+      return { state: s, needSkills: !(u.skills && u.skills.length), added: bonus.added, day7: bonus.day7, streak: bonus.streak };
     }
     case 'REGISTER': {
       if (!action.name || !action.pass || !action.email) return { state, error: '请填写账号、密码和邮箱' };
       if (Object.values(s.users).some((x) => x.name === action.name)) return { state, error: '这个账号已被使用' };
       const id = 'u' + Date.now();
-      s.users[id] = { id, name: action.name, email: action.email, pass: action.pass, skills: [], voice: 0, kindness: 0, weeklyInDays: 7 };
+      const today = s.clockDay || 0;
+      s.users[id] = { id, name: action.name, email: action.email, pass: action.pass, skills: [], inspiration: 5, glow: 0, echo: 0, streak: 1, lastLoginDay: today };
       s.session = id;
       return { state: s, needSkills: true };
     }
@@ -119,10 +136,7 @@ function applyAction(state, action) {
       if (!me) return { state, error: '请先登录' };
       const skills = action.skills || [];
       if (!skills.length) return { state, error: '至少选择一项技能' };
-      const u = s.users[me];
-      const first = !(u.skills && u.skills.length);
-      u.skills = skills;
-      if (first) u.voice = 10;
+      s.users[me].skills = skills;
       return { state: s };
     }
     case 'LOGOUT':
@@ -134,9 +148,9 @@ function applyAction(state, action) {
       if (!me) return { state, error: '请先登录' };
       const u = s.users[me];
       if (action.postType === '求助') {
-        if (u.voice < 1) return { state, error: '发声额不足。公开求助会用去 1 个发声额。' };
+        if ((u.inspiration || 0) < 1) return { state, error: '灵感值不足。公开求助会用去 1 个灵感值。' };
         if (action.paid !== '无偿' && action.paid !== '有偿') return { state, error: '求助请标明无偿或有偿' };
-        u.voice -= 1;
+        u.inspiration -= 1;
       }
       const id = 'p' + Date.now();
       s.posts.unshift({
@@ -160,7 +174,12 @@ function applyAction(state, action) {
       const p = s.posts.find((x) => x.id === action.postId);
       if (!p) return { state, error: '帖子不在了' };
       p.replies.push({ id: 'r' + Date.now(), author: me, text: action.text, time: nowLabel() });
-      return { state: s };
+      let glowAdded = 0;
+      if (p.type === '求助' && p.author !== me) {
+        const u = s.users[me];
+        if (u) { u.glow = (u.glow || 0) + 1; glowAdded = 1; }
+      }
+      return { state: s, glowAdded };
     }
     case 'RECOGNIZE': {
       if (!me) return { state, error: '请先登录' };
@@ -174,8 +193,8 @@ function applyAction(state, action) {
       p.recognized.push(action.replyId);
       const helper = s.users[reply.author];
       if (helper) {
-        helper.kindness = (helper.kindness || 0) + 1;
-        helper.voice = Math.min(10, (helper.voice || 0) + 1);
+        helper.echo = (helper.echo || 0) + 1;
+        helper.inspiration = (helper.inspiration || 0) + 1;
       }
       return { state: s };
     }
@@ -230,12 +249,13 @@ function applyAction(state, action) {
       chat.messages.push({ from: me, text, time: nowLabel() });
       return { state: s };
     }
-    case 'REFILL': {
+    case 'ADVANCE_DAY': {
       if (!me) return { state, error: '请先登录' };
       const u = s.users[me];
-      u.voice = Math.min(10, (u.voice || 0) + 3);
-      u.weeklyInDays = 7;
-      return { state: s };
+      const next = u.lastLoginDay == null ? (s.clockDay || 0) : u.lastLoginDay + 1;
+      s.clockDay = Math.max(s.clockDay || 0, next);
+      const bonus = applyFirstLogin(u, next);
+      return { state: s, added: bonus.added, day7: bonus.day7, streak: bonus.streak };
     }
     default:
       return { state };
@@ -245,6 +265,20 @@ function applyAction(state, action) {
 function persistState(key, state) {
   try { localStorage.setItem(key, JSON.stringify(state)); } catch (e) {}
 }
+function migrateUser(u) {
+  if (!u) return u;
+  if (u.inspiration == null && typeof u.voice === 'number') u.inspiration = u.voice;
+  if (u.echo == null && typeof u.kindness === 'number') u.echo = u.kindness;
+  if (u.glow == null) u.glow = 0;
+  if (u.inspiration == null) u.inspiration = 0;
+  if (u.echo == null) u.echo = 0;
+  if (u.streak == null) u.streak = 0;
+  delete u.voice;
+  delete u.kindness;
+  delete u.weeklyInDays;
+  return u;
+}
+
 function loadState(key) {
   try {
     const raw = localStorage.getItem(key);
@@ -252,6 +286,8 @@ function loadState(key) {
     const s = JSON.parse(raw);
     const base = makeSeed();
     if (!s.users || !s.posts) return base;
+    Object.keys(s.users).forEach((id) => migrateUser(s.users[id]));
+    if (s.clockDay == null) s.clockDay = 0;
     return s;
   } catch (e) { return makeSeed(); }
 }

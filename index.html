@@ -69,8 +69,8 @@ a { color: #A83B2C; }
     radial-gradient(ellipse at 70% 92%, rgba(168,59,44,0.04), transparent 32%),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.42  0 0 0 0 0.38  0 0 0 0 0.30  0 0 0 0.14 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
-.yj1-col { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-.yj1-scroll { flex: 1; min-height: 0; overflow: auto; padding: 0 18px 28px; }
+.yj1-col { flex: 1; min-height: 0; min-width: 0; display: flex; flex-direction: column; }
+.yj1-scroll { flex: 1; min-height: 0; min-width: 0; overflow-x: hidden; overflow-y: auto; padding: 0 18px 28px; }
 .yj1-pad { padding: 8px 22px 28px; }
 .yj1-auth { overflow: auto; }
 
@@ -246,7 +246,7 @@ a { color: #A83B2C; }
 }
 .yj1-post:nth-child(even) { margin-left: 10px; transform: rotate(0.4deg); }
 .yj1-post:nth-child(odd) { margin-right: 10px; transform: rotate(-0.5deg); }
-.yj1-post-full { cursor: default; margin: 14px 8px 10px; transform: none; }
+.yj1-post.yj1-post-full { width: 100%; max-width: 100%; cursor: default; margin: 14px 0 10px; transform: none; }
 .yj1-post-full::before { height: 16px; top: -16px; }
 
 .yj1-post-hd { display: flex; align-items: baseline; gap: 10px; font-size: 12px; color: #5C564C; margin-bottom: 8px; }
@@ -478,7 +478,8 @@ a { color: #A83B2C; }
 .yj1-night .yj1-tab button { color: #8E8574; letter-spacing: 0.12em; }
 .yj1-night .yj1-tab button.is-on { color: #C44738; }
 .yj1-tab-ico { display: block; width: 18px; height: 18px; margin: 0 auto 2px; }
-.yj1-island-scroll { background: #0E1218; padding: 0; overflow-x: hidden; overflow-y: auto; }
+.yj1-island-scroll { background: #0E1218; padding: 0; overflow-x: hidden; overflow-y: auto; scrollbar-width: none; }
+.yj1-island-scroll::-webkit-scrollbar { width: 0; height: 0; }
 .yj1-island-world { position: relative; width: 100%; max-width: 390px; height: 2134px; }
 .yj1-island-world img { display: block; width: 100%; height: 2134px; object-fit: fill; }
 .yj1-island-copy { position: absolute; left: 22px; top: 8px; z-index: 2; width: auto; max-width: 360px; color: #F3E6C4; }
@@ -494,7 +495,8 @@ a { color: #A83B2C; }
 .yj1-isle.is-quest { min-width: 150px; padding-top: 150px; }
 .yj1-isle.is-quest b { font-size: 20px; letter-spacing: 0.12em; }
 .yj1-moon-block { position: relative; }
-.yj1-night-page > .yj1-scroll { padding: 0 0 8px; overflow-x: hidden; overflow-y: auto; }
+.yj1-night-page > .yj1-scroll { padding: 0 0 8px; overflow-x: hidden; overflow-y: auto; scrollbar-width: none; }
+.yj1-night-page > .yj1-scroll::-webkit-scrollbar { width: 0; height: 0; }
 .yj1-moon-stage { position: relative; width: 100%; height: 478px; overflow: hidden; background: #0E1218; touch-action: pan-y; }
 .yj1-moon-stage.is-live .yj1-slip { transition: none; }
 .yj1-moon-bg { position: absolute; inset: 0; width: 100%; height: 478px; object-fit: cover; pointer-events: none; }

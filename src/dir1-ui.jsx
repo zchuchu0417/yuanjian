@@ -68,7 +68,16 @@ function Yj1Tab({ tab, onTab, session, onNeed }) {
             if (!session && id !== 'home') onNeed(id === 'publish' ? '发布' : id === 'inbox' ? '看消息' : '打开我的');
             else onTab(id);
           }}
-        >{label}</button>
+        >
+          <svg className="yj1-tab-ico" viewBox="0 0 18 18" aria-hidden="true">
+            {id === 'home' && <path d="M9 2 L16 8 H13 V16 H5 V8 H2 Z" fill="currentColor" />}
+            {id === 'publish' && <path d="M8 2 H10 V8 H16 V10 H10 V16 H8 V10 H2 V8 H8 Z" fill="currentColor" />}
+            {id === 'inbox' && <rect x="2" y="3" width="14" height="11" rx="1" fill="none" stroke="currentColor" strokeWidth="1.4" />}
+            {id === 'me' && <circle cx="9" cy="6" r="3" fill="currentColor" />}
+            {id === 'me' && <path d="M3 16 C3 12 6 11 9 11 C12 11 15 12 15 16 Z" fill="currentColor" />}
+          </svg>
+          {label}
+        </button>
       ))}
     </nav>
   );
@@ -170,7 +179,7 @@ function Yj1Detail({ state, postId, onBack, onReply, onRecognize, onFriend, onCh
         <span />
       </header>
       <div className="yj1-scroll">
-        {post.domain === '情绪心理' && <Yj1Crisis />}
+        {post.domain === '情绪' && <Yj1Crisis />}
         <article className={'yj1-post yj1-post-full is-' + (post.type === '求助' ? 'ask' : post.type === '许愿' ? 'wish' : post.type === '吐槽' ? 'rant' : 'share')}>
           <header className="yj1-post-hd">
             <span className="yj1-label">{post.type}</span>
@@ -479,6 +488,7 @@ function Yj1Phone({ initial, persistKey, preset, screenBg }) {
         domain={nav.domain}
         onOpen={(postId) => go({ name: 'detail', postId, back: { name: 'domain', domain: nav.domain } })}
         onPublish={() => { if (need('发布')) return; go({ name: 'publish', domain: nav.domain }); }}
+        onBack={() => go({ name: 'home' })}
       />
     );
   } else if (nav.name === 'adventure') {
@@ -489,6 +499,7 @@ function Yj1Phone({ initial, persistKey, preset, screenBg }) {
         onRefresh={() => setRound(yj1AdventureRound(state.posts))}
         onOpen={(postId) => go({ name: 'detail', postId, back: { name: 'adventure' } })}
         onFrom={(domain) => go({ name: 'domain', domain })}
+        onBack={() => go({ name: 'home' })}
       />
     );
   } else if (nav.name === 'detail') {
@@ -554,8 +565,8 @@ function Yj1Phone({ initial, persistKey, preset, screenBg }) {
   const showTab = ['home', 'feed', 'publish', 'inbox', 'me', 'domain', 'adventure', 'help'].indexOf(nav.name) >= 0;
 
   return (
-    <IosFrame width={390} height={844} time="9:41" battery={84} screenBg={screenBg || '#EFE6D6'}>
-      <div className="yj1-app">
+    <IosFrame width={390} height={844} time="9:41" battery={84} darkMode screenBg={screenBg || '#0E1218'}>
+      <div className="yj1-app yj1-night">
         {body}
         {showTab && (
           <Yj1Tab

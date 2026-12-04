@@ -8,6 +8,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600;700;900&display=swap" rel="stylesheet" />
   <style>
+@font-face {
+  font-family: "Ma Shan Zheng";
+  src: url("fonts/MaShanZheng-Regular.ttf") format("truetype");
+  font-display: swap;
+}
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { height: 100%; }
 body {
@@ -454,7 +459,62 @@ a { color: #A83B2C; }
 .yj1-empty-tree p { font-size: 13px; line-height: 1.75; margin-top: 8px; }
 .yj1-compose-sheet { background: linear-gradient(180deg, rgba(196,71,56,0.08), transparent 28px); }
 
-.yj1-tab button { letter-spacing: 0.08em; }
+.yj1-night { background: #0E1218; color: #F3E6C4; }
+.yj1-night .yj1-scroll, .yj1-night .yj1-col { background: #0E1218; }
+.yj1-night .yj1-h, .yj1-night .yj1-lede, .yj1-night .yj1-brand, .yj1-night label, .yj1-night .yj1-back, .yj1-night .yj1-link { color: #F3E6C4; }
+.yj1-night input, .yj1-night textarea { color: #F3E6C4; border-bottom-color: rgba(243,230,196,0.45); }
+.yj1-night .yj1-leaf { background: #1A2230; color: #F3E6C4; border-left-color: #C44738; }
+.yj1-night .yj1-tab { background: #121820; border-top-color: rgba(243,230,196,0.14); }
+.yj1-night .yj1-tab button { color: #8E8574; letter-spacing: 0.12em; }
+.yj1-night .yj1-tab button.is-on { color: #C44738; }
+.yj1-tab-ico { display: block; width: 18px; height: 18px; margin: 0 auto 2px; }
+.yj1-island-scroll { background: #0E1218; }
+.yj1-island-world { position: relative; width: 390px; height: 2134px; }
+.yj1-island-world img { display: block; width: 390px; height: 2134px; }
+.yj1-island-copy { position: absolute; left: 22px; top: 8px; z-index: 2; width: 210px; color: #F3E6C4; }
+.yj1-island-copy p { font-family: "Noto Serif SC", serif; font-weight: 700; font-size: 28px; letter-spacing: 0.14em; }
+.yj1-island-copy h1 { margin: 6px 0 0; font-size: 13px; font-weight: 400; line-height: 1.65; letter-spacing: 0; color: #F3E6C4; }
+.yj1-isle {
+  position: absolute; z-index: 2; transform: translate(-50%, -100%);
+  min-width: 72px; padding: 88px 8px 0; background: none; color: #F3E6C4; text-align: center;
+}
+.yj1-isle b { display: block; font-family: "Noto Serif SC", serif; font-weight: 700; font-size: 16px; text-shadow: 0 1px 6px rgba(8,10,16,0.85); }
+.yj1-isle span { display: block; margin-top: 2px; font-size: 12px; line-height: 1.4; text-shadow: 0 1px 6px rgba(8,10,16,0.85); }
+.yj1-isle.is-quest { min-width: 150px; padding-top: 150px; }
+.yj1-isle.is-quest b { font-size: 20px; letter-spacing: 0.12em; }
+.yj1-moon-block { position: relative; }
+.yj1-moon-stage { position: relative; height: 478px; overflow: hidden; background: #0E1218; touch-action: pan-y; }
+.yj1-moon-stage.is-live .yj1-slip { transition: none; }
+.yj1-moon-bg { position: absolute; inset: 0; width: 100%; height: 478px; object-fit: cover; pointer-events: none; }
+.yj1-moon-back, .yj1-moon-title { position: absolute; z-index: 3; color: #F3E6C4; }
+.yj1-moon-back { left: 16px; top: 10px; font-size: 14px; border-bottom: 1px solid rgba(243,230,196,0.45); }
+.yj1-moon-title { left: 0; right: 0; top: 8px; text-align: center; pointer-events: none; }
+.yj1-moon-title p { font-family: "Noto Serif SC", serif; font-weight: 700; font-size: 20px; letter-spacing: 0.12em; }
+.yj1-moon-title .yj1-crisis { pointer-events: auto; margin: 28px 16px 0; text-align: left; }
+.yj1-slip {
+  position: absolute; z-index: 2; width: 38px; padding: 0; background: none;
+  transform-origin: 50% 0; transition: transform 0.55s cubic-bezier(0.16, 0.84, 0.32, 1);
+}
+.yj1-slip.is-far { width: 34px; }
+.yj1-slip.is-mid { width: 36px; }
+.yj1-slip-string { display: block; width: 1px; margin: 0 auto; background: #F3E6C4; }
+.yj1-slip-paper {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 72px; padding: 8px 4px; background: #C44738; color: #FBF6EE;
+  font-family: "Ma Shan Zheng", "Noto Serif SC", serif;
+  font-size: 15px; line-height: 1.35; writing-mode: vertical-rl; letter-spacing: 0.12em;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.28);
+}
+.yj1-slip.is-far .yj1-slip-paper { font-size: 13px; min-height: 64px; }
+.yj1-slip.is-mid .yj1-slip-paper { font-size: 14px; }
+.yj1-slip.is-write .yj1-slip-paper { background: #FBF6EE; color: #A83B2C; border: 1px solid #C44738; }
+.yj1-moon-filters { position: absolute; left: 12px; right: 12px; bottom: 10px; z-index: 3; }
+.yj1-night-page .yj1-tag { color: #F3E6C4; border-color: rgba(243,230,196,0.35); }
+.yj1-night-page .yj1-tag.is-on { color: #1C1A16; background: #F0D58A; border-color: #F0D58A; }
+.yj1-night-page .yj1-scroll { background: #0E1218; }
+.yj1-night-empty { color: #C9BBA4; font-size: 13px; line-height: 1.7; padding: 8px 18px 20px; }
+.yj1-night .yj1-note-card { background: #F7EDE6; color: #1C1A16; }
+.yj1-night .yj1-crisis { background: rgba(14,18,24,0.88); color: #F3E6C4; border: 1px solid rgba(240,213,138,0.45); }
 .yj1-home-scroll { padding-top: 4px; }
 .yj1-home-tree { height: 168px; overflow: hidden; animation: yj1-sway 7s ease-in-out infinite; transform-origin: 50% 100%; }
 .yj1-tree-sway { animation: yj1-sway 8s ease-in-out infinite; transform-origin: 50% 100%; }
@@ -841,23 +901,22 @@ const CAT_HINT = {
   办事: '流程、材料、窗口经验',
 };
 const DEMO_PASS = 'yuanjian';
-const DOMAINS = ['旅行生活', '学业', '事业', '婚姻', '爱情', '亲子关系', '人际相处', '情绪心理', '成长困惑', '其他'];
+const DOMAINS = ['情绪', '生活', '人际', '友情', '亲情', '婚姻', '爱情', '事业', '学业'];
 const NOTE_TYPES = ['求助', '许愿', '吐槽', '分享'];
 const DOMAIN_SKILL = {
-  旅行生活: '生活',
-  学业: '学习',
-  事业: '技术',
+  情绪: '情绪',
+  生活: '生活',
+  人际: '办事',
+  友情: '情绪',
+  亲情: '生活',
   婚姻: '情绪',
   爱情: '情绪',
-  亲子关系: '生活',
-  人际相处: '办事',
-  情绪心理: '情绪',
-  成长困惑: '学习',
-  其他: '办事',
+  事业: '技术',
+  学业: '学习',
 };
 
 function treeTitle(domain) {
-  if (domain === '其他') return '万事树';
+  if (!domain || domain === '奇遇') return '奇遇树';
   return domain + '树';
 }
 
@@ -898,18 +957,18 @@ function makeSeed() {
     suqinghe: { id: 'suqinghe', name: '苏青禾', skills: ['技术', '学习'], inspiration: 6, glow: 1, echo: 9, streak: 0, lastLoginDay: null },
   };
   const posts = [
-    note('n1', '旅行生活', '分享', 'zhouwan', '把路线写短一点，出发前会安心', '这次只去两个地方，每天留一段什么都不安排的空白。分享给同样容易把行程塞满的人。', 120, false),
-    note('n2', '旅行生活', '求助', 'linxiaoman', '短途出行，猫单独在家怎么安排才稳', '周末要离开两天。想听有经验的人说说自动喂食、熟悉的被子和邻居串门之外，还有什么该提前准备。不约人来家里。', 110, false, [
-      { id: 'r1', author: 'heqiming', text: '留一件你常穿的衣服，灯光用定时，比一直开着更不容易吓到它。', time: '今天' },
-      { id: 'r2', author: 'chenan', text: '我是把食水分成两处，并请熟人只在固定时间看一眼监控，不进门。', time: '今天' },
+    note('n1', '生活', '求助', 'linxiaoman', '搬家那天，有人能在新家陪一下猫吗', '这周六上午要从旧出租屋搬到两个地铁站外的新家。猫很认生，搬家公司进门它就会躲。希望有人能在新家先待两小时，让它有个熟面孔。我会准备好猫粮和饮用水。', 118, false, [
+      { id: 'r1', author: 'heqiming', text: '我周末上午有空，可以过去陪。你把新家小区名发给我，我十点前到。', time: '今天' },
+      { id: 'r2', author: 'chenan', text: '如果临时找不到人，也可以先把它放在习惯的小房间，少开门，会比一直抱着稳一些。', time: '今天' },
     ], ['r1']),
-    note('n3', '旅行生活', '许愿', 'chenan', '希望下一次出门能真正把手机放下', '不是去更远的地方，只是走到哪算哪，回来还能记得风的味道。', 70, false),
+    note('n2', '生活', '吐槽', 'heqiming', '物业群又在转发水果团购', '一周三次，群消息把停水通知都顶没了。不是反对团购，是想请物业把通知和广告分开。', 96, false),
+    note('n3', '生活', '求助', 'linxiaoman', '求推荐能上门的膝关节护理', '家里老人膝关节不适，希望找过上门护理或可靠康复建议的人指一条路。可以付咨询费，也先听无偿的经验。', 80, false),
     note('n4', '学业', '求助', 'chenan', '论文答辩的十分钟，怎么开头比较稳', '想把研究问题在两分钟内讲清楚，后面再展开方法。求走过这条路的人分享开场结构。', 100, false, [
       { id: 'r6', author: 'zhouwan', text: '我是先用一句「我要回答的问题是……」开场，委员会往往就会安静下来。', time: '昨天' },
     ], ['r6']),
     note('n5', '学业', '许愿', 'suqinghe', '愿这学期的阅读不再只是打卡', '想真的读进去一本，而不是收藏夹里又多一个标题。', 60, false),
     note('n6', '学业', '吐槽', 'zhouwan', '小组作业里永远有人最后一晚才出现', '不是不能帮忙，是希望一开始就把分工写下来。', 40, false),
-    note('n7', '事业', '求助', 'abei', '个人站点卡在 GitHub Actions 部署', '静态页能在本地预览，推上去之后 Action 停在 Deploy to Pages。如果你走过同样的坑，愿意用文字指一条路。', 105, false, [
+    note('n7', '事业', '求助', 'abei', '个人站点卡在 GitHub Actions 部署', '静态页已经能在本地预览，推上去之后 Action 一直停在 Deploy to Pages。日志看不太懂。如果你走过同样的坑，愿意远程看一眼，我请一杯咖啡，或按你的时间给 200 元。', 105, false, [
       { id: 'r3', author: 'suqinghe', text: '多半是 Pages 的 branch 没选对。先看设置是不是还停在 main，而工作流在发 gh-pages。', time: '今天' },
     ]),
     note('n8', '事业', '吐槽', 'jiangcheng', '周报写得越长，越像什么都没做成', '真正推进的那一件，往往只有两行。', 55, false),
@@ -921,26 +980,27 @@ function makeSeed() {
     ], ['r8', 'r9']),
     note('n12', '爱情', '吐槽', 'chenan', '已读不回被解释成「我在忙」已经第三次', '忙可以理解，消失一整周再回来若无其事，让人不知道这段关系停在哪。', 28, false),
     note('n13', '爱情', '分享', 'linxiaoman', '把期待写成彼此听得懂的句子', '「多陪陪我」改成「周六下午留两小时走路」。对方终于知道要做什么。', 88, false),
-    note('n14', '亲子关系', '求助', 'suqinghe', '孩子一写作业就崩溃，家长该先停在哪', '不是要人来家里盯着。想知道别人怎么把「催」换成一个能执行的小步骤。', 48, false, [
+    note('n14', '亲情', '求助', 'suqinghe', '孩子一写作业就崩溃，家长该先停在哪', '不是要人来家里盯着。想知道别人怎么把「催」换成一个能执行的小步骤。', 48, false, [
       { id: 'r10', author: 'heqiming', text: '我们改成只约定开始的十分钟，做完就停。崩溃少在「永远写不完」。', time: '昨天' },
     ]),
-    note('n15', '亲子关系', '分享', 'zhouwan', '晚饭时每人只讲一件今天的小事', '不评价，不比较。孩子后来会自己开头。', 44, false),
-    note('n16', '人际相处', '吐槽', 'heqiming', '物业群又在转发水果团购', '一周三次，群消息把停水通知都顶没了。想请物业把通知和广告分开。', 72, false),
-    note('n17', '人际相处', '许愿', 'abei', '愿同事之间的帮忙可以直说谢谢', '不必变成欠情，也不必假装没关系。', 33, false),
-    note('n18', '情绪心理', '许愿', 'zhouwan', '不太想让熟人看见的一句', '最近帮不上别人，自己的事也堆着。写在这里，是因为这里的人不必认识我。', 95, true, [
+    note('n15', '亲情', '分享', 'zhouwan', '晚饭时每人只讲一件今天的小事', '不评价，不比较。家里人后来会自己开头。', 44, false),
+    note('n16', '生活', '分享', 'zhouwan', '今天终于把拖了三个月的电话打完了', '没有戏剧性，就是打完了。想记一下，免得明天又觉得自己什么都没做成。', 90, false),
+    note('n17', '人际', '许愿', 'abei', '愿同事之间的帮忙可以直说谢谢', '不必变成欠情，也不必假装没关系。', 33, false),
+    note('n18', '情绪', '分享', 'zhouwan', '不太想让熟人看见的一句', '最近帮不上别人，自己的事也堆着，又觉得把这些发出来很矫情。写在这里，是因为这里的人不必认识我。', 95, true, [
       { id: 'r4', author: 'chenan', text: '能写下来就已经不是矫情。你要是想说得更细，我可以只在文字里听。', time: '昨天' },
     ]),
-    note('n19', '情绪心理', '求助', 'chenan', '连续几天睡不着，怎么跟自己说才不会更慌', '不是找人见面。想要一个能在夜里用的、很短的说法，提醒自己这不是永久的。', 52, false, [
+    note('n19', '情绪', '求助', 'chenan', '连续几天睡不着，怎么跟自己说才不会更慌', '不是找人见面。想要一个能在夜里用的、很短的说法，提醒自己这不是永久的。', 52, false, [
       { id: 'r11', author: 'zhouwan', text: '我对自己说：现在只负责躺好，天亮再决定。把任务缩到这一夜。', time: '昨天' },
     ], ['r11']),
-    note('n20', '成长困惑', '分享', 'suqinghe', '把「我应该变成某种人」从年初清单里划掉', '留下的是三件这周就做得到的小事。', 26, false),
-    note('n21', '成长困惑', '求助', 'jiangcheng', '家里打印机连不上这台新电脑', '换了笔记本之后，同一台打印机怎么也搜不到。系统是 macOS。如果有人愿意用文字说一个排查顺序，我很感谢。', 24, false, [
-      { id: 'r7', author: 'abei', text: '先确认同一网络，再删掉旧设备重加。驱动名和打印机屏幕上的型号要对上。', time: '更早' },
-      { id: 'r12', author: 'jiangcheng', text: '补充：USB 也试过，灯会亮，但电脑列表里仍是空的。', time: '更早' },
+    note('n20', '生活', '求助', 'suqinghe', '第一次去派出所办临时身份证，要带什么', '身份证丢了，下周要坐高铁。户籍不在这个城市。有人刚办过的话，想知道要带户口本还是只要报案回执。', 64, false, [
+      { id: 'r5', author: 'heqiming', text: '我去年在本地办过。带身份证遗失报警回执和户口本复印件就够，现场再填表。建议早一点取号。', time: '昨天' },
     ]),
-    note('n22', '其他', '吐槽', 'abei', '说明书喜欢把最关键的一步放在最后', '翻到附录才看见「请先关机」。', 22, false),
-    note('n23', '其他', '分享', 'heqiming', '把常用文件名改成自己看得懂的日期', '半年后的自己会感谢现在的自己。', 18, false),
-    note('n-removed', '其他', '吐槽', 'abei', '这条已下架的违规示例', '这里写了不该公开传播的内容，仅用于确认奇遇树不会把它捞出来。', 200, false, [], [], true),
+    note('n21', '生活', '求助', 'jiangcheng', '家里打印机连不上这台新电脑', '换了笔记本之后，同一台打印机怎么也搜不到。系统是 macOS。如果有人愿意远程看一眼，我很感谢。', 58, false, [
+      { id: 'r7', author: 'abei', text: '先确认两者在同一个 Wi-Fi，然后到系统设置的打印机里删掉旧设备再添一次。若是 USB，换一个口再试。', time: '更早' },
+    ]),
+    note('n22', '人际', '吐槽', 'abei', '说明书喜欢把最关键的一步放在最后', '翻到附录才看见「请先关机」。', 22, false),
+    note('n23', '亲情', '许愿', 'heqiming', '愿家里的晚饭还能慢慢吃完', '不是要解决所有话，只是把碗放下的时候，还有一句今天的事。', 18, false),
+    note('n-removed', '生活', '吐槽', 'abei', '这条已下架的违规示例', '这里写了不该公开传播的内容，仅用于确认奇遇树不会把它捞出来。', 200, false, [], [], true),
   ];
   const friendRequests = [
     { id: 'fr1', from: 'chenan', to: 'jiangcheng', text: '看到你标了技术，想请教一个很小的问题，不着急。', status: 'pending' },
@@ -1229,7 +1289,7 @@ function loadState(key) {
     const s = JSON.parse(raw);
     const base = makeSeed();
     if (!s.users || !s.posts) return base;
-    if (!s.posts.length || s.posts.some((p) => !p.domain)) return base;
+    if (!s.posts.length || s.posts.some((p) => !p.domain || DOMAINS.indexOf(p.domain) < 0)) return base;
     Object.keys(s.users).forEach((id) => migrateUser(s.users[id]));
     if (s.clockDay == null) s.clockDay = 0;
     return s;
@@ -1381,7 +1441,38 @@ function Yj1EmptyTree({ text }) {
   );
 }
 
-const YJ1_CRISIS = '如果你正处于危险之中，或有伤害自己的想法，请立刻联系当地紧急求助渠道。';
+const YJ1_CRISIS = '若你正处于危险，或想伤害自己，请立即联系当地紧急救助。';
+const YJ1_ISLANDS = [
+  { id: '奇遇', label: '奇遇树', sub: '懒得选？逛逛奇遇树', x: 531 / 2, y: 764 / 2 },
+  { id: '情绪', label: '情绪', x: 173 / 2, y: 1035 / 2 },
+  { id: '生活', label: '生活', x: 542 / 2, y: 1230 / 2 },
+  { id: '人际', label: '人际', x: 206 / 2, y: 1490 / 2 },
+  { id: '友情', label: '友情', x: 509 / 2, y: 2020 / 2 },
+  { id: '亲情', label: '亲情', x: 228 / 2, y: 2340 / 2 },
+  { id: '婚姻', label: '婚姻', x: 509 / 2, y: 2670 / 2 },
+  { id: '爱情', label: '爱情', x: 228 / 2, y: 3348 / 2 },
+  { id: '事业', label: '事业', x: 509 / 2, y: 3673 / 2 },
+  { id: '学业', label: '学业', x: 249 / 2, y: 4063 / 2 },
+];
+const YJ1_DOMAIN_HOOKS = [
+  { x: 64, y: 248, len: 20, rot: -11, depth: 'near' },
+  { x: 248, y: 176, len: 28, rot: -9, depth: 'far' },
+  { x: 148, y: 252, len: 18, rot: 6, depth: 'mid' },
+  { x: 208, y: 250, len: 16, rot: -12, depth: 'near' },
+];
+const YJ1_WRITE_HOOK = { x: 338, y: 258, len: 24, rot: -4, depth: 'mid' };
+const YJ1_ADVENTURE_HOOKS = [
+  { x: 64, y: 248, len: 20, rot: -11, depth: 'near' },
+  { x: 248, y: 176, len: 28, rot: -9, depth: 'far' },
+  { x: 148, y: 252, len: 18, rot: 6, depth: 'mid' },
+  { x: 208, y: 250, len: 16, rot: -12, depth: 'near' },
+  { x: 122, y: 208, len: 18, rot: 8, depth: 'mid' },
+  { x: 338, y: 258, len: 22, rot: -4, depth: 'mid' },
+  { x: 188, y: 168, len: 26, rot: -8, depth: 'far' },
+  { x: 158, y: 152, len: 24, rot: 5, depth: 'far' },
+  { x: 296, y: 222, len: 18, rot: 7, depth: 'mid' },
+];
+const YJ1_DEPTH = { near: [14, 28], mid: [9, 18], far: [5, 8] };
 const YJ1_SEEN_KEY = 'yuanjian-adventure-seen';
 const YJ1_ROUND = 6;
 
@@ -1429,21 +1520,69 @@ function Yj1Crisis() {
   return <p className="yj1-crisis">{YJ1_CRISIS}</p>;
 }
 
-function Yj1NoteTree({ posts, onOpen }) {
-  const shown = (posts || []).slice(0, 4);
+function Yj1Slip({ hook, title, write, shift, lift, onClick }) {
+  const motion = 'translate(-50%, 0) rotate(' + hook.rot + 'deg) translate(' + shift + 'px, ' + (-lift) + 'px)';
   return (
-    <div className="yj1-tree yj1-tree-sway">
-      <Yj1InkTreeSvg />
-      {shown.map((p, i) => (
-        <Yj1HangSlip
-          key={p.id}
-          hook={YJ1_HOOKS[i]}
-          kind={p.type === '求助' ? 'ask' : p.type === '许愿' ? 'wish' : p.type === '吐槽' ? 'rant' : 'share'}
-          text={p.title.slice(0, 4)}
-          sub={p.type}
-          onClick={() => onOpen && onOpen(p.id)}
+    <button type="button" className={'yj1-slip' + (write ? ' is-write' : '') + ' is-' + hook.depth} style={{ left: hook.x, top: hook.y, transform: motion }} onClick={onClick}>
+      <span className="yj1-slip-string" style={{ height: hook.len }} />
+      <span className="yj1-slip-paper">{title}</span>
+    </button>
+  );
+}
+
+function Yj1MoonTree({ adventure, posts, onOpen, onWrite }) {
+  const hooks = adventure ? YJ1_ADVENTURE_HOOKS : YJ1_DOMAIN_HOOKS;
+  const [drag, setDrag] = React.useState(0);
+  const [live, setLive] = React.useState(false);
+  const origin = React.useRef(0);
+  const dragging = React.useRef(false);
+  const shown = (posts || []).slice(0, hooks.length);
+  const progress = Math.max(-1, Math.min(1, drag));
+  const abs = Math.abs(progress);
+  const sign = progress < 0 ? -1 : 1;
+  const begin = (x) => { dragging.current = true; origin.current = x; setLive(true); };
+  const move = (x) => {
+    if (!dragging.current) return;
+    setDrag(Math.max(-1, Math.min(1, (x - origin.current) / 140)));
+  };
+  const end = () => { dragging.current = false; setLive(false); setDrag(0); };
+  return (
+    <div
+      className={'yj1-moon-stage' + (live ? ' is-live' : '')}
+      onMouseDown={(e) => begin(e.clientX)}
+      onMouseMove={(e) => move(e.clientX)}
+      onMouseUp={end}
+      onMouseLeave={end}
+      onTouchStart={(e) => begin(e.touches[0].clientX)}
+      onTouchMove={(e) => move(e.touches[0].clientX)}
+      onTouchEnd={end}
+    >
+      <img className="yj1-moon-bg" alt="" src={adventure ? 'art/tree-adventure-art.png' : 'art/tree-domain-art.png'} style={{ opacity: 1 - abs * 0.85 }} />
+      <img className="yj1-moon-bg is-yaw" alt="" src={adventure ? 'art/tree-adventure-art.png' : 'art/tree-domain-yaw-art.png'} style={{ opacity: abs, transform: sign < 0 ? 'scaleX(-1)' : 'none' }} />
+      {shown.map((p, i) => {
+        const hook = hooks[i];
+        const pair = YJ1_DEPTH[hook.depth];
+        return (
+          <Yj1Slip
+            key={p.id}
+            hook={hook}
+            title={p.title.slice(0, 4)}
+            shift={sign * pair[0] * abs}
+            lift={pair[1] * abs}
+            onClick={() => onOpen && onOpen(p.id)}
+          />
+        );
+      })}
+      {!adventure && (
+        <Yj1Slip
+          hook={YJ1_WRITE_HOOK}
+          title="写一帖"
+          write
+          shift={sign * YJ1_DEPTH.mid[0] * abs}
+          lift={YJ1_DEPTH.mid[1] * abs}
+          onClick={onWrite}
         />
-      ))}
+      )}
     </div>
   );
 }
@@ -1471,28 +1610,24 @@ function Yj1NoteCard({ state, post, onOpen, fromLabel, onFrom }) {
 
 function Yj1Home({ onAdventure, onDomain }) {
   return (
-    <div className="yj1-col">
-      <header className="yj1-hero">
-        <div className="yj1-hero-bar">
-          <div>
-            <p className="yj1-brand">愿笺</p>
-            <h1 className="yj1-def">人类互助聚集地：你的提问、回复、被认可，都会被看见。</h1>
+    <div className="yj1-col yj1-night-page">
+      <div className="yj1-scroll yj1-island-scroll">
+        <div className="yj1-island-world">
+          <img src="art/tree-home-islands-c-art.png" alt="" />
+          <div className="yj1-island-copy">
+            <p>愿笺</p>
+            <h1>人类互助聚集地：<br />你的提问、回复、被认可，都会被看见。</h1>
           </div>
-        </div>
-      </header>
-      <div className="yj1-scroll yj1-home-scroll">
-        <div className="yj1-home-tree" aria-hidden="true">
-          <Yj1InkTreeSvg />
-        </div>
-        <button type="button" className="yj1-adventure" onClick={onAdventure}>
-          <b>奇遇树</b>
-          <span>懒得选？逛逛奇遇树</span>
-        </button>
-        <div className="yj1-leaf-grid">
-          {DOMAINS.map((d) => (
-            <button type="button" key={d} className="yj1-leaf" onClick={() => onDomain(d)}>
-              <i />
-              <b>{d}</b>
+          {YJ1_ISLANDS.map((isle) => (
+            <button
+              type="button"
+              key={isle.id}
+              className={'yj1-isle' + (isle.id === '奇遇' ? ' is-quest' : '')}
+              style={{ left: isle.x, top: isle.y }}
+              onClick={() => (isle.id === '奇遇' ? onAdventure() : onDomain(isle.id))}
+            >
+              <b>{isle.label}</b>
+              {isle.sub && <span>{isle.sub}</span>}
             </button>
           ))}
         </div>
@@ -1501,7 +1636,7 @@ function Yj1Home({ onAdventure, onDomain }) {
   );
 }
 
-function Yj1TreePage({ state, title, posts, onOpen, onFrom, showFrom, crisis, onPublish, onRefresh }) {
+function Yj1TreePage({ state, title, posts, onOpen, onFrom, showFrom, crisis, onPublish, onRefresh, onBack }) {
   const [type, setType] = React.useState('');
   const [sort, setSort] = React.useState(showFrom ? 'round' : 'latest');
   const [pull, setPull] = React.useState(0);
@@ -1514,14 +1649,7 @@ function Yj1TreePage({ state, title, posts, onOpen, onFrom, showFrom, crisis, on
     setPull(0);
   };
   return (
-    <div className="yj1-col">
-      <header className="yj1-top">
-        <div>
-          <p className="yj1-brand">{title}</p>
-          {onPublish && <button type="button" className="yj1-link" onClick={onPublish}>在这棵树上写</button>}
-        </div>
-      </header>
-      {crisis && <Yj1Crisis />}
+    <div className="yj1-col yj1-night-page">
       <div
         className="yj1-scroll yj1-slip-list"
         onMouseDown={(e) => { startY.current = e.clientY; }}
@@ -1537,8 +1665,13 @@ function Yj1TreePage({ state, title, posts, onOpen, onFrom, showFrom, crisis, on
         onTouchEnd={(e) => { endPull(pullRef.current, e.currentTarget.scrollTop); }}
       >
         {showFrom && pull > 24 && <p className="yj1-pull">松开换一批</p>}
-        <Yj1NoteTree posts={ordered} onOpen={onOpen} />
-        <div className="yj1-filters">
+        <div className="yj1-moon-block">
+          <button type="button" className="yj1-moon-back" onClick={onBack}>返回</button>
+          <div className="yj1-moon-title">
+            <p>{title}</p>
+          </div>
+          <Yj1MoonTree adventure={!!showFrom} posts={ordered} onOpen={onOpen} onWrite={onPublish} />
+          <div className="yj1-moon-filters">
           <div className="yj1-row">
             {[['全部', ''], ['求助', '求助'], ['许愿', '许愿'], ['吐槽', '吐槽'], ['分享', '分享']].map(([lab, val]) => (
               <Yj1Tag key={lab} active={type === val} onClick={() => setType(val)}>{lab}</Yj1Tag>
@@ -1549,8 +1682,10 @@ function Yj1TreePage({ state, title, posts, onOpen, onFrom, showFrom, crisis, on
             <Yj1Tag active={sort === 'latest'} onClick={() => setSort('latest')}>最新</Yj1Tag>
             <Yj1Tag active={sort === 'hot'} onClick={() => setSort('hot')}>最热</Yj1Tag>
           </div>
+          </div>
         </div>
-        {ordered.length === 0 && <Yj1EmptyTree text={showFrom ? '这一轮已经看完了，过一会再来，或下拉换一批。' : '这棵树上还没有这样的纸条。'} />}
+        {crisis && <Yj1Crisis />}
+        {ordered.length === 0 && <p className="yj1-night-empty">{showFrom ? '这一轮已经看完了，过一会再来，或下拉换一批。' : '这根枝上还没有笺。'}</p>}
         {ordered.map((p) => (
           <Yj1NoteCard
             key={p.id}
@@ -1566,7 +1701,7 @@ function Yj1TreePage({ state, title, posts, onOpen, onFrom, showFrom, crisis, on
   );
 }
 
-function Yj1Domain({ state, domain, onOpen, onPublish }) {
+function Yj1Domain({ state, domain, onOpen, onPublish, onBack }) {
   const posts = publicPosts(state).filter((p) => p.domain === domain);
   return (
     <Yj1TreePage
@@ -1574,13 +1709,14 @@ function Yj1Domain({ state, domain, onOpen, onPublish }) {
       title={treeTitle(domain)}
       posts={posts}
       onOpen={onOpen}
-      crisis={domain === '情绪心理'}
+      crisis={domain === '情绪'}
       onPublish={onPublish}
+      onBack={onBack}
     />
   );
 }
 
-function Yj1Adventure({ state, round, onRefresh, onOpen, onFrom }) {
+function Yj1Adventure({ state, round, onRefresh, onOpen, onFrom, onBack }) {
   return (
     <Yj1TreePage
       state={state}
@@ -1590,6 +1726,7 @@ function Yj1Adventure({ state, round, onRefresh, onOpen, onFrom }) {
       onFrom={onFrom}
       showFrom
       onRefresh={onRefresh}
+      onBack={onBack}
     />
   );
 }
@@ -1604,7 +1741,7 @@ function Yj1Publish({ state, presetDomain, error, onClose, onSubmit, onDone }) {
   const [ritual, setRitual] = React.useState('');
   const me = state.users[state.session];
   const lockedDomain = !!presetDomain;
-  const showCrisis = domain === '情绪心理' || presetDomain === '情绪心理';
+  const showCrisis = domain === '情绪' || presetDomain === '情绪';
   const goWrite = (nextType) => {
     setPostType(nextType);
     setStep(lockedDomain ? 'write' : 'domain');
@@ -1742,7 +1879,16 @@ function Yj1Tab({ tab, onTab, session, onNeed }) {
             if (!session && id !== 'home') onNeed(id === 'publish' ? '发布' : id === 'inbox' ? '看消息' : '打开我的');
             else onTab(id);
           }}
-        >{label}</button>
+        >
+          <svg className="yj1-tab-ico" viewBox="0 0 18 18" aria-hidden="true">
+            {id === 'home' && <path d="M9 2 L16 8 H13 V16 H5 V8 H2 Z" fill="currentColor" />}
+            {id === 'publish' && <path d="M8 2 H10 V8 H16 V10 H10 V16 H8 V10 H2 V8 H8 Z" fill="currentColor" />}
+            {id === 'inbox' && <rect x="2" y="3" width="14" height="11" rx="1" fill="none" stroke="currentColor" strokeWidth="1.4" />}
+            {id === 'me' && <circle cx="9" cy="6" r="3" fill="currentColor" />}
+            {id === 'me' && <path d="M3 16 C3 12 6 11 9 11 C12 11 15 12 15 16 Z" fill="currentColor" />}
+          </svg>
+          {label}
+        </button>
       ))}
     </nav>
   );
@@ -1844,7 +1990,7 @@ function Yj1Detail({ state, postId, onBack, onReply, onRecognize, onFriend, onCh
         <span />
       </header>
       <div className="yj1-scroll">
-        {post.domain === '情绪心理' && <Yj1Crisis />}
+        {post.domain === '情绪' && <Yj1Crisis />}
         <article className={'yj1-post yj1-post-full is-' + (post.type === '求助' ? 'ask' : post.type === '许愿' ? 'wish' : post.type === '吐槽' ? 'rant' : 'share')}>
           <header className="yj1-post-hd">
             <span className="yj1-label">{post.type}</span>
@@ -2153,6 +2299,7 @@ function Yj1Phone({ initial, persistKey, preset, screenBg }) {
         domain={nav.domain}
         onOpen={(postId) => go({ name: 'detail', postId, back: { name: 'domain', domain: nav.domain } })}
         onPublish={() => { if (need('发布')) return; go({ name: 'publish', domain: nav.domain }); }}
+        onBack={() => go({ name: 'home' })}
       />
     );
   } else if (nav.name === 'adventure') {
@@ -2163,6 +2310,7 @@ function Yj1Phone({ initial, persistKey, preset, screenBg }) {
         onRefresh={() => setRound(yj1AdventureRound(state.posts))}
         onOpen={(postId) => go({ name: 'detail', postId, back: { name: 'adventure' } })}
         onFrom={(domain) => go({ name: 'domain', domain })}
+        onBack={() => go({ name: 'home' })}
       />
     );
   } else if (nav.name === 'detail') {
@@ -2228,8 +2376,8 @@ function Yj1Phone({ initial, persistKey, preset, screenBg }) {
   const showTab = ['home', 'feed', 'publish', 'inbox', 'me', 'domain', 'adventure', 'help'].indexOf(nav.name) >= 0;
 
   return (
-    <IosFrame width={390} height={844} time="9:41" battery={84} screenBg={screenBg || '#EFE6D6'}>
-      <div className="yj1-app">
+    <IosFrame width={390} height={844} time="9:41" battery={84} darkMode screenBg={screenBg || '#0E1218'}>
+      <div className="yj1-app yj1-night">
         {body}
         {showTab && (
           <Yj1Tab

@@ -1,3 +1,8 @@
+@font-face {
+  font-family: "Ma Shan Zheng";
+  src: url("fonts/MaShanZheng-Regular.ttf") format("truetype");
+  font-display: swap;
+}
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { height: 100%; }
 body {
@@ -444,7 +449,62 @@ a { color: #A83B2C; }
 .yj1-empty-tree p { font-size: 13px; line-height: 1.75; margin-top: 8px; }
 .yj1-compose-sheet { background: linear-gradient(180deg, rgba(196,71,56,0.08), transparent 28px); }
 
-.yj1-tab button { letter-spacing: 0.08em; }
+.yj1-night { background: #0E1218; color: #F3E6C4; }
+.yj1-night .yj1-scroll, .yj1-night .yj1-col { background: #0E1218; }
+.yj1-night .yj1-h, .yj1-night .yj1-lede, .yj1-night .yj1-brand, .yj1-night label, .yj1-night .yj1-back, .yj1-night .yj1-link { color: #F3E6C4; }
+.yj1-night input, .yj1-night textarea { color: #F3E6C4; border-bottom-color: rgba(243,230,196,0.45); }
+.yj1-night .yj1-leaf { background: #1A2230; color: #F3E6C4; border-left-color: #C44738; }
+.yj1-night .yj1-tab { background: #121820; border-top-color: rgba(243,230,196,0.14); }
+.yj1-night .yj1-tab button { color: #8E8574; letter-spacing: 0.12em; }
+.yj1-night .yj1-tab button.is-on { color: #C44738; }
+.yj1-tab-ico { display: block; width: 18px; height: 18px; margin: 0 auto 2px; }
+.yj1-island-scroll { background: #0E1218; }
+.yj1-island-world { position: relative; width: 390px; height: 2134px; }
+.yj1-island-world img { display: block; width: 390px; height: 2134px; }
+.yj1-island-copy { position: absolute; left: 22px; top: 8px; z-index: 2; width: 210px; color: #F3E6C4; }
+.yj1-island-copy p { font-family: "Noto Serif SC", serif; font-weight: 700; font-size: 28px; letter-spacing: 0.14em; }
+.yj1-island-copy h1 { margin: 6px 0 0; font-size: 13px; font-weight: 400; line-height: 1.65; letter-spacing: 0; color: #F3E6C4; }
+.yj1-isle {
+  position: absolute; z-index: 2; transform: translate(-50%, -100%);
+  min-width: 72px; padding: 88px 8px 0; background: none; color: #F3E6C4; text-align: center;
+}
+.yj1-isle b { display: block; font-family: "Noto Serif SC", serif; font-weight: 700; font-size: 16px; text-shadow: 0 1px 6px rgba(8,10,16,0.85); }
+.yj1-isle span { display: block; margin-top: 2px; font-size: 12px; line-height: 1.4; text-shadow: 0 1px 6px rgba(8,10,16,0.85); }
+.yj1-isle.is-quest { min-width: 150px; padding-top: 150px; }
+.yj1-isle.is-quest b { font-size: 20px; letter-spacing: 0.12em; }
+.yj1-moon-block { position: relative; }
+.yj1-moon-stage { position: relative; height: 478px; overflow: hidden; background: #0E1218; touch-action: pan-y; }
+.yj1-moon-stage.is-live .yj1-slip { transition: none; }
+.yj1-moon-bg { position: absolute; inset: 0; width: 100%; height: 478px; object-fit: cover; pointer-events: none; }
+.yj1-moon-back, .yj1-moon-title { position: absolute; z-index: 3; color: #F3E6C4; }
+.yj1-moon-back { left: 16px; top: 10px; font-size: 14px; border-bottom: 1px solid rgba(243,230,196,0.45); }
+.yj1-moon-title { left: 0; right: 0; top: 8px; text-align: center; pointer-events: none; }
+.yj1-moon-title p { font-family: "Noto Serif SC", serif; font-weight: 700; font-size: 20px; letter-spacing: 0.12em; }
+.yj1-moon-title .yj1-crisis { pointer-events: auto; margin: 28px 16px 0; text-align: left; }
+.yj1-slip {
+  position: absolute; z-index: 2; width: 38px; padding: 0; background: none;
+  transform-origin: 50% 0; transition: transform 0.55s cubic-bezier(0.16, 0.84, 0.32, 1);
+}
+.yj1-slip.is-far { width: 34px; }
+.yj1-slip.is-mid { width: 36px; }
+.yj1-slip-string { display: block; width: 1px; margin: 0 auto; background: #F3E6C4; }
+.yj1-slip-paper {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 72px; padding: 8px 4px; background: #C44738; color: #FBF6EE;
+  font-family: "Ma Shan Zheng", "Noto Serif SC", serif;
+  font-size: 15px; line-height: 1.35; writing-mode: vertical-rl; letter-spacing: 0.12em;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.28);
+}
+.yj1-slip.is-far .yj1-slip-paper { font-size: 13px; min-height: 64px; }
+.yj1-slip.is-mid .yj1-slip-paper { font-size: 14px; }
+.yj1-slip.is-write .yj1-slip-paper { background: #FBF6EE; color: #A83B2C; border: 1px solid #C44738; }
+.yj1-moon-filters { position: absolute; left: 12px; right: 12px; bottom: 10px; z-index: 3; }
+.yj1-night-page .yj1-tag { color: #F3E6C4; border-color: rgba(243,230,196,0.35); }
+.yj1-night-page .yj1-tag.is-on { color: #1C1A16; background: #F0D58A; border-color: #F0D58A; }
+.yj1-night-page .yj1-scroll { background: #0E1218; }
+.yj1-night-empty { color: #C9BBA4; font-size: 13px; line-height: 1.7; padding: 8px 18px 20px; }
+.yj1-night .yj1-note-card { background: #F7EDE6; color: #1C1A16; }
+.yj1-night .yj1-crisis { background: rgba(14,18,24,0.88); color: #F3E6C4; border: 1px solid rgba(240,213,138,0.45); }
 .yj1-home-scroll { padding-top: 4px; }
 .yj1-home-tree { height: 168px; overflow: hidden; animation: yj1-sway 7s ease-in-out infinite; transform-origin: 50% 100%; }
 .yj1-tree-sway { animation: yj1-sway 8s ease-in-out infinite; transform-origin: 50% 100%; }

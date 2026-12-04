@@ -598,7 +598,7 @@ function Yj1Board() {
   const logged = { session: 'jiangcheng' };
   const screens = [
     { id: 'feed', label: '游客读帖', note: '先读，不登录也能把字看完', main: true, node: <Yj1Phone preset={{}} initial={{ name: 'feed' }} /> },
-    { id: 'detail', label: '一帖详情', note: '认可后回响值加 1，并恢复 1 个灵感值', node: <Yj1Phone preset={logged} initial={{ name: 'detail', postId: 'p1' }} /> },
+    { id: 'detail', label: '一帖详情', note: '认可后回响值加 1，并恢复 1 个灵感值', node: <Yj1Phone preset={logged} initial={{ name: 'detail', postId: 'n1' }} /> },
     { id: 'help', label: '可应之帖', note: '按技能收下与你有关的求助', node: <Yj1Phone preset={logged} initial={{ name: 'help' }} /> },
     { id: 'me', label: '三个数值', note: '问题、回答，以及每日登录', node: <Yj1Phone preset={logged} initial={{ name: 'me' }} /> },
     { id: 'chat', label: '等待回笔', note: '先送出一条，输入框被锁住', node: <Yj1Phone preset={logged} initial={{ name: 'chat', peerId: 'heqiming' }} /> },
@@ -640,7 +640,7 @@ function Yj1Root() {
     register: { name: 'register' },
     skills: { name: 'skills' },
     compose: { name: 'compose' },
-    detail: { name: 'detail', postId: params.get('id') || 'p2' },
+    detail: { name: 'detail', postId: params.get('id') || 'n1' },
     help: { name: 'help' },
     profile: { name: 'me' },
     me: { name: 'me' },

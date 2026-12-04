@@ -461,19 +461,30 @@ a { color: #A83B2C; }
 
 .yj1-night { background: #0E1218; color: #F3E6C4; }
 .yj1-night .yj1-scroll, .yj1-night .yj1-col { background: #0E1218; }
-.yj1-night .yj1-h, .yj1-night .yj1-lede, .yj1-night .yj1-brand, .yj1-night label, .yj1-night .yj1-back, .yj1-night .yj1-link { color: #F3E6C4; }
+.yj1-night .yj1-h, .yj1-night .yj1-lede, .yj1-night .yj1-brand, .yj1-night .yj1-def, .yj1-night .yj1-hint, .yj1-night label, .yj1-night .yj1-back, .yj1-night .yj1-link { color: #F3E6C4; }
 .yj1-night input, .yj1-night textarea { color: #F3E6C4; border-bottom-color: rgba(243,230,196,0.45); }
 .yj1-night .yj1-leaf { background: #1A2230; color: #F3E6C4; border-left-color: #C44738; }
-.yj1-night .yj1-tab { background: #121820; border-top-color: rgba(243,230,196,0.14); }
+.yj1-night .yj1-skill { background: #F7F1E6; color: #1C1A16; }
+.yj1-night .yj1-skill b { color: #1C1A16; }
+.yj1-night .yj1-post, .yj1-night .yj1-note-card { color: #1C1A16; }
+.yj1-night .yj1-post .yj1-title, .yj1-night .yj1-post .yj1-body, .yj1-night .yj1-post .yj1-by-name, .yj1-night .yj1-post .yj1-type, .yj1-night .yj1-post .yj1-time, .yj1-night .yj1-post .yj1-label { color: #1C1A16; }
+.yj1-night .yj1-replies, .yj1-night .yj1-replies .yj1-body, .yj1-night .yj1-replies .yj1-by-name, .yj1-night .yj1-replies .yj1-sec, .yj1-night .yj1-replies .yj1-time { color: #F3E6C4; }
+.yj1-night .yj1-composer, .yj1-night .yj1-reply-dock { background: #EFE6D6; color: #1C1A16; }
+.yj1-night .yj1-reply-dock textarea, .yj1-night .yj1-reply-dock label, .yj1-night .yj1-composer textarea, .yj1-night .yj1-composer input { color: #1C1A16; }
+.yj1-night .yj1-tab {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 6;
+  background: #121820; border-top-color: rgba(243,230,196,0.14);
+}
 .yj1-night .yj1-tab button { color: #8E8574; letter-spacing: 0.12em; }
 .yj1-night .yj1-tab button.is-on { color: #C44738; }
 .yj1-tab-ico { display: block; width: 18px; height: 18px; margin: 0 auto 2px; }
-.yj1-island-scroll { background: #0E1218; }
-.yj1-island-world { position: relative; width: 390px; height: 2134px; }
-.yj1-island-world img { display: block; width: 390px; height: 2134px; }
-.yj1-island-copy { position: absolute; left: 22px; top: 8px; z-index: 2; width: 210px; color: #F3E6C4; }
+.yj1-island-scroll { background: #0E1218; padding: 0; overflow-x: hidden; overflow-y: auto; }
+.yj1-island-world { position: relative; width: 100%; max-width: 390px; height: 2134px; }
+.yj1-island-world img { display: block; width: 100%; height: 2134px; object-fit: fill; }
+.yj1-island-copy { position: absolute; left: 22px; top: 8px; z-index: 2; width: auto; max-width: 360px; color: #F3E6C4; }
 .yj1-island-copy p { font-family: "Noto Serif SC", serif; font-weight: 700; font-size: 28px; letter-spacing: 0.14em; }
-.yj1-island-copy h1 { margin: 6px 0 0; font-size: 13px; font-weight: 400; line-height: 1.65; letter-spacing: 0; color: #F3E6C4; }
+.yj1-island-copy h1 { margin: 6px 0 0; font-size: 14px; font-weight: 400; line-height: 1.55; letter-spacing: 0; color: #F3E6C4; }
+.yj1-island-copy h1 span { display: block; white-space: nowrap; }
 .yj1-isle {
   position: absolute; z-index: 2; transform: translate(-50%, -100%);
   min-width: 72px; padding: 88px 8px 0; background: none; color: #F3E6C4; text-align: center;
@@ -483,14 +494,21 @@ a { color: #A83B2C; }
 .yj1-isle.is-quest { min-width: 150px; padding-top: 150px; }
 .yj1-isle.is-quest b { font-size: 20px; letter-spacing: 0.12em; }
 .yj1-moon-block { position: relative; }
-.yj1-moon-stage { position: relative; height: 478px; overflow: hidden; background: #0E1218; touch-action: pan-y; }
+.yj1-night-page > .yj1-scroll { padding: 0 0 8px; overflow-x: hidden; overflow-y: auto; }
+.yj1-moon-stage { position: relative; width: 100%; height: 478px; overflow: hidden; background: #0E1218; touch-action: pan-y; }
 .yj1-moon-stage.is-live .yj1-slip { transition: none; }
 .yj1-moon-bg { position: absolute; inset: 0; width: 100%; height: 478px; object-fit: cover; pointer-events: none; }
 .yj1-moon-back, .yj1-moon-title { position: absolute; z-index: 3; color: #F3E6C4; }
 .yj1-moon-back { left: 16px; top: 10px; font-size: 14px; border-bottom: 1px solid rgba(243,230,196,0.45); }
 .yj1-moon-title { left: 0; right: 0; top: 8px; text-align: center; pointer-events: none; }
 .yj1-moon-title p { font-family: "Noto Serif SC", serif; font-weight: 700; font-size: 20px; letter-spacing: 0.12em; }
-.yj1-moon-title .yj1-crisis { pointer-events: auto; margin: 28px 16px 0; text-align: left; }
+.yj1-moon-crisis {
+  position: absolute; left: 12px; right: 12px; top: 42px; z-index: 4;
+  margin: 0; padding: 5px 8px; text-align: center;
+  font-size: 12px; line-height: 1.45; color: #F3E6C4;
+  background: rgba(14,18,24,0.9);
+  border: 1px solid rgba(240,213,138,0.75);
+}
 .yj1-slip {
   position: absolute; z-index: 2; width: 38px; padding: 0; background: none;
   transform-origin: 50% 0; transition: transform 0.55s cubic-bezier(0.16, 0.84, 0.32, 1);
@@ -500,9 +518,10 @@ a { color: #A83B2C; }
 .yj1-slip-string { display: block; width: 1px; margin: 0 auto; background: #F3E6C4; }
 .yj1-slip-paper {
   display: flex; align-items: center; justify-content: center;
-  min-height: 72px; padding: 8px 4px; background: #C44738; color: #FBF6EE;
+  box-sizing: border-box; width: 100%; min-height: 72px; padding: 8px 3px;
+  background: #C44738; color: #FBF6EE;
   font-family: "Ma Shan Zheng", "Noto Serif SC", serif;
-  font-size: 15px; line-height: 1.35; writing-mode: vertical-rl; letter-spacing: 0.12em;
+  font-size: 15px; line-height: 1.35; writing-mode: vertical-rl; letter-spacing: 0.08em;
   box-shadow: 0 2px 6px rgba(0,0,0,0.28);
 }
 .yj1-slip.is-far .yj1-slip-paper { font-size: 13px; min-height: 64px; }
@@ -678,7 +697,7 @@ const iosFrameStyles = {
     left: 0,
     right: 0,
     bottom: 34,
-    overflow: 'auto',
+    overflow: 'hidden',
   },
   homeIndicator: {
     position: 'absolute',
@@ -962,13 +981,13 @@ function makeSeed() {
       { id: 'r2', author: 'chenan', text: '如果临时找不到人，也可以先把它放在习惯的小房间，少开门，会比一直抱着稳一些。', time: '今天' },
     ], ['r1']),
     note('n2', '生活', '吐槽', 'heqiming', '物业群又在转发水果团购', '一周三次，群消息把停水通知都顶没了。不是反对团购，是想请物业把通知和广告分开。', 96, false),
-    note('n3', '生活', '求助', 'linxiaoman', '求推荐能上门的膝关节护理', '家里老人膝关节不适，希望找过上门护理或可靠康复建议的人指一条路。可以付咨询费，也先听无偿的经验。', 80, false),
+    note('n3', '生活', '求助', 'linxiaoman', '求推荐能上门的膝关节护理', '家里老人膝关节不适，希望找过上门护理或可靠康复建议的人指一条路。', 80, false),
     note('n4', '学业', '求助', 'chenan', '论文答辩的十分钟，怎么开头比较稳', '想把研究问题在两分钟内讲清楚，后面再展开方法。求走过这条路的人分享开场结构。', 100, false, [
       { id: 'r6', author: 'zhouwan', text: '我是先用一句「我要回答的问题是……」开场，委员会往往就会安静下来。', time: '昨天' },
     ], ['r6']),
     note('n5', '学业', '许愿', 'suqinghe', '愿这学期的阅读不再只是打卡', '想真的读进去一本，而不是收藏夹里又多一个标题。', 60, false),
     note('n6', '学业', '吐槽', 'zhouwan', '小组作业里永远有人最后一晚才出现', '不是不能帮忙，是希望一开始就把分工写下来。', 40, false),
-    note('n7', '事业', '求助', 'abei', '个人站点卡在 GitHub Actions 部署', '静态页已经能在本地预览，推上去之后 Action 一直停在 Deploy to Pages。日志看不太懂。如果你走过同样的坑，愿意远程看一眼，我请一杯咖啡，或按你的时间给 200 元。', 105, false, [
+    note('n7', '事业', '求助', 'abei', '个人站点卡在 GitHub Actions 部署', '静态页已经能在本地预览，推上去之后 Action 一直停在 Deploy to Pages。日志看不太懂。如果你走过同样的坑，愿意远程看一眼。', 105, false, [
       { id: 'r3', author: 'suqinghe', text: '多半是 Pages 的 branch 没选对。先看设置是不是还停在 main，而工作流在发 gh-pages。', time: '今天' },
     ]),
     note('n8', '事业', '吐槽', 'jiangcheng', '周报写得越长，越像什么都没做成', '真正推进的那一件，往往只有两行。', 55, false),
@@ -1458,9 +1477,11 @@ const YJ1_DOMAIN_HOOKS = [
   { x: 64, y: 248, len: 20, rot: -11, depth: 'near' },
   { x: 248, y: 176, len: 28, rot: -9, depth: 'far' },
   { x: 148, y: 252, len: 18, rot: 6, depth: 'mid' },
-  { x: 208, y: 250, len: 16, rot: -12, depth: 'near' },
+  { x: 208, y: 300, len: 16, rot: -12, depth: 'near' },
+  { x: 300, y: 168, len: 18, rot: -6, depth: 'far' },
+  { x: 186, y: 196, len: 12, rot: 5, depth: 'mid' },
 ];
-const YJ1_WRITE_HOOK = { x: 338, y: 258, len: 24, rot: -4, depth: 'mid' };
+const YJ1_WRITE_HOOK = { x: 318, y: 258, len: 24, rot: -4, depth: 'mid' };
 const YJ1_ADVENTURE_HOOKS = [
   { x: 64, y: 248, len: 20, rot: -11, depth: 'near' },
   { x: 248, y: 176, len: 28, rot: -9, depth: 'far' },
@@ -1616,7 +1637,7 @@ function Yj1Home({ onAdventure, onDomain }) {
           <img src="art/tree-home-islands-c-art.png" alt="" />
           <div className="yj1-island-copy">
             <p>愿笺</p>
-            <h1>人类互助聚集地：<br />你的提问、回复、被认可，都会被看见。</h1>
+            <h1><span>人类互助聚集地：</span><span>你的提问、回复、被认可，都会被看见。</span></h1>
           </div>
           {YJ1_ISLANDS.map((isle) => (
             <button
@@ -1670,6 +1691,7 @@ function Yj1TreePage({ state, title, posts, onOpen, onFrom, showFrom, crisis, on
           <div className="yj1-moon-title">
             <p>{title}</p>
           </div>
+          {crisis && <p className="yj1-moon-crisis">{YJ1_CRISIS}</p>}
           <Yj1MoonTree adventure={!!showFrom} posts={ordered} onOpen={onOpen} onWrite={onPublish} />
           <div className="yj1-moon-filters">
           <div className="yj1-row">
@@ -1684,7 +1706,6 @@ function Yj1TreePage({ state, title, posts, onOpen, onFrom, showFrom, crisis, on
           </div>
           </div>
         </div>
-        {crisis && <Yj1Crisis />}
         {ordered.length === 0 && <p className="yj1-night-empty">{showFrom ? '这一轮已经看完了，过一会再来，或下拉换一批。' : '这根枝上还没有笺。'}</p>}
         {ordered.map((p) => (
           <Yj1NoteCard
@@ -2409,7 +2430,7 @@ function Yj1Board() {
   const logged = { session: 'jiangcheng' };
   const screens = [
     { id: 'feed', label: '游客读帖', note: '先读，不登录也能把字看完', main: true, node: <Yj1Phone preset={{}} initial={{ name: 'feed' }} /> },
-    { id: 'detail', label: '一帖详情', note: '认可后回响值加 1，并恢复 1 个灵感值', node: <Yj1Phone preset={logged} initial={{ name: 'detail', postId: 'p1' }} /> },
+    { id: 'detail', label: '一帖详情', note: '认可后回响值加 1，并恢复 1 个灵感值', node: <Yj1Phone preset={logged} initial={{ name: 'detail', postId: 'n1' }} /> },
     { id: 'help', label: '可应之帖', note: '按技能收下与你有关的求助', node: <Yj1Phone preset={logged} initial={{ name: 'help' }} /> },
     { id: 'me', label: '三个数值', note: '问题、回答，以及每日登录', node: <Yj1Phone preset={logged} initial={{ name: 'me' }} /> },
     { id: 'chat', label: '等待回笔', note: '先送出一条，输入框被锁住', node: <Yj1Phone preset={logged} initial={{ name: 'chat', peerId: 'heqiming' }} /> },
@@ -2451,7 +2472,7 @@ function Yj1Root() {
     register: { name: 'register' },
     skills: { name: 'skills' },
     compose: { name: 'compose' },
-    detail: { name: 'detail', postId: params.get('id') || 'p2' },
+    detail: { name: 'detail', postId: params.get('id') || 'n1' },
     help: { name: 'help' },
     profile: { name: 'me' },
     me: { name: 'me' },

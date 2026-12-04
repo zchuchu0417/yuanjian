@@ -15,9 +15,11 @@ const YJ1_DOMAIN_HOOKS = [
   { x: 64, y: 248, len: 20, rot: -11, depth: 'near' },
   { x: 248, y: 176, len: 28, rot: -9, depth: 'far' },
   { x: 148, y: 252, len: 18, rot: 6, depth: 'mid' },
-  { x: 208, y: 250, len: 16, rot: -12, depth: 'near' },
+  { x: 208, y: 300, len: 16, rot: -12, depth: 'near' },
+  { x: 300, y: 168, len: 18, rot: -6, depth: 'far' },
+  { x: 186, y: 196, len: 12, rot: 5, depth: 'mid' },
 ];
-const YJ1_WRITE_HOOK = { x: 338, y: 258, len: 24, rot: -4, depth: 'mid' };
+const YJ1_WRITE_HOOK = { x: 318, y: 258, len: 24, rot: -4, depth: 'mid' };
 const YJ1_ADVENTURE_HOOKS = [
   { x: 64, y: 248, len: 20, rot: -11, depth: 'near' },
   { x: 248, y: 176, len: 28, rot: -9, depth: 'far' },
@@ -173,7 +175,7 @@ function Yj1Home({ onAdventure, onDomain }) {
           <img src="art/tree-home-islands-c-art.png" alt="" />
           <div className="yj1-island-copy">
             <p>愿笺</p>
-            <h1>人类互助聚集地：<br />你的提问、回复、被认可，都会被看见。</h1>
+            <h1><span>人类互助聚集地：</span><span>你的提问、回复、被认可，都会被看见。</span></h1>
           </div>
           {YJ1_ISLANDS.map((isle) => (
             <button
@@ -227,6 +229,7 @@ function Yj1TreePage({ state, title, posts, onOpen, onFrom, showFrom, crisis, on
           <div className="yj1-moon-title">
             <p>{title}</p>
           </div>
+          {crisis && <p className="yj1-moon-crisis">{YJ1_CRISIS}</p>}
           <Yj1MoonTree adventure={!!showFrom} posts={ordered} onOpen={onOpen} onWrite={onPublish} />
           <div className="yj1-moon-filters">
           <div className="yj1-row">
@@ -241,7 +244,6 @@ function Yj1TreePage({ state, title, posts, onOpen, onFrom, showFrom, crisis, on
           </div>
           </div>
         </div>
-        {crisis && <Yj1Crisis />}
         {ordered.length === 0 && <p className="yj1-night-empty">{showFrom ? '这一轮已经看完了，过一会再来，或下拉换一批。' : '这根枝上还没有笺。'}</p>}
         {ordered.map((p) => (
           <Yj1NoteCard

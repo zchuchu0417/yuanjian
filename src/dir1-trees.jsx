@@ -79,12 +79,37 @@ function Yj1Crisis() {
   return <p className="yj1-crisis">{YJ1_CRISIS}</p>;
 }
 
-function Yj1Slip({ hook, title, write, shift, lift, onClick }) {
+function yj1AskState(post) {
+  if (!post || post.type !== '求助') return '';
+  if ((post.recognized || []).length > 0) return 'done';
+  if ((post.replies || []).length > 0) return 'half';
+  return 'empty';
+}
+
+function Yj1AskDot({ state, card }) {
+  if (!state) return null;
+  const fill = state === 'done' ? '#6E1F18' : '#FBF6EE';
+  return (
+    <svg className={'yj1-ask-dot' + (card ? ' is-card' : '') + ' is-' + state} viewBox="0 0 8 8" aria-hidden="true">
+      {state === 'half'
+        ? <path d="M4 0.7 A3.3 3.3 0 0 0 4 7.3 Z" fill="#FBF6EE" />
+        : <circle cx="4" cy="4" r="3.2" fill={fill} />}
+      <circle cx="4" cy="4" r="3.45" fill="none" stroke="#5C1812" strokeWidth="0.7" />
+      <circle cx="4" cy="4" r="2.65" fill="none" stroke="#FBF6EE" strokeWidth="0.45" />
+      {state === 'half' ? <line x1="4" y1="0.75" x2="4" y2="7.25" stroke="#5C1812" strokeWidth="0.45" /> : null}
+    </svg>
+  );
+}
+
+function Yj1Slip({ hook, title, write, shift, lift, onClick, ask }) {
   const motion = 'translate(-50%, 0) rotate(' + hook.rot + 'deg) translate(' + shift + 'px, ' + (-lift) + 'px)';
   return (
     <button type="button" className={'yj1-slip' + (write ? ' is-write' : '') + ' is-' + hook.depth} style={{ left: hook.x, top: hook.y, transform: motion }} onClick={onClick}>
       <span className="yj1-slip-string" style={{ height: hook.len }} />
-      <span className="yj1-slip-paper">{title}</span>
+      <span className="yj1-slip-paper">
+        <Yj1AskDot state={ask} />
+        {title}
+      </span>
     </button>
   );
 }
@@ -126,6 +151,7 @@ function Yj1MoonTree({ adventure, posts, onOpen, onWrite }) {
             key={p.id}
             hook={hook}
             title={p.title}
+            ask={yj1AskState(p)}
             shift={sign * pair[0] * abs}
             lift={pair[1] * abs}
             onClick={() => onOpen && onOpen(p.id)}
@@ -150,6 +176,7 @@ function Yj1NoteCard({ state, post, onOpen, fromLabel, onFrom }) {
   const u = post.anonymous ? null : state.users[post.author];
   return (
     <article className={'yj1-note-card is-' + (post.type === '求助' ? 'ask' : post.type === '许愿' ? 'wish' : post.type === '吐槽' ? 'rant' : 'share')} onClick={() => onOpen(post.id)}>
+      <Yj1AskDot state={yj1AskState(post)} card />
       <header className="yj1-post-hd">
         <span className="yj1-label">{post.type}</span>
         <span className="yj1-type">{post.domain}</span>

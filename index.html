@@ -376,6 +376,33 @@ a { color: #A83B2C; }
   border-bottom: 1px solid rgba(28,26,22,0.16);
 }
 .yj1-letter-btn { cursor: pointer; }
+.yj1-letter-hd { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.yj1-letter-flags { margin-top: 6px; }
+.yj1-greet {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  background: #FBF6EE;
+  color: #1C1A16;
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.yj1-greet-sum {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.yj1-status {
+  display: inline-block;
+  margin: 0 6px 0 0;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: #A83B2C;
+  border: 1px solid #A83B2C;
+  padding: 0 6px;
+  vertical-align: middle;
+}
 .yj1-pill {
   display: inline-block;
   margin-left: 8px;
@@ -476,6 +503,17 @@ a { color: #A83B2C; }
 .yj1-night .yj1-post, .yj1-night .yj1-note-card { color: #1C1A16; }
 .yj1-night .yj1-post .yj1-title, .yj1-night .yj1-post .yj1-body, .yj1-night .yj1-post .yj1-by-name, .yj1-night .yj1-post .yj1-type, .yj1-night .yj1-post .yj1-time, .yj1-night .yj1-post .yj1-label { color: #1C1A16; }
 .yj1-night .yj1-replies, .yj1-night .yj1-replies .yj1-body, .yj1-night .yj1-replies .yj1-by-name, .yj1-night .yj1-replies .yj1-sec, .yj1-night .yj1-replies .yj1-time { color: #F3E6C4; }
+.yj1-night .yj1-inbox .yj1-sec,
+.yj1-night .yj1-inbox .yj1-by-name,
+.yj1-night .yj1-inbox .yj1-time,
+.yj1-night .yj1-inbox .yj1-letter .yj1-body,
+.yj1-night .yj1-inbox .yj1-empty,
+.yj1-night .yj1-chat .yj1-body,
+.yj1-night .yj1-chat .yj1-empty { color: #F3E6C4; }
+.yj1-night .yj1-inbox .yj1-letter { border-bottom-color: rgba(243,230,196,0.16); }
+.yj1-night .yj1-greet { color: #1C1A16; background: #FBF6EE; font-weight: 700; }
+.yj1-night .yj1-inbox .yj1-status { color: #F3E6C4; border-color: rgba(243,230,196,0.55); }
+.yj1-btn-quiet { color: #F3E6C4; border-color: rgba(243,230,196,0.7); }
 .yj1-night .yj1-composer, .yj1-night .yj1-reply-dock { background: #EFE6D6; color: #1C1A16; }
 .yj1-night .yj1-reply-dock textarea, .yj1-night .yj1-reply-dock label, .yj1-night .yj1-composer textarea, .yj1-night .yj1-composer input { color: #1C1A16; }
 .yj1-night .yj1-tab {
@@ -1048,19 +1086,31 @@ function makeSeed() {
     note('n-removed', '生活', '吐槽', 'abei', '这条已下', '这条已下架的违规示例。这里写了不该公开传播的内容，仅用于确认奇遇树不会把它捞出来。', 200, false, [], [], true),
   ];
   const friendRequests = [
-    { id: 'fr1', from: 'chenan', to: 'jiangcheng', text: '看到你标了技术，想请教一个很小的问题，不着急。', status: 'pending' },
+    { id: 'fr1', from: 'chenan', to: 'jiangcheng', text: '看到你标了技术，想请教一个很小的问题，不着急。', status: 'pending', time: '今天 16:50', unread: true },
+    { id: 'fr2', from: 'jiangcheng', to: 'suqinghe', text: '青禾你好，想请教一个站点部署的小问题，你方便时回我就好。', status: 'pending', time: '昨天 21:04', unread: false },
   ];
   const friends = [
     { a: 'jiangcheng', b: 'linxiaoman' },
   ];
   const chats = [
     {
+      id: 'c-zhouwan',
+      members: ['jiangcheng', 'zhouwan'],
+      initiator: 'zhouwan',
+      gate: 'waiting',
+      unreadFor: ['jiangcheng'],
+      messages: [
+        { from: 'zhouwan', text: '江澄你好，看到你在事业树下写过部署的事。我想问一个很小的问题，不着急回。', time: '今天 16:40', at: 1640 },
+      ],
+    },
+    {
       id: 'c-heqiming',
       members: ['jiangcheng', 'heqiming'],
       initiator: 'jiangcheng',
       gate: 'waiting',
+      unreadFor: [],
       messages: [
-        { from: 'jiangcheng', text: '何启明你好，看到你办过临时身份证。我想问户籍不在这个城市，只有报警回执，能不能直接取号？', time: '今天 15:08' },
+        { from: 'jiangcheng', text: '何启明你好，看到你办过临时身份证。我想问户籍不在这个城市，只有报警回执，能不能直接取号？', time: '今天 15:08', at: 1508 },
       ],
     },
     {
@@ -1068,11 +1118,13 @@ function makeSeed() {
       members: ['jiangcheng', 'linxiaoman'],
       initiator: 'jiangcheng',
       gate: 'open',
+      unreadFor: [],
       messages: [
-        { from: 'jiangcheng', text: '小满你好，我周六上午可以来陪猫。大概几点比较好？', time: '今天 10:20' },
-        { from: 'linxiaoman', text: '真的吗，太好了。搬家公司约的是九点，你十点到新家就正好。我把地址和门禁发你。', time: '今天 10:28' },
-        { from: 'jiangcheng', text: '好，我十点到。有忌口吗，我顺路带点午饭。', time: '今天 10:31' },
-        { from: 'linxiaoman', text: '不用特意带。猫怕大声，到了先轻敲一下就行。谢谢你。', time: '今天 10:36' },
+        { from: 'jiangcheng', text: '小满你好，我周六上午可以来陪猫。大概几点比较好？', time: '今天 10:20', at: 1020 },
+        { from: 'linxiaoman', text: '真的吗，太好了。搬家公司约的是九点，你十点到新家就正好。我把地址和门禁发你。', time: '今天 10:28', at: 1028 },
+        { from: 'jiangcheng', text: '好，我十点到。有忌口吗，我顺路带点午饭。', time: '今天 10:31', at: 1031 },
+        { from: 'linxiaoman', text: '不用特意带。猫怕大声，到了先轻敲一下就行。谢谢你。', time: '今天 10:36', at: 1036 },
+        { from: 'jiangcheng', text: '好，我轻敲。到了再跟你说。', time: '今天 11:05', at: 1105 },
       ],
     },
   ];
@@ -1269,7 +1321,8 @@ function applyAction(state, action) {
           members: [fr.from, fr.to],
           initiator: fr.from,
           gate: fr.text ? 'waiting' : 'open',
-          messages: fr.text ? [{ from: fr.from, text: fr.text, time: nowLabel() }] : [],
+          unreadFor: [fr.to],
+          messages: fr.text ? [{ from: fr.from, text: fr.text, time: nowLabel(), at: Date.now() }] : [],
         });
       }
       return { state: s, peerId: fr.from };
@@ -1286,18 +1339,28 @@ function applyAction(state, action) {
       if (!text) return { state, error: '请先写一句' };
       let chat = findChat(s, me, action.peerId);
       if (!chat) {
-        chat = { id: 'c' + Date.now(), members: [me, action.peerId], initiator: me, gate: 'waiting', messages: [] };
+        chat = { id: 'c' + Date.now(), members: [me, action.peerId], initiator: me, gate: 'waiting', unreadFor: [], messages: [] };
         s.chats.unshift(chat);
       }
+      const note = { from: me, text, time: nowLabel(), at: Date.now() };
       if (chat.gate === 'waiting') {
         const last = chat.messages[chat.messages.length - 1];
         if (last && last.from === me) return { state, error: '等待对方回复后才能继续' };
-        chat.messages.push({ from: me, text, time: nowLabel() });
+        chat.messages.push(note);
         if (last && last.from !== me) chat.gate = 'open';
         else if (!last) chat.gate = 'waiting';
+        chat.unreadFor = (chat.unreadFor || []).filter((id) => id !== me);
         return { state: s };
       }
-      chat.messages.push({ from: me, text, time: nowLabel() });
+      chat.messages.push(note);
+      chat.unreadFor = (chat.unreadFor || []).filter((id) => id !== me);
+      return { state: s };
+    }
+    case 'MARK_READ': {
+      if (!me) return { state, error: '请先登录' };
+      const chat = findChat(s, me, action.peerId);
+      if (!chat || (chat.unreadFor || []).indexOf(me) < 0) return { state };
+      chat.unreadFor = chat.unreadFor.filter((id) => id !== me);
       return { state: s };
     }
     case 'ADVANCE_DAY': {
@@ -1350,7 +1413,17 @@ function otherOf(chat, me) {
 }
 
 function incomingRequests(state, me) {
-  return state.friendRequests.filter((r) => r.to === me && r.status === 'pending');
+  return (state.friendRequests || []).filter((r) => r.to === me && r.status === 'pending');
+}
+
+function outgoingRequests(state, me) {
+  return (state.friendRequests || []).filter((r) => r.from === me && r.status === 'pending');
+}
+
+function chatLastAt(chat) {
+  const msgs = (chat && chat.messages) || [];
+  const last = msgs[msgs.length - 1];
+  return last && typeof last.at === 'number' ? last.at : 0;
 }
 
 function canRecognize(state, post, reply) {
@@ -2188,49 +2261,93 @@ function Yj1Help({ state, onOpen }) {
   );
 }
 
+function yj1GreetSummary(text) {
+  const s = text || '';
+  const chars = yj1Chars(s);
+  return chars.length > 18 ? chars.slice(0, 18).join('') + '…' : s;
+}
+
 function Yj1Inbox({ state, onChat, onAccept, onDecline }) {
   const me = state.session;
-  const reqs = incomingRequests(state, me);
-  const chats = state.chats.filter((c) => c.members.indexOf(me) >= 0);
+  const incoming = incomingRequests(state, me);
+  const outgoing = outgoingRequests(state, me);
+  const chats = state.chats.filter((c) => c.members.indexOf(me) >= 0).slice().sort((a, b) => chatLastAt(b) - chatLastAt(a));
+  const empty = incoming.length + outgoing.length + chats.length === 0;
   return (
-    <div className="yj1-col">
+    <div className="yj1-col yj1-inbox">
       <header className="yj1-top">
         <div>
-          <p className="yj1-brand">来信</p>
+          <p className="yj1-brand">消息</p>
           <p className="yj1-lede">先回一笺，路才打开。</p>
         </div>
       </header>
       <div className="yj1-scroll">
-        {reqs.length > 0 && <h2 className="yj1-sec">待处理的好友请求</h2>}
-        {reqs.map((r) => {
-          const u = state.users[r.from];
-          return (
-            <div key={r.id} className="yj1-letter">
-              <p className="yj1-by-name">{u ? u.name : ''}想加你为好友</p>
-              {r.text && <p className="yj1-body">「{r.text}」</p>}
-              <div className="yj1-actions">
-                <button type="button" className="yj1-btn-sm" onClick={() => onAccept(r.id)}>接受</button>
-                <button type="button" className="yj1-btn-ghost" onClick={() => onDecline(r.id)}>忽略</button>
-              </div>
-            </div>
-          );
-        })}
-        <h2 className="yj1-sec">往来</h2>
-        {chats.length === 0 && <p className="yj1-empty">还没有私信。</p>}
-        {chats.map((c) => {
-          const peer = state.users[otherOf(c, me)];
-          const last = c.messages[c.messages.length - 1];
-          const locked = chatLockedFor(c, me);
-          const waitingYou = c.gate === 'waiting' && last && last.from !== me;
-          return (
-            <button type="button" key={c.id} className="yj1-letter yj1-letter-btn" onClick={() => onChat(peer.id)}>
-              <span className="yj1-by-name">{peer ? peer.name : ''}</span>
-              {locked && <span className="yj1-pill">等待对方回笔</span>}
-              {waitingYou && <span className="yj1-pill yj1-pill-ink">等你回笔</span>}
-              <p className="yj1-body">{last ? last.text : '还没有句子'}</p>
-            </button>
-          );
-        })}
+        {empty && <p className="yj1-empty">还没有消息。</p>}
+        {!empty && (
+          <div>
+            <h2 className="yj1-sec">好友请求</h2>
+            {incoming.length + outgoing.length === 0 && <p className="yj1-empty">没有待处理的好友请求。</p>}
+            {incoming.map((r) => {
+              const u = state.users[r.from];
+              return (
+                <div key={r.id} className="yj1-letter">
+                  <div className="yj1-letter-hd">
+                    <span className="yj1-by-name">{u ? u.name : ''}</span>
+                    <span className="yj1-time">{r.time || ''}</span>
+                  </div>
+                  {r.text && <p className="yj1-greet">{r.text}</p>}
+                  <div className="yj1-letter-flags">
+                    {r.unread && <span className="yj1-status">未读</span>}
+                  </div>
+                  <div className="yj1-actions">
+                    <button type="button" className="yj1-btn-sm" onClick={() => onAccept(r.id)}>接受</button>
+                    <button type="button" className="yj1-btn-sm yj1-btn-quiet" onClick={() => onDecline(r.id)}>拒绝</button>
+                  </div>
+                </div>
+              );
+            })}
+            {outgoing.map((r) => {
+              const u = state.users[r.to];
+              return (
+                <div key={r.id} className="yj1-letter">
+                  <div className="yj1-letter-hd">
+                    <span className="yj1-by-name">{u ? u.name : ''}</span>
+                    <span className="yj1-time">{r.time || ''}</span>
+                  </div>
+                  {r.text && <p className="yj1-greet yj1-greet-sum">{yj1GreetSummary(r.text)}</p>}
+                  <div className="yj1-letter-flags">
+                    <span className="yj1-status">等待对方接受</span>
+                  </div>
+                </div>
+              );
+            })}
+            <h2 className="yj1-sec">消息</h2>
+            {chats.length === 0 && <p className="yj1-empty">还没有私信。</p>}
+            {chats.map((c) => {
+              const peer = state.users[otherOf(c, me)];
+              const last = c.messages[c.messages.length - 1];
+              const waitThem = chatLockedFor(c, me);
+              const waitMe = !!(last && last.from !== me && !waitThem);
+              const unread = (c.unreadFor || []).indexOf(me) >= 0;
+              return (
+                <button type="button" key={c.id} className="yj1-letter yj1-letter-btn" onClick={() => onChat(peer.id)}>
+                  <div className="yj1-letter-hd">
+                    <span className="yj1-by-name">{peer ? peer.name : ''}</span>
+                    <span className="yj1-time">{last ? last.time : ''}</span>
+                  </div>
+                  {(waitThem || waitMe || unread) && (
+                    <div className="yj1-letter-flags">
+                      {waitThem && <span className="yj1-status">等对方回复</span>}
+                      {waitMe && <span className="yj1-status">待你回复</span>}
+                      {unread && <span className="yj1-status">未读</span>}
+                    </div>
+                  )}
+                  <p className="yj1-body">{last ? last.text : '还没有句子'}</p>
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
     </div>
   );
@@ -2376,6 +2493,14 @@ function Yj1Phone({ initial, persistKey, preset, screenBg }) {
     return r;
   };
   const need = (label) => yj1NeedLogin(state.session, setGate, label);
+  React.useEffect(() => {
+    if (nav.name !== 'chat' || !nav.peerId || !state.session) return undefined;
+    const chat = findChat(state, state.session, nav.peerId);
+    if (chat && (chat.unreadFor || []).indexOf(state.session) >= 0) {
+      dispatch({ type: 'MARK_READ', peerId: nav.peerId });
+    }
+    return undefined;
+  }, [nav.name, nav.peerId, state.session, state.chats]);
 
   const tab = nav.name === 'publish' || nav.name === 'compose' ? 'publish'
     : nav.name === 'inbox' || nav.name === 'chat' ? 'inbox'

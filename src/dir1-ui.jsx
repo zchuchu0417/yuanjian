@@ -256,49 +256,93 @@ function Yj1Help({ state, onOpen }) {
   );
 }
 
+function yj1GreetSummary(text) {
+  const s = text || '';
+  const chars = yj1Chars(s);
+  return chars.length > 18 ? chars.slice(0, 18).join('') + '…' : s;
+}
+
 function Yj1Inbox({ state, onChat, onAccept, onDecline }) {
   const me = state.session;
-  const reqs = incomingRequests(state, me);
-  const chats = state.chats.filter((c) => c.members.indexOf(me) >= 0);
+  const incoming = incomingRequests(state, me);
+  const outgoing = outgoingRequests(state, me);
+  const chats = state.chats.filter((c) => c.members.indexOf(me) >= 0).slice().sort((a, b) => chatLastAt(b) - chatLastAt(a));
+  const empty = incoming.length + outgoing.length + chats.length === 0;
   return (
-    <div className="yj1-col">
+    <div className="yj1-col yj1-inbox">
       <header className="yj1-top">
         <div>
-          <p className="yj1-brand">来信</p>
+          <p className="yj1-brand">消息</p>
           <p className="yj1-lede">先回一笺，路才打开。</p>
         </div>
       </header>
       <div className="yj1-scroll">
-        {reqs.length > 0 && <h2 className="yj1-sec">待处理的好友请求</h2>}
-        {reqs.map((r) => {
-          const u = state.users[r.from];
-          return (
-            <div key={r.id} className="yj1-letter">
-              <p className="yj1-by-name">{u ? u.name : ''}想加你为好友</p>
-              {r.text && <p className="yj1-body">「{r.text}」</p>}
-              <div className="yj1-actions">
-                <button type="button" className="yj1-btn-sm" onClick={() => onAccept(r.id)}>接受</button>
-                <button type="button" className="yj1-btn-ghost" onClick={() => onDecline(r.id)}>忽略</button>
-              </div>
-            </div>
-          );
-        })}
-        <h2 className="yj1-sec">往来</h2>
-        {chats.length === 0 && <p className="yj1-empty">还没有私信。</p>}
-        {chats.map((c) => {
-          const peer = state.users[otherOf(c, me)];
-          const last = c.messages[c.messages.length - 1];
-          const locked = chatLockedFor(c, me);
-          const waitingYou = c.gate === 'waiting' && last && last.from !== me;
-          return (
-            <button type="button" key={c.id} className="yj1-letter yj1-letter-btn" onClick={() => onChat(peer.id)}>
-              <span className="yj1-by-name">{peer ? peer.name : ''}</span>
-              {locked && <span className="yj1-pill">等待对方回笔</span>}
-              {waitingYou && <span className="yj1-pill yj1-pill-ink">等你回笔</span>}
-              <p className="yj1-body">{last ? last.text : '还没有句子'}</p>
-            </button>
-          );
-        })}
+        {empty && <p className="yj1-empty">还没有消息。</p>}
+        {!empty && (
+          <div>
+            <h2 className="yj1-sec">好友请求</h2>
+            {incoming.length + outgoing.length === 0 && <p className="yj1-empty">没有待处理的好友请求。</p>}
+            {incoming.map((r) => {
+              const u = state.users[r.from];
+              return (
+                <div key={r.id} className="yj1-letter">
+                  <div className="yj1-letter-hd">
+                    <span className="yj1-by-name">{u ? u.name : ''}</span>
+                    <span className="yj1-time">{r.time || ''}</span>
+                  </div>
+                  {r.text && <p className="yj1-greet">{r.text}</p>}
+                  <div className="yj1-letter-flags">
+                    {r.unread && <span className="yj1-status">未读</span>}
+                  </div>
+                  <div className="yj1-actions">
+                    <button type="button" className="yj1-btn-sm" onClick={() => onAccept(r.id)}>接受</button>
+                    <button type="button" className="yj1-btn-sm yj1-btn-quiet" onClick={() => onDecline(r.id)}>拒绝</button>
+                  </div>
+                </div>
+              );
+            })}
+            {outgoing.map((r) => {
+              const u = state.users[r.to];
+              return (
+                <div key={r.id} className="yj1-letter">
+                  <div className="yj1-letter-hd">
+                    <span className="yj1-by-name">{u ? u.name : ''}</span>
+                    <span className="yj1-time">{r.time || ''}</span>
+                  </div>
+                  {r.text && <p className="yj1-greet yj1-greet-sum">{yj1GreetSummary(r.text)}</p>}
+                  <div className="yj1-letter-flags">
+                    <span className="yj1-status">等待对方接受</span>
+                  </div>
+                </div>
+              );
+            })}
+            <h2 className="yj1-sec">消息</h2>
+            {chats.length === 0 && <p className="yj1-empty">还没有私信。</p>}
+            {chats.map((c) => {
+              const peer = state.users[otherOf(c, me)];
+              const last = c.messages[c.messages.length - 1];
+              const waitThem = chatLockedFor(c, me);
+              const waitMe = !!(last && last.from !== me && !waitThem);
+              const unread = (c.unreadFor || []).indexOf(me) >= 0;
+              return (
+                <button type="button" key={c.id} className="yj1-letter yj1-letter-btn" onClick={() => onChat(peer.id)}>
+                  <div className="yj1-letter-hd">
+                    <span className="yj1-by-name">{peer ? peer.name : ''}</span>
+                    <span className="yj1-time">{last ? last.time : ''}</span>
+                  </div>
+                  {(waitThem || waitMe || unread) && (
+                    <div className="yj1-letter-flags">
+                      {waitThem && <span className="yj1-status">等对方回复</span>}
+                      {waitMe && <span className="yj1-status">待你回复</span>}
+                      {unread && <span className="yj1-status">未读</span>}
+                    </div>
+                  )}
+                  <p className="yj1-body">{last ? last.text : '还没有句子'}</p>
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
     </div>
   );
@@ -444,6 +488,14 @@ function Yj1Phone({ initial, persistKey, preset, screenBg }) {
     return r;
   };
   const need = (label) => yj1NeedLogin(state.session, setGate, label);
+  React.useEffect(() => {
+    if (nav.name !== 'chat' || !nav.peerId || !state.session) return undefined;
+    const chat = findChat(state, state.session, nav.peerId);
+    if (chat && (chat.unreadFor || []).indexOf(state.session) >= 0) {
+      dispatch({ type: 'MARK_READ', peerId: nav.peerId });
+    }
+    return undefined;
+  }, [nav.name, nav.peerId, state.session, state.chats]);
 
   const tab = nav.name === 'publish' || nav.name === 'compose' ? 'publish'
     : nav.name === 'inbox' || nav.name === 'chat' ? 'inbox'

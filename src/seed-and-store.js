@@ -117,19 +117,31 @@ function makeSeed() {
     note('n-removed', '生活', '吐槽', 'abei', '这条已下', '这条已下架的违规示例。这里写了不该公开传播的内容，仅用于确认奇遇树不会把它捞出来。', 200, false, [], [], true),
   ];
   const friendRequests = [
-    { id: 'fr1', from: 'chenan', to: 'jiangcheng', text: '看到你标了技术，想请教一个很小的问题，不着急。', status: 'pending' },
+    { id: 'fr1', from: 'chenan', to: 'jiangcheng', text: '看到你标了技术，想请教一个很小的问题，不着急。', status: 'pending', time: '今天 16:50', unread: true },
+    { id: 'fr2', from: 'jiangcheng', to: 'suqinghe', text: '青禾你好，想请教一个站点部署的小问题，你方便时回我就好。', status: 'pending', time: '昨天 21:04', unread: false },
   ];
   const friends = [
     { a: 'jiangcheng', b: 'linxiaoman' },
   ];
   const chats = [
     {
+      id: 'c-zhouwan',
+      members: ['jiangcheng', 'zhouwan'],
+      initiator: 'zhouwan',
+      gate: 'waiting',
+      unreadFor: ['jiangcheng'],
+      messages: [
+        { from: 'zhouwan', text: '江澄你好，看到你在事业树下写过部署的事。我想问一个很小的问题，不着急回。', time: '今天 16:40', at: 1640 },
+      ],
+    },
+    {
       id: 'c-heqiming',
       members: ['jiangcheng', 'heqiming'],
       initiator: 'jiangcheng',
       gate: 'waiting',
+      unreadFor: [],
       messages: [
-        { from: 'jiangcheng', text: '何启明你好，看到你办过临时身份证。我想问户籍不在这个城市，只有报警回执，能不能直接取号？', time: '今天 15:08' },
+        { from: 'jiangcheng', text: '何启明你好，看到你办过临时身份证。我想问户籍不在这个城市，只有报警回执，能不能直接取号？', time: '今天 15:08', at: 1508 },
       ],
     },
     {
@@ -137,11 +149,13 @@ function makeSeed() {
       members: ['jiangcheng', 'linxiaoman'],
       initiator: 'jiangcheng',
       gate: 'open',
+      unreadFor: [],
       messages: [
-        { from: 'jiangcheng', text: '小满你好，我周六上午可以来陪猫。大概几点比较好？', time: '今天 10:20' },
-        { from: 'linxiaoman', text: '真的吗，太好了。搬家公司约的是九点，你十点到新家就正好。我把地址和门禁发你。', time: '今天 10:28' },
-        { from: 'jiangcheng', text: '好，我十点到。有忌口吗，我顺路带点午饭。', time: '今天 10:31' },
-        { from: 'linxiaoman', text: '不用特意带。猫怕大声，到了先轻敲一下就行。谢谢你。', time: '今天 10:36' },
+        { from: 'jiangcheng', text: '小满你好，我周六上午可以来陪猫。大概几点比较好？', time: '今天 10:20', at: 1020 },
+        { from: 'linxiaoman', text: '真的吗，太好了。搬家公司约的是九点，你十点到新家就正好。我把地址和门禁发你。', time: '今天 10:28', at: 1028 },
+        { from: 'jiangcheng', text: '好，我十点到。有忌口吗，我顺路带点午饭。', time: '今天 10:31', at: 1031 },
+        { from: 'linxiaoman', text: '不用特意带。猫怕大声，到了先轻敲一下就行。谢谢你。', time: '今天 10:36', at: 1036 },
+        { from: 'jiangcheng', text: '好，我轻敲。到了再跟你说。', time: '今天 11:05', at: 1105 },
       ],
     },
   ];
@@ -338,7 +352,8 @@ function applyAction(state, action) {
           members: [fr.from, fr.to],
           initiator: fr.from,
           gate: fr.text ? 'waiting' : 'open',
-          messages: fr.text ? [{ from: fr.from, text: fr.text, time: nowLabel() }] : [],
+          unreadFor: [fr.to],
+          messages: fr.text ? [{ from: fr.from, text: fr.text, time: nowLabel(), at: Date.now() }] : [],
         });
       }
       return { state: s, peerId: fr.from };
@@ -355,18 +370,28 @@ function applyAction(state, action) {
       if (!text) return { state, error: '请先写一句' };
       let chat = findChat(s, me, action.peerId);
       if (!chat) {
-        chat = { id: 'c' + Date.now(), members: [me, action.peerId], initiator: me, gate: 'waiting', messages: [] };
+        chat = { id: 'c' + Date.now(), members: [me, action.peerId], initiator: me, gate: 'waiting', unreadFor: [], messages: [] };
         s.chats.unshift(chat);
       }
+      const note = { from: me, text, time: nowLabel(), at: Date.now() };
       if (chat.gate === 'waiting') {
         const last = chat.messages[chat.messages.length - 1];
         if (last && last.from === me) return { state, error: '等待对方回复后才能继续' };
-        chat.messages.push({ from: me, text, time: nowLabel() });
+        chat.messages.push(note);
         if (last && last.from !== me) chat.gate = 'open';
         else if (!last) chat.gate = 'waiting';
+        chat.unreadFor = (chat.unreadFor || []).filter((id) => id !== me);
         return { state: s };
       }
-      chat.messages.push({ from: me, text, time: nowLabel() });
+      chat.messages.push(note);
+      chat.unreadFor = (chat.unreadFor || []).filter((id) => id !== me);
+      return { state: s };
+    }
+    case 'MARK_READ': {
+      if (!me) return { state, error: '请先登录' };
+      const chat = findChat(s, me, action.peerId);
+      if (!chat || (chat.unreadFor || []).indexOf(me) < 0) return { state };
+      chat.unreadFor = chat.unreadFor.filter((id) => id !== me);
       return { state: s };
     }
     case 'ADVANCE_DAY': {
@@ -419,7 +444,17 @@ function otherOf(chat, me) {
 }
 
 function incomingRequests(state, me) {
-  return state.friendRequests.filter((r) => r.to === me && r.status === 'pending');
+  return (state.friendRequests || []).filter((r) => r.to === me && r.status === 'pending');
+}
+
+function outgoingRequests(state, me) {
+  return (state.friendRequests || []).filter((r) => r.from === me && r.status === 'pending');
+}
+
+function chatLastAt(chat) {
+  const msgs = (chat && chat.messages) || [];
+  const last = msgs[msgs.length - 1];
+  return last && typeof last.at === 'number' ? last.at : 0;
 }
 
 function canRecognize(state, post, reply) {

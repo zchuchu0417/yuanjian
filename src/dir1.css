@@ -366,6 +366,33 @@ a { color: #A83B2C; }
   border-bottom: 1px solid rgba(28,26,22,0.16);
 }
 .yj1-letter-btn { cursor: pointer; }
+.yj1-letter-hd { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.yj1-letter-flags { margin-top: 6px; }
+.yj1-greet {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  background: #FBF6EE;
+  color: #1C1A16;
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.yj1-greet-sum {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.yj1-status {
+  display: inline-block;
+  margin: 0 6px 0 0;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: #A83B2C;
+  border: 1px solid #A83B2C;
+  padding: 0 6px;
+  vertical-align: middle;
+}
 .yj1-pill {
   display: inline-block;
   margin-left: 8px;
@@ -466,6 +493,17 @@ a { color: #A83B2C; }
 .yj1-night .yj1-post, .yj1-night .yj1-note-card { color: #1C1A16; }
 .yj1-night .yj1-post .yj1-title, .yj1-night .yj1-post .yj1-body, .yj1-night .yj1-post .yj1-by-name, .yj1-night .yj1-post .yj1-type, .yj1-night .yj1-post .yj1-time, .yj1-night .yj1-post .yj1-label { color: #1C1A16; }
 .yj1-night .yj1-replies, .yj1-night .yj1-replies .yj1-body, .yj1-night .yj1-replies .yj1-by-name, .yj1-night .yj1-replies .yj1-sec, .yj1-night .yj1-replies .yj1-time { color: #F3E6C4; }
+.yj1-night .yj1-inbox .yj1-sec,
+.yj1-night .yj1-inbox .yj1-by-name,
+.yj1-night .yj1-inbox .yj1-time,
+.yj1-night .yj1-inbox .yj1-letter .yj1-body,
+.yj1-night .yj1-inbox .yj1-empty,
+.yj1-night .yj1-chat .yj1-body,
+.yj1-night .yj1-chat .yj1-empty { color: #F3E6C4; }
+.yj1-night .yj1-inbox .yj1-letter { border-bottom-color: rgba(243,230,196,0.16); }
+.yj1-night .yj1-greet { color: #1C1A16; background: #FBF6EE; font-weight: 700; }
+.yj1-night .yj1-inbox .yj1-status { color: #F3E6C4; border-color: rgba(243,230,196,0.55); }
+.yj1-btn-quiet { color: #F3E6C4; border-color: rgba(243,230,196,0.7); }
 .yj1-night .yj1-composer, .yj1-night .yj1-reply-dock { background: #EFE6D6; color: #1C1A16; }
 .yj1-night .yj1-reply-dock textarea, .yj1-night .yj1-reply-dock label, .yj1-night .yj1-composer textarea, .yj1-night .yj1-composer input { color: #1C1A16; }
 .yj1-night .yj1-tab {

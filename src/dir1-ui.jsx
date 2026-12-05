@@ -399,7 +399,7 @@ function Yj1Profile({ state, onOpen, onLogout, onReset, onPublish, onAdventure, 
         <div><b>{me.echo || 0}</b><span>回响</span></div>
       </div>
       <div className="yj1-mine-stage yj1-sky-plain">
-        <Yj1OakStage slips={slips} interactive={false} onOpen={onOpen} />
+        {slips.length > 0 && <Yj1OakStage slips={slips} interactive onOpen={onOpen} />}
         {slips.length === 0 && (
           <div className="yj1-mine-empty">
             <p>这棵树上还没有笺。</p>

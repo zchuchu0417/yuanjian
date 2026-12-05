@@ -675,7 +675,12 @@ a { color: #A83B2C; }
     linear-gradient(180deg, #10182a 0%, #121a28 48%, #1a2218 100%);
 }
 .yj1-sky-plain {
-  background: linear-gradient(180deg, #10182a 0%, #121a28 48%, #1a2218 100%);
+  background:
+    radial-gradient(1px 1px at 18% 22%, rgba(255,255,255,0.85), transparent),
+    radial-gradient(1px 1px at 72% 16%, rgba(255,255,255,0.7), transparent),
+    radial-gradient(1.5px 1.5px at 40% 12%, rgba(255,255,255,0.8), transparent),
+    radial-gradient(1px 1px at 84% 28%, rgba(255,255,255,0.55), transparent),
+    linear-gradient(180deg, #0e1524 0%, #121a28 55%, #1c2418 100%);
 }
 .yj1-full { position: absolute; inset: 0; z-index: 7; overflow: hidden; user-select: none; -webkit-user-select: none; }
 .yj1-full-back {
@@ -700,4 +705,6 @@ a { color: #A83B2C; }
   background: rgba(14, 18, 24, 0.62); color: #F3E6C4;
   font-size: 12px; white-space: nowrap;
   pointer-events: none; user-select: none; -webkit-user-select: none;
+  transition: opacity 0.6s ease;
 }
+.yj1-orbit-tip.is-fade { opacity: 0; }

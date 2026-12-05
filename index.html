@@ -307,6 +307,13 @@ a { color: #A83B2C; }
 }
 .yj1-tab button.is-on { color: #A83B2C; }
 
+.yj1-title-field-hd { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.yj1-title-count { font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
+.yj1-publish-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 4px; }
+.yj1-publish-bar .yj1-btn { flex: 1 1 auto; width: auto; margin-top: 0; min-width: 0; }
+.yj1-anon { flex: 0 0 auto; display: flex; align-items: center; gap: 2px; font-size: 13px; line-height: 1.4; white-space: nowrap; }
+.yj1-anon button { padding: 0 2px; color: #8E8574; }
+.yj1-anon button.is-on { color: #C44738; font-weight: 700; }
 .yj1-form { display: flex; flex-direction: column; gap: 16px; margin: 16px 0; }
 .yj1-form label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5C564C; }
 .yj1-form input, .yj1-form textarea, .yj1-inline {
@@ -924,6 +931,14 @@ const CAT_HINT = {
 const DEMO_PASS = 'yuanjian';
 const DOMAINS = ['情绪', '生活', '人际', '友情', '亲情', '婚姻', '爱情', '事业', '学业'];
 const NOTE_TYPES = ['求助', '许愿', '吐槽', '分享'];
+
+function yj1Chars(text) {
+  return Array.from(text || '');
+}
+
+function yj1ClipTitle(text) {
+  return yj1Chars(text).slice(0, 4).join('');
+}
 const DOMAIN_SKILL = {
   情绪: '情绪',
   生活: '生活',
@@ -978,50 +993,50 @@ function makeSeed() {
     suqinghe: { id: 'suqinghe', name: '苏青禾', skills: ['技术', '学习'], inspiration: 6, glow: 1, echo: 9, streak: 0, lastLoginDay: null },
   };
   const posts = [
-    note('n1', '生活', '求助', 'linxiaoman', '搬家那天，有人能在新家陪一下猫吗', '这周六上午要从旧出租屋搬到两个地铁站外的新家。猫很认生，搬家公司进门它就会躲。希望有人能在新家先待两小时，让它有个熟面孔。我会准备好猫粮和饮用水。', 118, false, [
+    note('n1', '生活', '求助', 'linxiaoman', '搬家那天', '搬家那天，有人能在新家陪一下猫吗。这周六上午要从旧出租屋搬到两个地铁站外的新家。猫很认生，搬家公司进门它就会躲。希望有人能在新家先待两小时，让它有个熟面孔。我会准备好猫粮和饮用水。', 118, false, [
       { id: 'r1', author: 'heqiming', text: '我周末上午有空，可以过去陪。你把新家小区名发给我，我十点前到。', time: '今天' },
       { id: 'r2', author: 'chenan', text: '如果临时找不到人，也可以先把它放在习惯的小房间，少开门，会比一直抱着稳一些。', time: '今天' },
     ], ['r1']),
-    note('n2', '生活', '吐槽', 'heqiming', '物业群又在转发水果团购', '一周三次，群消息把停水通知都顶没了。不是反对团购，是想请物业把通知和广告分开。', 96, false),
-    note('n3', '生活', '求助', 'linxiaoman', '求推荐能上门的膝关节护理', '家里老人膝关节不适，希望找过上门护理或可靠康复建议的人指一条路。', 80, false),
-    note('n4', '学业', '求助', 'chenan', '论文答辩的十分钟，怎么开头比较稳', '想把研究问题在两分钟内讲清楚，后面再展开方法。求走过这条路的人分享开场结构。', 100, false, [
+    note('n2', '生活', '吐槽', 'heqiming', '物业群又', '物业群又在转发水果团购。一周三次，群消息把停水通知都顶没了。不是反对团购，是想请物业把通知和广告分开。', 96, false),
+    note('n3', '生活', '求助', 'linxiaoman', '求推荐能', '求推荐能上门的膝关节护理。家里老人膝关节不适，希望找过上门护理或可靠康复建议的人指一条路。', 80, false),
+    note('n4', '学业', '求助', 'chenan', '论文答辩', '论文答辩的十分钟，怎么开头比较稳。想把研究问题在两分钟内讲清楚，后面再展开方法。求走过这条路的人分享开场结构。', 100, false, [
       { id: 'r6', author: 'zhouwan', text: '我是先用一句「我要回答的问题是……」开场，委员会往往就会安静下来。', time: '昨天' },
     ], ['r6']),
-    note('n5', '学业', '许愿', 'suqinghe', '愿这学期的阅读不再只是打卡', '想真的读进去一本，而不是收藏夹里又多一个标题。', 60, false),
-    note('n6', '学业', '吐槽', 'zhouwan', '小组作业里永远有人最后一晚才出现', '不是不能帮忙，是希望一开始就把分工写下来。', 40, false),
-    note('n7', '事业', '求助', 'abei', '个人站点卡在 GitHub Actions 部署', '静态页已经能在本地预览，推上去之后 Action 一直停在 Deploy to Pages。日志看不太懂。如果你走过同样的坑，愿意远程看一眼。', 105, false, [
+    note('n5', '学业', '许愿', 'suqinghe', '愿这学期', '愿这学期的阅读不再只是打卡。想真的读进去一本，而不是收藏夹里又多一个标题。', 60, false),
+    note('n6', '学业', '吐槽', 'zhouwan', '小组作业', '小组作业里永远有人最后一晚才出现。不是不能帮忙，是希望一开始就把分工写下来。', 40, false),
+    note('n7', '事业', '求助', 'abei', '个人站点', '个人站点卡在 GitHub Actions 部署。静态页已经能在本地预览，推上去之后 Action 一直停在 Deploy to Pages。日志看不太懂。如果你走过同样的坑，愿意远程看一眼。', 105, false, [
       { id: 'r3', author: 'suqinghe', text: '多半是 Pages 的 branch 没选对。先看设置是不是还停在 main，而工作流在发 gh-pages。', time: '今天' },
     ]),
-    note('n8', '事业', '吐槽', 'jiangcheng', '周报写得越长，越像什么都没做成', '真正推进的那一件，往往只有两行。', 55, false),
-    note('n9', '婚姻', '许愿', 'linxiaoman', '愿我们还能把小事说完', '不是要解决所有分歧，只是晚饭后留十分钟，不看屏幕。', 66, false),
-    note('n10', '婚姻', '分享', 'heqiming', '把家务写成一张两人都能改的清单', '谁做了就划掉，不再靠记性互相猜。我们用了两个月，争吵少了一截。', 36, false),
-    note('n11', '爱情', '求助', 'zhouwan', '不知道该不该把在意说得更明白', '对方很忙，我又怕一句太重。想听别人怎么判断「现在说」和「再等等」。', 30, false, [
+    note('n8', '事业', '吐槽', 'jiangcheng', '周报写得', '周报写得越长，越像什么都没做成。真正推进的那一件，往往只有两行。', 55, false),
+    note('n9', '婚姻', '许愿', 'linxiaoman', '愿我们还', '愿我们还能把小事说完。不是要解决所有分歧，只是晚饭后留十分钟，不看屏幕。', 66, false),
+    note('n10', '婚姻', '分享', 'heqiming', '把家务写', '把家务写成一张两人都能改的清单。谁做了就划掉，不再靠记性互相猜。我们用了两个月，争吵少了一截。', 36, false),
+    note('n11', '爱情', '求助', 'zhouwan', '不知道该', '不知道该不该把在意说得更明白。对方很忙，我又怕一句太重。想听别人怎么判断「现在说」和「再等等」。', 30, false, [
       { id: 'r8', author: 'linxiaoman', text: '我后来只问了一句：你这周有没有二十分钟。比写长信更容易得到回应。', time: '更早' },
       { id: 'r9', author: 'abei', text: '如果连一个具体的时间都约不出来，答案往往已经在那里了。', time: '更早' },
     ], ['r8', 'r9']),
-    note('n12', '爱情', '吐槽', 'chenan', '已读不回被解释成「我在忙」已经第三次', '忙可以理解，消失一整周再回来若无其事，让人不知道这段关系停在哪。', 28, false),
-    note('n13', '爱情', '分享', 'linxiaoman', '把期待写成彼此听得懂的句子', '「多陪陪我」改成「周六下午留两小时走路」。对方终于知道要做什么。', 88, false),
-    note('n14', '亲情', '求助', 'suqinghe', '孩子一写作业就崩溃，家长该先停在哪', '不是要人来家里盯着。想知道别人怎么把「催」换成一个能执行的小步骤。', 48, false, [
+    note('n12', '爱情', '吐槽', 'chenan', '已读不回', '已读不回被解释成「我在忙」已经第三次。忙可以理解，消失一整周再回来若无其事，让人不知道这段关系停在哪。', 28, false),
+    note('n13', '爱情', '分享', 'linxiaoman', '把期待写', '把期待写成彼此听得懂的句子。「多陪陪我」改成「周六下午留两小时走路」。对方终于知道要做什么。', 88, false),
+    note('n14', '亲情', '求助', 'suqinghe', '孩子一写', '孩子一写作业就崩溃，家长该先停在哪。不是要人来家里盯着。想知道别人怎么把「催」换成一个能执行的小步骤。', 48, false, [
       { id: 'r10', author: 'heqiming', text: '我们改成只约定开始的十分钟，做完就停。崩溃少在「永远写不完」。', time: '昨天' },
     ]),
-    note('n15', '亲情', '分享', 'zhouwan', '晚饭时每人只讲一件今天的小事', '不评价，不比较。家里人后来会自己开头。', 44, false),
-    note('n16', '生活', '分享', 'zhouwan', '今天终于把拖了三个月的电话打完了', '没有戏剧性，就是打完了。想记一下，免得明天又觉得自己什么都没做成。', 90, false),
-    note('n17', '人际', '许愿', 'abei', '愿同事之间的帮忙可以直说谢谢', '不必变成欠情，也不必假装没关系。', 33, false),
-    note('n18', '情绪', '分享', 'zhouwan', '不太想让熟人看见的一句', '最近帮不上别人，自己的事也堆着，又觉得把这些发出来很矫情。写在这里，是因为这里的人不必认识我。', 95, true, [
+    note('n15', '亲情', '分享', 'zhouwan', '晚饭时每', '晚饭时每人只讲一件今天的小事。不评价，不比较。家里人后来会自己开头。', 44, false),
+    note('n16', '生活', '分享', 'zhouwan', '今天终于', '今天终于把拖了三个月的电话打完了。没有戏剧性，就是打完了。想记一下，免得明天又觉得自己什么都没做成。', 90, false),
+    note('n17', '人际', '许愿', 'abei', '愿同事之', '愿同事之间的帮忙可以直说谢谢。不必变成欠情，也不必假装没关系。', 33, false),
+    note('n18', '情绪', '分享', 'zhouwan', '不太想让', '不太想让熟人看见的一句。最近帮不上别人，自己的事也堆着，又觉得把这些发出来很矫情。写在这里，是因为这里的人不必认识我。', 95, true, [
       { id: 'r4', author: 'chenan', text: '能写下来就已经不是矫情。你要是想说得更细，我可以只在文字里听。', time: '昨天' },
     ]),
-    note('n19', '情绪', '求助', 'chenan', '连续几天睡不着，怎么跟自己说才不会更慌', '不是找人见面。想要一个能在夜里用的、很短的说法，提醒自己这不是永久的。', 52, false, [
+    note('n19', '情绪', '求助', 'chenan', '连续几天', '连续几天睡不着，怎么跟自己说才不会更慌。不是找人见面。想要一个能在夜里用的、很短的说法，提醒自己这不是永久的。', 52, false, [
       { id: 'r11', author: 'zhouwan', text: '我对自己说：现在只负责躺好，天亮再决定。把任务缩到这一夜。', time: '昨天' },
     ], ['r11']),
-    note('n20', '生活', '求助', 'suqinghe', '第一次去派出所办临时身份证，要带什么', '身份证丢了，下周要坐高铁。户籍不在这个城市。有人刚办过的话，想知道要带户口本还是只要报案回执。', 64, false, [
+    note('n20', '生活', '求助', 'suqinghe', '第一次去', '第一次去派出所办临时身份证，要带什么。身份证丢了，下周要坐高铁。户籍不在这个城市。有人刚办过的话，想知道要带户口本还是只要报案回执。', 64, false, [
       { id: 'r5', author: 'heqiming', text: '我去年在本地办过。带身份证遗失报警回执和户口本复印件就够，现场再填表。建议早一点取号。', time: '昨天' },
     ]),
-    note('n21', '生活', '求助', 'jiangcheng', '家里打印机连不上这台新电脑', '换了笔记本之后，同一台打印机怎么也搜不到。系统是 macOS。如果有人愿意远程看一眼，我很感谢。', 58, false, [
+    note('n21', '生活', '求助', 'jiangcheng', '家里打印', '家里打印机连不上这台新电脑。换了笔记本之后，同一台打印机怎么也搜不到。系统是 macOS。如果有人愿意远程看一眼，我很感谢。', 58, false, [
       { id: 'r7', author: 'abei', text: '先确认两者在同一个 Wi-Fi，然后到系统设置的打印机里删掉旧设备再添一次。若是 USB，换一个口再试。', time: '更早' },
     ]),
-    note('n22', '人际', '吐槽', 'abei', '说明书喜欢把最关键的一步放在最后', '翻到附录才看见「请先关机」。', 22, false),
-    note('n23', '亲情', '许愿', 'heqiming', '愿家里的晚饭还能慢慢吃完', '不是要解决所有话，只是把碗放下的时候，还有一句今天的事。', 18, false),
-    note('n-removed', '生活', '吐槽', 'abei', '这条已下架的违规示例', '这里写了不该公开传播的内容，仅用于确认奇遇树不会把它捞出来。', 200, false, [], [], true),
+    note('n22', '人际', '吐槽', 'abei', '说明书喜', '说明书喜欢把最关键的一步放在最后。翻到附录才看见「请先关机」。', 22, false),
+    note('n23', '亲情', '许愿', 'heqiming', '愿家里的', '愿家里的晚饭还能慢慢吃完。不是要解决所有话，只是把碗放下的时候，还有一句今天的事。', 18, false),
+    note('n-removed', '生活', '吐槽', 'abei', '这条已下', '这条已下架的违规示例。这里写了不该公开传播的内容，仅用于确认奇遇树不会把它捞出来。', 200, false, [], [], true),
   ];
   const friendRequests = [
     { id: 'fr1', from: 'chenan', to: 'jiangcheng', text: '看到你标了技术，想请教一个很小的问题，不着急。', status: 'pending' },
@@ -1173,6 +1188,9 @@ function applyAction(state, action) {
       const u = s.users[me];
       if (NOTE_TYPES.indexOf(action.postType) < 0) return { state, error: '请先选择纸条类型' };
       if (!action.domain || action.domain === '奇遇树' || DOMAINS.indexOf(action.domain) < 0) return { state, error: '请选择一棵具体的树' };
+      const title = (action.title || '').trim();
+      if (!title) return { state, error: '标题不能为空' };
+      if (yj1Chars(title).length > 4) return { state, error: '标题最多 4 个字，详细内容写在正文里' };
       if (action.postType === '求助' && (u.inspiration || 0) < 1) return { state, error: '灵感值不足。公开求助会用去 1 个灵感值。' };
       if (action.postType === '求助') u.inspiration -= 1;
       const id = 'p' + Date.now();
@@ -1182,9 +1200,9 @@ function applyAction(state, action) {
         domain: action.domain,
         cat: DOMAIN_SKILL[action.domain] || '生活',
         author: me,
-        title: action.title,
+        title: title,
         body: action.body,
-        anonymous: !!action.anonymous && action.postType !== '求助',
+        anonymous: !!action.anonymous,
         time: nowLabel(),
         at: 1000 + (s.posts.reduce((m, p) => Math.max(m, p.at || 0), 0)),
         replies: [],
@@ -1311,6 +1329,7 @@ function loadState(key) {
     const base = makeSeed();
     if (!s.users || !s.posts) return base;
     if (!s.posts.length || s.posts.some((p) => !p.domain || DOMAINS.indexOf(p.domain) < 0)) return base;
+    if (s.posts.some((p) => yj1Chars(p.title).length > 4)) return base;
     Object.keys(s.users).forEach((id) => migrateUser(s.users[id]));
     if (s.clockDay == null) s.clockDay = 0;
     return s;
@@ -1418,7 +1437,7 @@ function Yj1WishTree({ posts, onOpen, onWrite, compact }) {
           key={p.id}
           hook={YJ1_HOOKS[i]}
           kind={p.type === '求助' ? 'help' : 'voice'}
-          text={p.title.slice(0, 4)}
+          text={p.title}
           sub={p.type}
           onClick={() => onOpen && onOpen(p.id)}
         />
@@ -1589,7 +1608,7 @@ function Yj1MoonTree({ adventure, posts, onOpen, onWrite }) {
           <Yj1Slip
             key={p.id}
             hook={hook}
-            title={p.title.slice(0, 4)}
+            title={p.title}
             shift={sign * pair[0] * abs}
             lift={pair[1] * abs}
             onClick={() => onOpen && onOpen(p.id)}
@@ -1761,10 +1780,44 @@ function Yj1Publish({ state, presetDomain, error, onClose, onSubmit, onDone }) {
   const [title, setTitle] = React.useState('');
   const [body, setBody] = React.useState('');
   const [anonymous, setAnonymous] = React.useState(false);
+  const [titleNote, setTitleNote] = React.useState('');
   const [ritual, setRitual] = React.useState('');
   const me = state.users[state.session];
   const lockedDomain = !!presetDomain;
   const showCrisis = domain === '情绪' || presetDomain === '情绪';
+  const titleEmpty = yj1Chars(title.trim()).length === 0;
+  const pastedOver = React.useRef(false);
+  const onTitleBeforeInput = (e) => {
+    if (!e.data || (e.inputType !== 'insertText' && e.inputType !== 'insertCompositionText')) return;
+    if (yj1Chars(e.data).length !== 1) return;
+    const el = e.target;
+    const start = el.selectionStart || 0;
+    const end = el.selectionEnd || 0;
+    const selected = yj1Chars(title.slice(start, end)).length;
+    if (yj1Chars(title).length - selected >= 4) e.preventDefault();
+  };
+  const onTitleChange = (next) => {
+    const chars = yj1Chars(next);
+    setTitle(chars.slice(0, 4).join(''));
+    if (pastedOver.current) {
+      pastedOver.current = false;
+      return;
+    }
+    if (chars.length <= 4) setTitleNote('');
+  };
+  const onTitlePaste = (e) => {
+    const pasted = (e.clipboardData && e.clipboardData.getData('text')) || '';
+    if (!pasted) return;
+    e.preventDefault();
+    const el = e.target;
+    const start = el.selectionStart || 0;
+    const end = el.selectionEnd || 0;
+    const next = title.slice(0, start) + pasted + title.slice(end);
+    const chars = yj1Chars(next);
+    pastedOver.current = chars.length > 4;
+    setTitle(chars.slice(0, 4).join(''));
+    setTitleNote(chars.length > 4 ? '标题最多 4 个字，详细内容写在正文里' : '');
+  };
   const goWrite = (nextType) => {
     setPostType(nextType);
     setStep(lockedDomain ? 'write' : 'domain');
@@ -1813,13 +1866,22 @@ function Yj1Publish({ state, presetDomain, error, onClose, onSubmit, onDone }) {
           }}>
             <p className="yj1-lede">{treeTitle(presetDomain || domain)} · {postType}</p>
             {postType === '求助' && me && <p className="yj1-lede">这条求助会扣 1 个灵感值。你现在有 {me.inspiration} 个。</p>}
-            <label>标题<input value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={40} placeholder="一句话把事情说清" /></label>
+            <label className="yj1-title-field">
+              <span className="yj1-title-field-hd"><span>标题</span><span className="yj1-title-count">{yj1Chars(title).length}/4</span></span>
+              <input value={title} maxLength={4} onBeforeInput={onTitleBeforeInput} onChange={(e) => onTitleChange(e.target.value)} onPaste={onTitlePaste} required placeholder="四个字以内" />
+            </label>
+            {titleNote && <p className="yj1-err" role="status">{titleNote}</p>}
             <label>正文<textarea value={body} onChange={(e) => setBody(e.target.value)} required rows={7} placeholder="把你希望对方看见的写在这里。" /></label>
-            {postType !== '求助' && (
-              <label className="yj1-check"><input type="checkbox" checked={anonymous} onChange={(e) => setAnonymous(e.target.checked)} /> 匿名发表</label>
-            )}
             {error && <p className="yj1-err">{error}</p>}
-            <button type="submit" className="yj1-btn" disabled={postType === '求助' && me && me.inspiration < 1}>{postType === '求助' && me && me.inspiration < 1 ? '灵感值不足' : '挂上这棵树'}</button>
+            <div className="yj1-publish-bar">
+              <button type="submit" className="yj1-btn" disabled={titleEmpty || (postType === '求助' && me && me.inspiration < 1)}>{postType === '求助' && me && me.inspiration < 1 ? '灵感值不足' : '挂上这棵树'}</button>
+              <div className="yj1-anon">
+                <span>匿名发布？</span>
+                <button type="button" className={anonymous ? 'is-on' : ''} aria-pressed={anonymous} onClick={() => setAnonymous(true)}>是</button>
+                <span>/</span>
+                <button type="button" className={!anonymous ? 'is-on' : ''} aria-pressed={!anonymous} onClick={() => setAnonymous(false)}>否</button>
+              </div>
+            </div>
           </form>
         )}
       </div>

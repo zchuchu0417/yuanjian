@@ -74,7 +74,7 @@ function Yj1WishTree({ posts, onOpen, onWrite, compact }) {
           key={p.id}
           hook={YJ1_HOOKS[i]}
           kind={p.type === '求助' ? 'help' : 'voice'}
-          text={p.title.slice(0, 4)}
+          text={p.title}
           sub={p.type}
           onClick={() => onOpen && onOpen(p.id)}
         />

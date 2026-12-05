@@ -297,6 +297,13 @@ a { color: #A83B2C; }
 }
 .yj1-tab button.is-on { color: #A83B2C; }
 
+.yj1-title-field-hd { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.yj1-title-count { font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
+.yj1-publish-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 4px; }
+.yj1-publish-bar .yj1-btn { flex: 1 1 auto; width: auto; margin-top: 0; min-width: 0; }
+.yj1-anon { flex: 0 0 auto; display: flex; align-items: center; gap: 2px; font-size: 13px; line-height: 1.4; white-space: nowrap; }
+.yj1-anon button { padding: 0 2px; color: #8E8574; }
+.yj1-anon button.is-on { color: #C44738; font-weight: 700; }
 .yj1-form { display: flex; flex-direction: column; gap: 16px; margin: 16px 0; }
 .yj1-form label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5C564C; }
 .yj1-form input, .yj1-form textarea, .yj1-inline {

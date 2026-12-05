@@ -125,7 +125,7 @@ function Yj1MoonTree({ adventure, posts, onOpen, onWrite }) {
           <Yj1Slip
             key={p.id}
             hook={hook}
-            title={p.title.slice(0, 4)}
+            title={p.title}
             shift={sign * pair[0] * abs}
             lift={pair[1] * abs}
             onClick={() => onOpen && onOpen(p.id)}
@@ -297,10 +297,44 @@ function Yj1Publish({ state, presetDomain, error, onClose, onSubmit, onDone }) {
   const [title, setTitle] = React.useState('');
   const [body, setBody] = React.useState('');
   const [anonymous, setAnonymous] = React.useState(false);
+  const [titleNote, setTitleNote] = React.useState('');
   const [ritual, setRitual] = React.useState('');
   const me = state.users[state.session];
   const lockedDomain = !!presetDomain;
   const showCrisis = domain === '情绪' || presetDomain === '情绪';
+  const titleEmpty = yj1Chars(title.trim()).length === 0;
+  const pastedOver = React.useRef(false);
+  const onTitleBeforeInput = (e) => {
+    if (!e.data || (e.inputType !== 'insertText' && e.inputType !== 'insertCompositionText')) return;
+    if (yj1Chars(e.data).length !== 1) return;
+    const el = e.target;
+    const start = el.selectionStart || 0;
+    const end = el.selectionEnd || 0;
+    const selected = yj1Chars(title.slice(start, end)).length;
+    if (yj1Chars(title).length - selected >= 4) e.preventDefault();
+  };
+  const onTitleChange = (next) => {
+    const chars = yj1Chars(next);
+    setTitle(chars.slice(0, 4).join(''));
+    if (pastedOver.current) {
+      pastedOver.current = false;
+      return;
+    }
+    if (chars.length <= 4) setTitleNote('');
+  };
+  const onTitlePaste = (e) => {
+    const pasted = (e.clipboardData && e.clipboardData.getData('text')) || '';
+    if (!pasted) return;
+    e.preventDefault();
+    const el = e.target;
+    const start = el.selectionStart || 0;
+    const end = el.selectionEnd || 0;
+    const next = title.slice(0, start) + pasted + title.slice(end);
+    const chars = yj1Chars(next);
+    pastedOver.current = chars.length > 4;
+    setTitle(chars.slice(0, 4).join(''));
+    setTitleNote(chars.length > 4 ? '标题最多 4 个字，详细内容写在正文里' : '');
+  };
   const goWrite = (nextType) => {
     setPostType(nextType);
     setStep(lockedDomain ? 'write' : 'domain');
@@ -349,13 +383,22 @@ function Yj1Publish({ state, presetDomain, error, onClose, onSubmit, onDone }) {
           }}>
             <p className="yj1-lede">{treeTitle(presetDomain || domain)} · {postType}</p>
             {postType === '求助' && me && <p className="yj1-lede">这条求助会扣 1 个灵感值。你现在有 {me.inspiration} 个。</p>}
-            <label>标题<input value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={40} placeholder="一句话把事情说清" /></label>
+            <label className="yj1-title-field">
+              <span className="yj1-title-field-hd"><span>标题</span><span className="yj1-title-count">{yj1Chars(title).length}/4</span></span>
+              <input value={title} maxLength={4} onBeforeInput={onTitleBeforeInput} onChange={(e) => onTitleChange(e.target.value)} onPaste={onTitlePaste} required placeholder="四个字以内" />
+            </label>
+            {titleNote && <p className="yj1-err" role="status">{titleNote}</p>}
             <label>正文<textarea value={body} onChange={(e) => setBody(e.target.value)} required rows={7} placeholder="把你希望对方看见的写在这里。" /></label>
-            {postType !== '求助' && (
-              <label className="yj1-check"><input type="checkbox" checked={anonymous} onChange={(e) => setAnonymous(e.target.checked)} /> 匿名发表</label>
-            )}
             {error && <p className="yj1-err">{error}</p>}
-            <button type="submit" className="yj1-btn" disabled={postType === '求助' && me && me.inspiration < 1}>{postType === '求助' && me && me.inspiration < 1 ? '灵感值不足' : '挂上这棵树'}</button>
+            <div className="yj1-publish-bar">
+              <button type="submit" className="yj1-btn" disabled={titleEmpty || (postType === '求助' && me && me.inspiration < 1)}>{postType === '求助' && me && me.inspiration < 1 ? '灵感值不足' : '挂上这棵树'}</button>
+              <div className="yj1-anon">
+                <span>匿名发布？</span>
+                <button type="button" className={anonymous ? 'is-on' : ''} aria-pressed={anonymous} onClick={() => setAnonymous(true)}>是</button>
+                <span>/</span>
+                <button type="button" className={!anonymous ? 'is-on' : ''} aria-pressed={!anonymous} onClick={() => setAnonymous(false)}>否</button>
+              </div>
+            </div>
           </form>
         )}
       </div>

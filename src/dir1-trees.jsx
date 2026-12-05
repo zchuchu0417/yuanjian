@@ -64,12 +64,6 @@ function yj1AdventureRound(posts) {
   return mixed;
 }
 
-function yj1Ritual(type) {
-  if (type === '许愿') return '你的许愿已被种下。';
-  if (type === '求助') return '你的求助已被挂出。';
-  return '纸条已挂上树。';
-}
-
 function yj1Summary(text) {
   const s = text || '';
   return s.length > 42 ? s.slice(0, 42) + '…' : s;
@@ -328,7 +322,6 @@ function Yj1Publish({ state, presetDomain, error, onClose, onSubmit, onDone }) {
   const [body, setBody] = React.useState('');
   const [anonymous, setAnonymous] = React.useState(false);
   const [titleNote, setTitleNote] = React.useState('');
-  const [ritual, setRitual] = React.useState('');
   const me = state.users[state.session];
   const lockedDomain = !!presetDomain;
   const showCrisis = domain === '情绪' || presetDomain === '情绪';
@@ -406,10 +399,7 @@ function Yj1Publish({ state, presetDomain, error, onClose, onSubmit, onDone }) {
           <form className="yj1-form" onSubmit={(e) => {
             e.preventDefault();
             const result = onSubmit({ postType, domain: presetDomain || domain, title, body, anonymous });
-            if (result && !result.error) {
-              setRitual(yj1Ritual(postType));
-              setTimeout(() => onDone(presetDomain || domain), 1100);
-            }
+            if (result && !result.error) onDone(presetDomain || domain);
           }}>
             <p className="yj1-lede">{treeTitle(presetDomain || domain)} · {postType}</p>
             {postType === '求助' && me && <p className="yj1-lede">这条求助会扣 1 个灵感值。你现在有 {me.inspiration} 个。</p>}
@@ -432,11 +422,6 @@ function Yj1Publish({ state, presetDomain, error, onClose, onSubmit, onDone }) {
           </form>
         )}
       </div>
-      {ritual && (
-        <div className="yj1-ritual">
-          <p>{ritual}</p>
-        </div>
-      )}
     </div>
   );
 }

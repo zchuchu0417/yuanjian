@@ -669,16 +669,17 @@ a { color: #A83B2C; }
   text-align: center; color: #F3E6C4; font-size: 13px; line-height: 1.75;
 }
 .yj1-mine-empty button { color: #F0D58A; font-size: 13px; border-bottom: 1px solid #F0D58A; }
+.yj1-mine-empty.is-plain { pointer-events: none; user-select: none; -webkit-user-select: none; }
 .yj1-mine-actions { flex: none; display: flex; justify-content: space-around; padding: 4px 12px 8px; }
 .yj1-mine-actions button { color: #F3E6C4; font-size: 15px; min-height: 40px; padding: 0 8px; }
-.yj1-oak { position: absolute; inset: 0; overflow: hidden; }
-.yj1-oak canvas { display: block; width: 100%; height: 100%; }
+.yj1-oak { position: absolute; inset: 0; overflow: hidden; touch-action: none; }
+.yj1-oak canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 .yj1-sky {
   background:
     radial-gradient(circle at 18% 14%, #f3d7a2 0 26px, rgba(232, 190, 110, 0.55) 28px, transparent 78px),
     linear-gradient(180deg, #10182a 0%, #121a28 48%, #1a2218 100%);
 }
-.yj1-full { position: absolute; inset: 0; z-index: 7; overflow: hidden; }
+.yj1-full { position: absolute; inset: 0; z-index: 7; overflow: hidden; user-select: none; -webkit-user-select: none; }
 .yj1-full-back {
   position: absolute; left: 16px; top: 4px; z-index: 6;
   min-width: 44px; min-height: 44px; color: #F3E6C4; font-size: 13px;
@@ -700,6 +701,7 @@ a { color: #A83B2C; }
   padding: 6px 14px; border-radius: 999px;
   background: rgba(14, 18, 24, 0.62); color: #F3E6C4;
   font-size: 12px; white-space: nowrap;
+  pointer-events: none; user-select: none; -webkit-user-select: none;
 }
   </style>
 </head>
@@ -908,6 +910,7 @@ if (typeof window !== 'undefined') {
   window.IosFrame = IosFrame;
 }
 
+
 /**
  * Showboard — App／小程序原型的展示板：三种有构图的摆法，代替「一排等大的手机」。
  *
@@ -1031,6 +1034,7 @@ function Showboard({ layout = 'hero', theme = {}, title, kicker, lede, screens =
 }
 
 Object.assign(window, { Showboard });
+
 
 const CATEGORIES = ['生活', '情绪', '学习', '技术', '办事'];
 const CAT_HINT = {
@@ -1510,6 +1514,7 @@ function chatLockedFor(chat, me) {
   return !!(last && last.from === me);
 }
 
+
 function Yj1InkTreeSvg() {
   return (
     <svg className="yj1-tree-ink" viewBox="0 0 390 210" width="390" height="210" aria-hidden="true">
@@ -1630,6 +1635,7 @@ function Yj1EmptyTree({ text }) {
   );
 }
 
+
 const YJ1_CRISIS = '若你正处于危险，或想伤害自己，请立即联系当地紧急救助。';
 const YJ1_ISLANDS = [
   { id: '奇遇', label: '奇遇树', sub: '懒得选？逛逛奇遇树', x: 531 / 2, y: 764 / 2 },
@@ -1694,12 +1700,6 @@ function yj1AdventureRound(posts) {
   const mixed = scatterNotes(interleaveAdventure(pool)).slice(0, YJ1_ROUND);
   yj1MarkSeen(mixed.map((p) => p.id));
   return mixed;
-}
-
-function yj1Ritual(type) {
-  if (type === '许愿') return '你的许愿已被种下。';
-  if (type === '求助') return '你的求助已被挂出。';
-  return '纸条已挂上树。';
 }
 
 function yj1Summary(text) {
@@ -1960,7 +1960,6 @@ function Yj1Publish({ state, presetDomain, error, onClose, onSubmit, onDone }) {
   const [body, setBody] = React.useState('');
   const [anonymous, setAnonymous] = React.useState(false);
   const [titleNote, setTitleNote] = React.useState('');
-  const [ritual, setRitual] = React.useState('');
   const me = state.users[state.session];
   const lockedDomain = !!presetDomain;
   const showCrisis = domain === '情绪' || presetDomain === '情绪';
@@ -2038,10 +2037,7 @@ function Yj1Publish({ state, presetDomain, error, onClose, onSubmit, onDone }) {
           <form className="yj1-form" onSubmit={(e) => {
             e.preventDefault();
             const result = onSubmit({ postType, domain: presetDomain || domain, title, body, anonymous });
-            if (result && !result.error) {
-              setRitual(yj1Ritual(postType));
-              setTimeout(() => onDone(presetDomain || domain), 1100);
-            }
+            if (result && !result.error) onDone(presetDomain || domain);
           }}>
             <p className="yj1-lede">{treeTitle(presetDomain || domain)} · {postType}</p>
             {postType === '求助' && me && <p className="yj1-lede">这条求助会扣 1 个灵感值。你现在有 {me.inspiration} 个。</p>}
@@ -2064,14 +2060,10 @@ function Yj1Publish({ state, presetDomain, error, onClose, onSubmit, onDone }) {
           </form>
         )}
       </div>
-      {ritual && (
-        <div className="yj1-ritual">
-          <p>{ritual}</p>
-        </div>
-      )}
     </div>
   );
 }
+
 
 const YJ1_ORBIT_KEY = 'yuanjian-orbit-seen';
 
@@ -2247,25 +2239,19 @@ function Yj1OakStage({ slips, interactive, onOpen, onWrite, onDrag }) {
     const list = slips || [];
     list.forEach((spec, i) => {
       const n = Math.max(list.length, 1);
-      const a = (i / n) * Math.PI * 2 - Math.PI / 2;
-      const near = i % 2 === 0;
-      const radius = near ? 1.12 : 1.42;
-      const y = 2.05 + (i % 3) * 0.28;
       const map = yj1SlipTexture(THREE, spec);
       const mat = new THREE.SpriteMaterial({ map, transparent: true, depthTest: false, depthWrite: false });
       mat.toneMapped = false;
       const sprite = new THREE.Sprite(mat);
       sprite.renderOrder = 2;
-      sprite.position.set(Math.cos(a) * radius, y, Math.sin(a) * radius);
-      const s = near ? 1 : 0.82;
-      sprite.scale.set(0.34 * s, 0.8 * s, 1);
       sprite.userData = spec;
+      sprite.userData.angle = (i / n) * Math.PI * 2 - Math.PI / 2;
       scene.add(sprite);
       sprites.push(sprite);
     });
     const ray = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
-    const state = { yaw: 0.55, vel: 0, drag: false, moved: false, lx: 0, hover: null };
+    const state = { yaw: 0.55, vel: 0, drag: false, tap: false, moved: false, lx: 0, ly: 0, hover: null };
 
     const resize = () => {
       const w = el.clientWidth || 390;
@@ -2283,6 +2269,44 @@ function Yj1OakStage({ slips, interactive, onOpen, onWrite, onDrag }) {
       camera.position.set(Math.sin(state.yaw) * r, 2.15, Math.cos(state.yaw) * r);
       camera.lookAt(0, 2.15, 0);
     };
+    const right = new THREE.Vector3();
+    const axisUp = new THREE.Vector3();
+    const forward = new THREE.Vector3();
+    const layoutSlips = () => {
+      const rect = renderer.domElement.getBoundingClientRect();
+      const w = rect.width || 390;
+      const h = rect.height || 756;
+      const sw = 36;
+      const sh = 104;
+      const cx = w / 2;
+      const cy = h * 0.4;
+      const Rx = Math.max(48, Math.min(148, w / 2 - 16 - sw / 2));
+      const Ry = Math.max(48, Math.min(186, cy - 56 - sh / 2, h - 16 - cy - sh / 2));
+      const tanv = Math.tan((camera.fov * Math.PI / 180) / 2);
+      const tanh = tanv * camera.aspect;
+      right.set(1, 0, 0).applyQuaternion(camera.quaternion);
+      axisUp.set(0, 1, 0).applyQuaternion(camera.quaternion);
+      camera.getWorldDirection(forward);
+      sprites.forEach((sprite) => {
+        const rel = sprite.userData.angle - state.yaw;
+        const front = Math.cos(rel) > 0;
+        const s = front ? 1 : 0.86;
+        const lift = state.hover === sprite ? 8 : 0;
+        const px = cx + Math.cos(rel) * Rx;
+        const py = cy + Math.sin(rel) * Ry - lift;
+        const pw = sw * s;
+        const ph = sh * s;
+        const dist = front ? 6.4 : 7.6;
+        const ndcX = (px / w) * 2 - 1;
+        const ndcY = 1 - (py / h) * 2;
+        sprite.position.copy(camera.position);
+        sprite.position.addScaledVector(forward, dist);
+        sprite.position.addScaledVector(right, ndcX * dist * tanh);
+        sprite.position.addScaledVector(axisUp, ndcY * dist * tanv);
+        sprite.scale.set((pw / w) * 2 * dist * tanh, (ph / h) * 2 * dist * tanv, 1);
+        sprite.material.color.setHex(state.hover === sprite ? 0xfff4e4 : 0xffffff);
+      });
+    };
 
     let frame = 0;
     const loop = () => {
@@ -2293,6 +2317,7 @@ function Yj1OakStage({ slips, interactive, onOpen, onWrite, onDrag }) {
         if (Math.abs(state.vel) < 0.0004) state.vel = 0;
       }
       placeCamera();
+      layoutSlips();
       renderer.render(scene, camera);
     };
     loop();
@@ -2307,19 +2332,26 @@ function Yj1OakStage({ slips, interactive, onOpen, onWrite, onDrag }) {
     };
     const setHover = (obj) => {
       if (state.hover === obj) return;
-      if (state.hover) state.hover.scale.multiplyScalar(1 / 1.08);
       state.hover = obj;
-      if (obj) obj.scale.multiplyScalar(1.08);
       renderer.domElement.style.cursor = obj ? 'pointer' : '';
     };
     const down = (ev) => {
-      if (!interactive) return;
-      state.drag = true;
+      if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+      if (ev.cancelable) ev.preventDefault();
       state.moved = false;
-      state.vel = 0;
       state.lx = ev.clientX;
+      state.ly = ev.clientY;
+      if (!interactive) {
+        state.tap = true;
+        return;
+      }
+      state.drag = true;
+      state.vel = 0;
     };
     const move = (ev) => {
+      if (state.tap && !interactive) {
+        if (Math.abs(ev.clientX - state.lx) > 3 || Math.abs(ev.clientY - state.ly) > 3) state.moved = true;
+      }
       if (interactive && state.drag) {
         const dx = ev.clientX - state.lx;
         if (Math.abs(dx) > 2) state.moved = true;
@@ -2333,8 +2365,10 @@ function Yj1OakStage({ slips, interactive, onOpen, onWrite, onDrag }) {
       setHover(pick(ev));
     };
     const up = (ev) => {
-      if (!state.drag) return;
+      const tapping = state.tap || state.drag;
+      if (!tapping) return;
       state.drag = false;
+      state.tap = false;
       if (!state.moved) {
         const obj = pick(ev);
         if (obj && obj.userData) {
@@ -2426,7 +2460,7 @@ function Yj1FullTree({ state, mode, domain, round, onBack, onOpen, onWrite }) {
       {domain === '情绪' && <p className="yj1-full-crisis">{YJ1_CRISIS}</p>}
       <Yj1OakStage slips={slips} interactive onOpen={onOpen} onWrite={mode === 'domain' ? onWrite : null} onDrag={hideTip} />
       {mode === 'mine' && slips.length === 0 && (
-        <div className="yj1-mine-empty">
+        <div className="yj1-mine-empty is-plain">
           <p>这棵树上还没有笺。</p>
           <p>去写一帖，或逛逛奇遇树。</p>
         </div>
@@ -2435,6 +2469,7 @@ function Yj1FullTree({ state, mode, domain, round, onBack, onOpen, onWrite }) {
     </div>
   );
 }
+
 
 const YJ1_DEFINITION = '人类互助聚集地：你的提问、回复、被认可，都会被看见。';
 const YJ1_INSPIRATION_NOTE = '灵感值：公开求助每帖扣 1 个，许愿、吐槽和分享不扣；注册送 5 个，每日首次登录 +1，连续第 7 天再额外 +5，求助被认可后恢复 1 个。';

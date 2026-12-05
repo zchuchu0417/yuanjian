@@ -172,25 +172,19 @@ function Yj1OakStage({ slips, interactive, onOpen, onWrite, onDrag }) {
     const list = slips || [];
     list.forEach((spec, i) => {
       const n = Math.max(list.length, 1);
-      const a = (i / n) * Math.PI * 2 - Math.PI / 2;
-      const near = i % 2 === 0;
-      const radius = near ? 1.12 : 1.42;
-      const y = 2.05 + (i % 3) * 0.28;
       const map = yj1SlipTexture(THREE, spec);
       const mat = new THREE.SpriteMaterial({ map, transparent: true, depthTest: false, depthWrite: false });
       mat.toneMapped = false;
       const sprite = new THREE.Sprite(mat);
       sprite.renderOrder = 2;
-      sprite.position.set(Math.cos(a) * radius, y, Math.sin(a) * radius);
-      const s = near ? 1 : 0.82;
-      sprite.scale.set(0.34 * s, 0.8 * s, 1);
       sprite.userData = spec;
+      sprite.userData.angle = (i / n) * Math.PI * 2 - Math.PI / 2;
       scene.add(sprite);
       sprites.push(sprite);
     });
     const ray = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
-    const state = { yaw: 0.55, vel: 0, drag: false, moved: false, lx: 0, hover: null };
+    const state = { yaw: 0.55, vel: 0, drag: false, tap: false, moved: false, lx: 0, ly: 0, hover: null };
 
     const resize = () => {
       const w = el.clientWidth || 390;
@@ -208,6 +202,44 @@ function Yj1OakStage({ slips, interactive, onOpen, onWrite, onDrag }) {
       camera.position.set(Math.sin(state.yaw) * r, 2.15, Math.cos(state.yaw) * r);
       camera.lookAt(0, 2.15, 0);
     };
+    const right = new THREE.Vector3();
+    const axisUp = new THREE.Vector3();
+    const forward = new THREE.Vector3();
+    const layoutSlips = () => {
+      const rect = renderer.domElement.getBoundingClientRect();
+      const w = rect.width || 390;
+      const h = rect.height || 756;
+      const sw = 36;
+      const sh = 104;
+      const cx = w / 2;
+      const cy = h * 0.4;
+      const Rx = Math.max(48, Math.min(148, w / 2 - 16 - sw / 2));
+      const Ry = Math.max(48, Math.min(186, cy - 56 - sh / 2, h - 16 - cy - sh / 2));
+      const tanv = Math.tan((camera.fov * Math.PI / 180) / 2);
+      const tanh = tanv * camera.aspect;
+      right.set(1, 0, 0).applyQuaternion(camera.quaternion);
+      axisUp.set(0, 1, 0).applyQuaternion(camera.quaternion);
+      camera.getWorldDirection(forward);
+      sprites.forEach((sprite) => {
+        const rel = sprite.userData.angle - state.yaw;
+        const front = Math.cos(rel) > 0;
+        const s = front ? 1 : 0.86;
+        const lift = state.hover === sprite ? 8 : 0;
+        const px = cx + Math.cos(rel) * Rx;
+        const py = cy + Math.sin(rel) * Ry - lift;
+        const pw = sw * s;
+        const ph = sh * s;
+        const dist = front ? 6.4 : 7.6;
+        const ndcX = (px / w) * 2 - 1;
+        const ndcY = 1 - (py / h) * 2;
+        sprite.position.copy(camera.position);
+        sprite.position.addScaledVector(forward, dist);
+        sprite.position.addScaledVector(right, ndcX * dist * tanh);
+        sprite.position.addScaledVector(axisUp, ndcY * dist * tanv);
+        sprite.scale.set((pw / w) * 2 * dist * tanh, (ph / h) * 2 * dist * tanv, 1);
+        sprite.material.color.setHex(state.hover === sprite ? 0xfff4e4 : 0xffffff);
+      });
+    };
 
     let frame = 0;
     const loop = () => {
@@ -218,6 +250,7 @@ function Yj1OakStage({ slips, interactive, onOpen, onWrite, onDrag }) {
         if (Math.abs(state.vel) < 0.0004) state.vel = 0;
       }
       placeCamera();
+      layoutSlips();
       renderer.render(scene, camera);
     };
     loop();
@@ -232,19 +265,26 @@ function Yj1OakStage({ slips, interactive, onOpen, onWrite, onDrag }) {
     };
     const setHover = (obj) => {
       if (state.hover === obj) return;
-      if (state.hover) state.hover.scale.multiplyScalar(1 / 1.08);
       state.hover = obj;
-      if (obj) obj.scale.multiplyScalar(1.08);
       renderer.domElement.style.cursor = obj ? 'pointer' : '';
     };
     const down = (ev) => {
-      if (!interactive) return;
-      state.drag = true;
+      if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+      if (ev.cancelable) ev.preventDefault();
       state.moved = false;
-      state.vel = 0;
       state.lx = ev.clientX;
+      state.ly = ev.clientY;
+      if (!interactive) {
+        state.tap = true;
+        return;
+      }
+      state.drag = true;
+      state.vel = 0;
     };
     const move = (ev) => {
+      if (state.tap && !interactive) {
+        if (Math.abs(ev.clientX - state.lx) > 3 || Math.abs(ev.clientY - state.ly) > 3) state.moved = true;
+      }
       if (interactive && state.drag) {
         const dx = ev.clientX - state.lx;
         if (Math.abs(dx) > 2) state.moved = true;
@@ -258,8 +298,10 @@ function Yj1OakStage({ slips, interactive, onOpen, onWrite, onDrag }) {
       setHover(pick(ev));
     };
     const up = (ev) => {
-      if (!state.drag) return;
+      const tapping = state.tap || state.drag;
+      if (!tapping) return;
       state.drag = false;
+      state.tap = false;
       if (!state.moved) {
         const obj = pick(ev);
         if (obj && obj.userData) {
@@ -351,7 +393,7 @@ function Yj1FullTree({ state, mode, domain, round, onBack, onOpen, onWrite }) {
       {domain === '情绪' && <p className="yj1-full-crisis">{YJ1_CRISIS}</p>}
       <Yj1OakStage slips={slips} interactive onOpen={onOpen} onWrite={mode === 'domain' ? onWrite : null} onDrag={hideTip} />
       {mode === 'mine' && slips.length === 0 && (
-        <div className="yj1-mine-empty">
+        <div className="yj1-mine-empty is-plain">
           <p>这棵树上还没有笺。</p>
           <p>去写一帖，或逛逛奇遇树。</p>
         </div>

@@ -383,74 +383,34 @@ function Yj1Chat({ state, peerId, onBack, onSend, error }) {
   );
 }
 
-function Yj1Profile({ state, onSkills, onAdvance, onLogout, onReset, onOpen, onHelp }) {
+function Yj1Profile({ state, onOpen, onLogout, onReset, onPublish, onAdventure, onLook }) {
   const me = state.users[state.session];
   if (!me) return null;
-  const todayClaimed = me.lastLoginDay === (state.clockDay || 0);
-  const questions = state.posts.filter((p) => p.author === me.id && !p.removed);
-  const answers = [];
-  state.posts.forEach((p) => {
-    if (p.removed) return;
-    (p.replies || []).forEach((r) => {
-      if (r.author === me.id) answers.push({ post: p, reply: r });
-    });
-  });
+  const slips = yj1FullSlips(state, 'mine');
   return (
-    <div className="yj1-col yj1-me">
-      <header className="yj1-top">
-        <div>
-          <p className="yj1-brand">我的</p>
-          <p className="yj1-lede">灵感值、微光值和回响值，以及你写下的问题和回答。</p>
-        </div>
-      </header>
-      <div className="yj1-scroll yj1-pad">
-        <h1 className="yj1-name">{me.name}</h1>
-        <div className="yj1-nums yj1-nums-three">
-          <div>
-            <b>{me.inspiration || 0}</b>
-            <span>灵感值</span>
+    <div className="yj1-col yj1-me yj1-mine-page">
+      <div className="yj1-mine-top">
+        <p>我的</p>
+        <button type="button" className="yj1-lookall" onClick={onLook}>看看全树</button>
+      </div>
+      <div className="yj1-mine-metrics">
+        <div><b>{me.inspiration || 0}</b><span>灵感</span></div>
+        <div><b>{me.glow || 0}</b><span>微光</span></div>
+        <div><b>{me.echo || 0}</b><span>回响</span></div>
+      </div>
+      <div className="yj1-mine-stage yj1-sky">
+        <Yj1OakStage slips={slips} interactive={false} onOpen={onOpen} />
+        {slips.length === 0 && (
+          <div className="yj1-mine-empty">
+            <p>这棵树上还没有笺。</p>
+            <p>去<button type="button" onClick={onPublish}>写一帖</button>，或逛逛<button type="button" onClick={onAdventure}>奇遇树</button>。</p>
           </div>
-          <div>
-            <b>{me.glow || 0}</b>
-            <span>微光值</span>
-          </div>
-          <div>
-            <b>{me.echo || 0}</b>
-            <span>回响值</span>
-          </div>
-        </div>
-        <p className="yj1-def-note">{YJ1_INSPIRATION_NOTE}</p>
-        <p className="yj1-def-note">{YJ1_GLOW_NOTE}</p>
-        <p className="yj1-def-note">{YJ1_ECHO_NOTE}</p>
-        <p className="yj1-lede">已连续登录 {me.streak || 0} 天。每日首次登录 +1；连续第 7 天，当天再额外 +5。</p>
-        <button type="button" className="yj1-link" onClick={onAdvance}>{todayClaimed ? '模拟明天首次登录' : '模拟今日首次登录'}</button>
-        <h2 className="yj1-sec">我的问题</h2>
-        {questions.length === 0 && <p className="yj1-empty">还没有提问。</p>}
-        {questions.map((p) => (
-          <button type="button" key={p.id} className="yj1-mine" onClick={() => onOpen && onOpen(p.id)}>
-            <b>{p.title}</b>
-            <span>{p.type}{p.paid ? '  ' + p.paid : ''}</span>
-          </button>
-        ))}
-        <h2 className="yj1-sec">我的回答</h2>
-        {answers.length === 0 && <p className="yj1-empty">还没有回答。</p>}
-        {answers.map(({ post, reply }) => (
-          <button type="button" key={reply.id} className="yj1-mine" onClick={() => onOpen && onOpen(post.id)}>
-            <b>{reply.text}</b>
-            <span>回应「{post.title}」</span>
-          </button>
-        ))}
-        <h2 className="yj1-sec">可应</h2>
-        <button type="button" className="yj1-link" onClick={onHelp}>按技能看可应之帖</button>
-        <h2 className="yj1-sec">技能</h2>
-        <div className="yj1-row">{(me.skills || []).map((c) => <span key={c} className="yj1-tag is-on">{c}</span>)}</div>
-        <button type="button" className="yj1-link" onClick={onSkills}>修订技能</button>
-        <h2 className="yj1-sec">账号</h2>
-        <p className="yj1-body">邮箱 {me.email || '未填写'}。密码只保存在这台设备的浏览器里。</p>
-        <div className="yj1-actions">
-          <button type="button" className="yj1-link" onClick={onLogout}>退出登录</button>
-          <button type="button" className="yj1-link" onClick={onReset}>重置演示数据</button>
-        </div>
+        )}
+      </div>
+      {slips.length > 0 && <p className="yj1-mine-cap">红底白字是我写的，白底红字是我回复过的</p>}
+      <div className="yj1-mine-actions">
+        <button type="button" onClick={onLogout}>退出登录</button>
+        <button type="button" onClick={onReset}>重置演示数据</button>
       </div>
     </div>
   );
@@ -541,6 +501,7 @@ function Yj1Phone({ initial, persistKey, preset, screenBg }) {
         onOpen={(postId) => go({ name: 'detail', postId, back: { name: 'domain', domain: nav.domain } })}
         onPublish={() => { if (need('发布')) return; go({ name: 'publish', domain: nav.domain }); }}
         onBack={() => go({ name: 'home' })}
+        onLook={() => go({ name: 'fulltree', mode: 'domain', domain: nav.domain, back: { name: 'domain', domain: nav.domain } })}
       />
     );
   } else if (nav.name === 'adventure') {
@@ -552,6 +513,7 @@ function Yj1Phone({ initial, persistKey, preset, screenBg }) {
         onOpen={(postId) => go({ name: 'detail', postId, back: { name: 'adventure' } })}
         onFrom={(domain) => go({ name: 'domain', domain })}
         onBack={() => go({ name: 'home' })}
+        onLook={() => go({ name: 'fulltree', mode: 'adventure', back: { name: 'adventure' } })}
       />
     );
   } else if (nav.name === 'detail') {
@@ -564,6 +526,18 @@ function Yj1Phone({ initial, persistKey, preset, screenBg }) {
         onRecognize={(replyId) => dispatch({ type: 'RECOGNIZE', postId: nav.postId, replyId })}
         onFriend={(to, text) => { const r = dispatch({ type: 'REQUEST_FRIEND', to, text }); if (!r.error) setToast('请求已送出'); }}
         onChat={(peerId) => go({ name: 'chat', peerId })}
+      />
+    );
+  } else if (nav.name === 'fulltree') {
+    body = (
+      <Yj1FullTree
+        state={state}
+        mode={nav.mode}
+        domain={nav.domain}
+        round={round}
+        onBack={() => go(nav.back || { name: 'home' })}
+        onOpen={(postId) => go({ name: 'detail', postId, back: nav })}
+        onWrite={() => { if (need('发布')) return; go({ name: 'publish', domain: nav.domain }); }}
       />
     );
   } else if (nav.name === 'help') {
@@ -591,9 +565,10 @@ function Yj1Phone({ initial, persistKey, preset, screenBg }) {
     body = (
       <Yj1Profile
         state={state}
-        onSkills={() => go({ name: 'skills' })}
-        onHelp={() => go({ name: 'help' })}
         onOpen={(postId) => go({ name: 'detail', postId, back: { name: 'me' } })}
+        onPublish={() => { if (need('发布')) return; go({ name: 'publish' }); }}
+        onAdventure={openAdventure}
+        onLook={() => go({ name: 'fulltree', mode: 'mine', back: { name: 'me' } })}
         onAdvance={() => {
           const r = dispatch({ type: 'ADVANCE_DAY' });
           if (!r || r.error) return;

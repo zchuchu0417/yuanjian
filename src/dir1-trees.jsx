@@ -222,7 +222,7 @@ function Yj1Home({ onAdventure, onDomain }) {
   );
 }
 
-function Yj1TreePage({ state, title, posts, onOpen, onFrom, showFrom, crisis, onPublish, onRefresh, onBack }) {
+function Yj1TreePage({ state, title, posts, onOpen, onFrom, showFrom, crisis, onPublish, onRefresh, onBack, onLook }) {
   const [type, setType] = React.useState('');
   const [sort, setSort] = React.useState(showFrom ? 'round' : 'latest');
   const [pull, setPull] = React.useState(0);
@@ -256,6 +256,7 @@ function Yj1TreePage({ state, title, posts, onOpen, onFrom, showFrom, crisis, on
           <div className="yj1-moon-title">
             <p>{title}</p>
           </div>
+          {onLook && <button type="button" className="yj1-lookall yj1-lookall-tree" onClick={onLook}>看看全树</button>}
           {crisis && <p className="yj1-moon-crisis">{YJ1_CRISIS}</p>}
           <Yj1MoonTree adventure={!!showFrom} posts={ordered} onOpen={onOpen} onWrite={onPublish} />
           <div className="yj1-moon-filters">
@@ -287,7 +288,7 @@ function Yj1TreePage({ state, title, posts, onOpen, onFrom, showFrom, crisis, on
   );
 }
 
-function Yj1Domain({ state, domain, onOpen, onPublish, onBack }) {
+function Yj1Domain({ state, domain, onOpen, onPublish, onBack, onLook }) {
   const posts = publicPosts(state).filter((p) => p.domain === domain);
   return (
     <Yj1TreePage
@@ -298,11 +299,12 @@ function Yj1Domain({ state, domain, onOpen, onPublish, onBack }) {
       crisis={domain === '情绪'}
       onPublish={onPublish}
       onBack={onBack}
+      onLook={onLook}
     />
   );
 }
 
-function Yj1Adventure({ state, round, onRefresh, onOpen, onFrom, onBack }) {
+function Yj1Adventure({ state, round, onRefresh, onOpen, onFrom, onBack, onLook }) {
   return (
     <Yj1TreePage
       state={state}
@@ -313,6 +315,7 @@ function Yj1Adventure({ state, round, onRefresh, onOpen, onFrom, onBack }) {
       showFrom
       onRefresh={onRefresh}
       onBack={onBack}
+      onLook={onLook}
     />
   );
 }

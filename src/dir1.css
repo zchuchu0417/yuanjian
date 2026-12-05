@@ -629,3 +629,65 @@ a { color: #A83B2C; }
 }
 .yj1-ritual p { font-size: 22px; font-weight: 700; letter-spacing: 0.08em; text-align: center; padding: 0 28px; }
 .yj1-pull { text-align: center; color: #5C564C; font-size: 12px; padding: 6px 0 2px; }
+.yj1-lookall {
+  min-width: 44px; min-height: 44px; padding: 0 2px;
+  color: #F0D58A; font-size: 13px; letter-spacing: 0.04em;
+}
+.yj1-lookall-tree { position: absolute; right: 8px; top: 0; z-index: 5; }
+.yj1-mine-page {
+  height: 100%; display: flex; flex-direction: column;
+  position: relative; overflow: hidden; box-sizing: border-box;
+  padding-bottom: 78px; background: #0E1218;
+}
+.yj1-mine-top {
+  position: relative; z-index: 4;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 48px; padding: 0 8px 0 16px; flex: none;
+}
+.yj1-mine-top p { font-size: 18px; font-weight: 700; color: #F3E6C4; }
+.yj1-mine-metrics {
+  position: absolute; z-index: 4; pointer-events: none;
+  left: 118px; right: 18px; top: 58px;
+  display: flex; justify-content: space-between;
+}
+.yj1-mine-metrics b { display: block; font-size: 16px; line-height: 1.1; color: #FBF6EE; font-weight: 700; }
+.yj1-mine-metrics span { font-size: 10px; color: #A89C8A; }
+.yj1-mine-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+.yj1-mine-cap { flex: none; text-align: center; font-size: 10px; line-height: 1.5; color: #F3E6C4; padding: 2px 16px 8px; }
+.yj1-mine-empty {
+  position: absolute; left: 28px; right: 28px; top: 46%; z-index: 4;
+  text-align: center; color: #F3E6C4; font-size: 13px; line-height: 1.75;
+}
+.yj1-mine-empty button { color: #F0D58A; font-size: 13px; border-bottom: 1px solid #F0D58A; }
+.yj1-mine-actions { flex: none; display: flex; justify-content: space-around; padding: 4px 12px 8px; }
+.yj1-mine-actions button { color: #F3E6C4; font-size: 15px; min-height: 40px; padding: 0 8px; }
+.yj1-oak { position: absolute; inset: 0; overflow: hidden; }
+.yj1-oak canvas { display: block; width: 100%; height: 100%; }
+.yj1-sky {
+  background:
+    radial-gradient(circle at 18% 14%, #f3d7a2 0 26px, rgba(232, 190, 110, 0.55) 28px, transparent 78px),
+    linear-gradient(180deg, #10182a 0%, #121a28 48%, #1a2218 100%);
+}
+.yj1-full { position: absolute; inset: 0; z-index: 7; overflow: hidden; }
+.yj1-full-back {
+  position: absolute; left: 16px; top: 4px; z-index: 6;
+  min-width: 44px; min-height: 44px; color: #F3E6C4; font-size: 13px;
+}
+.yj1-full-title {
+  position: absolute; left: 64px; right: 64px; top: 14px; z-index: 5;
+  text-align: center; pointer-events: none;
+  color: #F3E6C4; font-family: "Noto Serif SC", serif; font-weight: 700;
+  font-size: 18px; letter-spacing: 0.12em;
+}
+.yj1-full-crisis {
+  position: absolute; left: 148px; right: 14px; top: 52px; z-index: 5;
+  margin: 0; pointer-events: none;
+  color: #EBD2B4; font-size: 11px; line-height: 1.45;
+}
+.yj1-orbit-tip {
+  position: absolute; left: 50%; bottom: 28px; z-index: 6;
+  transform: translateX(-50%);
+  padding: 6px 14px; border-radius: 999px;
+  background: rgba(14, 18, 24, 0.62); color: #F3E6C4;
+  font-size: 12px; white-space: nowrap;
+}

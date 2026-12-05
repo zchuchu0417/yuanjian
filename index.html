@@ -639,6 +639,68 @@ a { color: #A83B2C; }
 }
 .yj1-ritual p { font-size: 22px; font-weight: 700; letter-spacing: 0.08em; text-align: center; padding: 0 28px; }
 .yj1-pull { text-align: center; color: #5C564C; font-size: 12px; padding: 6px 0 2px; }
+.yj1-lookall {
+  min-width: 44px; min-height: 44px; padding: 0 2px;
+  color: #F0D58A; font-size: 13px; letter-spacing: 0.04em;
+}
+.yj1-lookall-tree { position: absolute; right: 8px; top: 0; z-index: 5; }
+.yj1-mine-page {
+  height: 100%; display: flex; flex-direction: column;
+  position: relative; overflow: hidden; box-sizing: border-box;
+  padding-bottom: 78px; background: #0E1218;
+}
+.yj1-mine-top {
+  position: relative; z-index: 4;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 48px; padding: 0 8px 0 16px; flex: none;
+}
+.yj1-mine-top p { font-size: 18px; font-weight: 700; color: #F3E6C4; }
+.yj1-mine-metrics {
+  position: absolute; z-index: 4; pointer-events: none;
+  left: 118px; right: 18px; top: 58px;
+  display: flex; justify-content: space-between;
+}
+.yj1-mine-metrics b { display: block; font-size: 16px; line-height: 1.1; color: #FBF6EE; font-weight: 700; }
+.yj1-mine-metrics span { font-size: 10px; color: #A89C8A; }
+.yj1-mine-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+.yj1-mine-cap { flex: none; text-align: center; font-size: 10px; line-height: 1.5; color: #F3E6C4; padding: 2px 16px 8px; }
+.yj1-mine-empty {
+  position: absolute; left: 28px; right: 28px; top: 46%; z-index: 4;
+  text-align: center; color: #F3E6C4; font-size: 13px; line-height: 1.75;
+}
+.yj1-mine-empty button { color: #F0D58A; font-size: 13px; border-bottom: 1px solid #F0D58A; }
+.yj1-mine-actions { flex: none; display: flex; justify-content: space-around; padding: 4px 12px 8px; }
+.yj1-mine-actions button { color: #F3E6C4; font-size: 15px; min-height: 40px; padding: 0 8px; }
+.yj1-oak { position: absolute; inset: 0; overflow: hidden; }
+.yj1-oak canvas { display: block; width: 100%; height: 100%; }
+.yj1-sky {
+  background:
+    radial-gradient(circle at 18% 14%, #f3d7a2 0 26px, rgba(232, 190, 110, 0.55) 28px, transparent 78px),
+    linear-gradient(180deg, #10182a 0%, #121a28 48%, #1a2218 100%);
+}
+.yj1-full { position: absolute; inset: 0; z-index: 7; overflow: hidden; }
+.yj1-full-back {
+  position: absolute; left: 16px; top: 4px; z-index: 6;
+  min-width: 44px; min-height: 44px; color: #F3E6C4; font-size: 13px;
+}
+.yj1-full-title {
+  position: absolute; left: 64px; right: 64px; top: 14px; z-index: 5;
+  text-align: center; pointer-events: none;
+  color: #F3E6C4; font-family: "Noto Serif SC", serif; font-weight: 700;
+  font-size: 18px; letter-spacing: 0.12em;
+}
+.yj1-full-crisis {
+  position: absolute; left: 148px; right: 14px; top: 52px; z-index: 5;
+  margin: 0; pointer-events: none;
+  color: #EBD2B4; font-size: 11px; line-height: 1.45;
+}
+.yj1-orbit-tip {
+  position: absolute; left: 50%; bottom: 28px; z-index: 6;
+  transform: translateX(-50%);
+  padding: 6px 14px; border-radius: 999px;
+  background: rgba(14, 18, 24, 0.62); color: #F3E6C4;
+  font-size: 12px; white-space: nowrap;
+}
   </style>
 </head>
 <body>
@@ -646,6 +708,7 @@ a { color: #A83B2C; }
   <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
   <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
   <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+  <script src="vendor/three.min.js"></script>
   <script type="text/babel">
 /**
  * IosFrame — iPhone设备边框
@@ -1046,7 +1109,9 @@ function makeSeed() {
       { id: 'r1', author: 'heqiming', text: '我周末上午有空，可以过去陪。你把新家小区名发给我，我十点前到。', time: '今天' },
       { id: 'r2', author: 'chenan', text: '如果临时找不到人，也可以先把它放在习惯的小房间，少开门，会比一直抱着稳一些。', time: '今天' },
     ], ['r1']),
-    note('n2', '生活', '吐槽', 'heqiming', '物业群又', '物业群又在转发水果团购。一周三次，群消息把停水通知都顶没了。不是反对团购，是想请物业把通知和广告分开。', 96, false),
+    note('n2', '生活', '吐槽', 'heqiming', '物业群又', '物业群又在转发水果团购。一周三次，群消息把停水通知都顶没了。不是反对团购，是想请物业把通知和广告分开。', 96, false, [
+      { id: 'r12', author: 'jiangcheng', text: '通知和团购分成两个群，会好找很多。', time: '昨天' },
+    ]),
     note('n3', '生活', '求助', 'linxiaoman', '求推荐能', '求推荐能上门的膝关节护理。家里老人膝关节不适，希望找过上门护理或可靠康复建议的人指一条路。', 80, false),
     note('n4', '学业', '求助', 'chenan', '论文答辩', '论文答辩的十分钟，怎么开头比较稳。想把研究问题在两分钟内讲清楚，后面再展开方法。求走过这条路的人分享开场结构。', 100, false, [
       { id: 'r6', author: 'zhouwan', text: '我是先用一句「我要回答的问题是……」开场，委员会往往就会安静下来。', time: '昨天' },
@@ -1789,7 +1854,7 @@ function Yj1Home({ onAdventure, onDomain }) {
   );
 }
 
-function Yj1TreePage({ state, title, posts, onOpen, onFrom, showFrom, crisis, onPublish, onRefresh, onBack }) {
+function Yj1TreePage({ state, title, posts, onOpen, onFrom, showFrom, crisis, onPublish, onRefresh, onBack, onLook }) {
   const [type, setType] = React.useState('');
   const [sort, setSort] = React.useState(showFrom ? 'round' : 'latest');
   const [pull, setPull] = React.useState(0);
@@ -1823,6 +1888,7 @@ function Yj1TreePage({ state, title, posts, onOpen, onFrom, showFrom, crisis, on
           <div className="yj1-moon-title">
             <p>{title}</p>
           </div>
+          {onLook && <button type="button" className="yj1-lookall yj1-lookall-tree" onClick={onLook}>看看全树</button>}
           {crisis && <p className="yj1-moon-crisis">{YJ1_CRISIS}</p>}
           <Yj1MoonTree adventure={!!showFrom} posts={ordered} onOpen={onOpen} onWrite={onPublish} />
           <div className="yj1-moon-filters">
@@ -1854,7 +1920,7 @@ function Yj1TreePage({ state, title, posts, onOpen, onFrom, showFrom, crisis, on
   );
 }
 
-function Yj1Domain({ state, domain, onOpen, onPublish, onBack }) {
+function Yj1Domain({ state, domain, onOpen, onPublish, onBack, onLook }) {
   const posts = publicPosts(state).filter((p) => p.domain === domain);
   return (
     <Yj1TreePage
@@ -1865,11 +1931,12 @@ function Yj1Domain({ state, domain, onOpen, onPublish, onBack }) {
       crisis={domain === '情绪'}
       onPublish={onPublish}
       onBack={onBack}
+      onLook={onLook}
     />
   );
 }
 
-function Yj1Adventure({ state, round, onRefresh, onOpen, onFrom, onBack }) {
+function Yj1Adventure({ state, round, onRefresh, onOpen, onFrom, onBack, onLook }) {
   return (
     <Yj1TreePage
       state={state}
@@ -1880,6 +1947,7 @@ function Yj1Adventure({ state, round, onRefresh, onOpen, onFrom, onBack }) {
       showFrom
       onRefresh={onRefresh}
       onBack={onBack}
+      onLook={onLook}
     />
   );
 }
@@ -2001,6 +2069,369 @@ function Yj1Publish({ state, presetDomain, error, onClose, onSubmit, onDone }) {
           <p>{ritual}</p>
         </div>
       )}
+    </div>
+  );
+}
+
+const YJ1_ORBIT_KEY = 'yuanjian-orbit-seen';
+
+function yj1SlipTexture(THREE, spec) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 180;
+  canvas.height = 420;
+  const g = canvas.getContext('2d');
+  const mine = spec.kind === 'mine';
+  const reply = spec.kind === 'reply';
+  const write = spec.kind === 'write';
+  const red = mine || spec.kind === 'note';
+  g.clearRect(0, 0, 180, 420);
+  g.fillStyle = red ? '#C44738' : '#FBF6EE';
+  g.beginPath();
+  g.rect(8, 8, 164, 392);
+  g.fill();
+  if (red) {
+    g.fillStyle = '#A83B2C';
+    g.beginPath();
+    g.moveTo(8, 400);
+    g.lineTo(90, 372);
+    g.lineTo(172, 400);
+    g.closePath();
+    g.fill();
+  } else {
+    g.strokeStyle = write ? '#C44738' : '#DCC8B4';
+    g.lineWidth = 6;
+    g.strokeRect(11, 11, 158, 386);
+  }
+  const ink = red ? '#FBF6EE' : '#A83B2C';
+  g.fillStyle = ink;
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  if (mine && spec.anon) {
+    g.font = '28px "Noto Serif SC", serif';
+    g.fillText('匿名', 90, 48);
+  }
+  const title = spec.title || '';
+  const chars = yj1Chars(title).slice(0, 4);
+  g.font = '72px "Ma Shan Zheng", "Noto Serif SC", serif';
+  const top = (mine && spec.anon) ? 110 : 78;
+  const step = 72;
+  chars.forEach((ch, i) => {
+    g.fillText(ch, 90, top + i * step);
+  });
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.needsUpdate = true;
+  if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function yj1LeafMap(THREE) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 128;
+  canvas.height = 128;
+  const g = canvas.getContext('2d');
+  const wash = g.createRadialGradient(58, 54, 6, 64, 64, 62);
+  wash.addColorStop(0, 'rgba(214, 176, 96, 0.95)');
+  wash.addColorStop(0.42, 'rgba(92, 112, 58, 0.92)');
+  wash.addColorStop(1, 'rgba(28, 40, 22, 0)');
+  g.fillStyle = wash;
+  g.beginPath();
+  g.ellipse(64, 66, 54, 40, -0.5, 0, Math.PI * 2);
+  g.fill();
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function yj1BarkMap(THREE) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 64;
+  canvas.height = 256;
+  const g = canvas.getContext('2d');
+  g.fillStyle = '#4e3b2c';
+  g.fillRect(0, 0, 64, 256);
+  for (let y = 0; y < 256; y += 7) {
+    g.strokeStyle = y % 14 === 0 ? '#2c2118' : '#6a5340';
+    g.beginPath();
+    g.moveTo(0, y);
+    g.bezierCurveTo(16, y + 4, 40, y - 3, 64, y + 2);
+    g.stroke();
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function yj1MakeOak(THREE) {
+  const group = new THREE.Group();
+  const bark = new THREE.MeshStandardMaterial({ map: yj1BarkMap(THREE), color: 0x8a7058, roughness: 0.92 });
+  const barkDark = new THREE.MeshStandardMaterial({ color: 0x3a2c22, roughness: 0.96 });
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.55, 2.3, 20), bark);
+  trunk.position.y = 1.15;
+  group.add(trunk);
+  for (let i = 0; i < 6; i++) {
+    const root = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.14, 0.8, 6), barkDark);
+    const a = (i / 6) * Math.PI * 2;
+    root.position.set(Math.cos(a) * 0.36, 0.2, Math.sin(a) * 0.36);
+    root.rotation.z = Math.cos(a) * 0.7;
+    root.rotation.x = -Math.sin(a) * 0.55;
+    group.add(root);
+  }
+  const leafMap = yj1LeafMap(THREE);
+  const leafMat = new THREE.SpriteMaterial({ map: leafMap, transparent: true, depthWrite: false, color: 0x9aaa62 });
+  const goldMat = new THREE.SpriteMaterial({ map: leafMap, transparent: true, depthWrite: false, color: 0xe0c080 });
+  let seed = 11;
+  const rnd = () => { seed = (seed * 48271) % 2147483647; return seed / 2147483647; };
+  for (let i = 0; i < 110; i++) {
+    const a = rnd() * Math.PI * 2;
+    const rad = Math.pow(rnd(), 0.65) * 1.25;
+    const y = 2.15 + rnd() * 1.45;
+    const sp = new THREE.Sprite(rnd() > 0.78 ? goldMat : leafMat);
+    sp.renderOrder = 0;
+    sp.position.set(Math.cos(a) * rad, y, Math.sin(a) * rad * 0.82);
+    const s = 0.42 + rnd() * 0.55;
+    sp.scale.set(s * 1.15, s * 0.85, 1);
+    group.add(sp);
+  }
+  const ground = new THREE.Mesh(
+    new THREE.CircleGeometry(5.2, 40),
+    new THREE.MeshStandardMaterial({ color: 0x1c2418, roughness: 1 })
+  );
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.y = 0;
+  group.add(ground);
+  const ring = new THREE.Mesh(
+    new THREE.RingGeometry(1.85, 1.98, 72),
+    new THREE.MeshBasicMaterial({ color: 0xF0D58A, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false })
+  );
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.y = 0.03;
+  group.add(ring);
+  return group;
+}
+
+function Yj1OakStage({ slips, interactive, onOpen, onWrite, onDrag }) {
+  const host = React.useRef(null);
+  const openRef = React.useRef(onOpen);
+  const writeRef = React.useRef(onWrite);
+  const dragRef = React.useRef(onDrag);
+  openRef.current = onOpen;
+  writeRef.current = onWrite;
+  dragRef.current = onDrag;
+  const slipKey = (slips || []).map((s) => s.id + '|' + s.kind + '|' + s.title + '|' + (s.anon ? '1' : '0')).join(';');
+
+  React.useEffect(() => {
+    const el = host.current;
+    const THREE = window.THREE;
+    if (!el || !THREE) return undefined;
+    let alive = true;
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setClearColor(0x000000, 0);
+    if (THREE.SRGBColorSpace) renderer.outputColorSpace = THREE.SRGBColorSpace;
+    el.appendChild(renderer.domElement);
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 40);
+    scene.add(new THREE.AmbientLight(0x8ea0c0, 0.55));
+    scene.add(new THREE.HemisphereLight(0xc5d2ee, 0x1a1810, 0.45));
+    const moon = new THREE.DirectionalLight(0xffe1b0, 1.55);
+    moon.position.set(-6, 8, 3);
+    scene.add(moon);
+    const fill = new THREE.DirectionalLight(0x6a7ea8, 0.35);
+    fill.position.set(4, 3, -2);
+    scene.add(fill);
+    const oak = yj1MakeOak(THREE);
+    scene.add(oak);
+    const sprites = [];
+    const list = slips || [];
+    list.forEach((spec, i) => {
+      const n = Math.max(list.length, 1);
+      const a = (i / n) * Math.PI * 2 - Math.PI / 2;
+      const near = i % 2 === 0;
+      const radius = near ? 1.12 : 1.42;
+      const y = 2.05 + (i % 3) * 0.28;
+      const map = yj1SlipTexture(THREE, spec);
+      const mat = new THREE.SpriteMaterial({ map, transparent: true, depthTest: false, depthWrite: false });
+      mat.toneMapped = false;
+      const sprite = new THREE.Sprite(mat);
+      sprite.renderOrder = 2;
+      sprite.position.set(Math.cos(a) * radius, y, Math.sin(a) * radius);
+      const s = near ? 1 : 0.82;
+      sprite.scale.set(0.34 * s, 0.8 * s, 1);
+      sprite.userData = spec;
+      scene.add(sprite);
+      sprites.push(sprite);
+    });
+    const ray = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    const state = { yaw: 0.55, vel: 0, drag: false, moved: false, lx: 0, hover: null };
+
+    const resize = () => {
+      const w = el.clientWidth || 390;
+      const h = el.clientHeight || 500;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    };
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(el);
+
+    const placeCamera = () => {
+      const r = 8.4;
+      camera.position.set(Math.sin(state.yaw) * r, 2.15, Math.cos(state.yaw) * r);
+      camera.lookAt(0, 2.15, 0);
+    };
+
+    let frame = 0;
+    const loop = () => {
+      frame = requestAnimationFrame(loop);
+      if (!state.drag) {
+        state.yaw += state.vel;
+        state.vel *= 0.9;
+        if (Math.abs(state.vel) < 0.0004) state.vel = 0;
+      }
+      placeCamera();
+      renderer.render(scene, camera);
+    };
+    loop();
+
+    const pick = (ev) => {
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
+      ray.setFromCamera(pointer, camera);
+      const hits = ray.intersectObjects(sprites, false);
+      return hits[0] ? hits[0].object : null;
+    };
+    const setHover = (obj) => {
+      if (state.hover === obj) return;
+      if (state.hover) state.hover.scale.multiplyScalar(1 / 1.08);
+      state.hover = obj;
+      if (obj) obj.scale.multiplyScalar(1.08);
+      renderer.domElement.style.cursor = obj ? 'pointer' : '';
+    };
+    const down = (ev) => {
+      if (!interactive) return;
+      state.drag = true;
+      state.moved = false;
+      state.vel = 0;
+      state.lx = ev.clientX;
+    };
+    const move = (ev) => {
+      if (interactive && state.drag) {
+        const dx = ev.clientX - state.lx;
+        if (Math.abs(dx) > 2) state.moved = true;
+        const step = dx * 0.008;
+        state.yaw += step;
+        state.vel = step;
+        state.lx = ev.clientX;
+        if (state.moved && dragRef.current) dragRef.current();
+        return;
+      }
+      setHover(pick(ev));
+    };
+    const up = (ev) => {
+      if (!state.drag) return;
+      state.drag = false;
+      if (!state.moved) {
+        const obj = pick(ev);
+        if (obj && obj.userData) {
+          if (obj.userData.kind === 'write') { if (writeRef.current) writeRef.current(); }
+          else if (openRef.current) openRef.current(obj.userData.id);
+        }
+      }
+    };
+    const dom = renderer.domElement;
+    dom.addEventListener('pointerdown', down);
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+    const refresh = () => {
+      sprites.forEach((sprite) => {
+        const next = yj1SlipTexture(THREE, sprite.userData);
+        sprite.material.map.dispose();
+        sprite.material.map = next;
+        sprite.material.needsUpdate = true;
+      });
+    };
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (alive) refresh(); });
+
+    return () => {
+      alive = false;
+      cancelAnimationFrame(frame);
+      ro.disconnect();
+      dom.removeEventListener('pointerdown', down);
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      sprites.forEach((sprite) => {
+        sprite.material.map.dispose();
+        sprite.material.dispose();
+      });
+      oak.traverse((obj) => {
+        if (obj.geometry) obj.geometry.dispose();
+        if (obj.material) obj.material.dispose();
+      });
+      renderer.dispose();
+      if (dom.parentNode) dom.parentNode.removeChild(dom);
+    };
+  }, [interactive, slipKey]);
+
+  return <div className="yj1-oak" ref={host} />;
+}
+
+function yj1FullSlips(state, mode, domain, round) {
+  if (mode === 'mine') {
+    const me = state.session;
+    if (!me) return [];
+    const posts = publicPosts(state);
+    const own = posts.filter((p) => p.author === me).map((p) => ({
+      id: p.id, title: p.title, kind: 'mine', anon: !!p.anonymous,
+    }));
+    const seen = {};
+    posts.forEach((p) => {
+      if (p.author === me || seen[p.id]) return;
+      if ((p.replies || []).some((r) => r.author === me)) {
+        seen[p.id] = true;
+        own.push({ id: p.id, title: p.title, kind: 'reply', anon: false });
+      }
+    });
+    return own;
+  }
+  const posts = mode === 'adventure' ? (round || []) : publicPosts(state).filter((p) => p.domain === domain);
+  const slips = posts.slice(0, 8).map((p) => ({ id: p.id, title: p.title, kind: 'note', anon: false }));
+  if (mode === 'domain') slips.push({ id: 'write', title: '写一帖', kind: 'write', anon: false });
+  return slips;
+}
+
+function Yj1FullTree({ state, mode, domain, round, onBack, onOpen, onWrite }) {
+  const slips = yj1FullSlips(state, mode, domain, round);
+  const [tip, setTip] = React.useState(() => {
+    try { return localStorage.getItem(YJ1_ORBIT_KEY) !== '1'; } catch (e) { return true; }
+  });
+  const title = mode === 'mine' ? '我的树' : (mode === 'adventure' ? '奇遇树' : treeTitle(domain));
+  const hideTip = () => {
+    setTip(false);
+    try { localStorage.setItem(YJ1_ORBIT_KEY, '1'); } catch (e) {}
+  };
+  React.useEffect(() => {
+    if (!tip) return undefined;
+    const t = setTimeout(hideTip, 4200);
+    return () => clearTimeout(t);
+  }, [tip]);
+  return (
+    <div className="yj1-full yj1-sky" onPointerDown={tip ? hideTip : undefined}>
+      <button type="button" className="yj1-full-back" onClick={onBack}>返回</button>
+      <p className="yj1-full-title">{title}</p>
+      {domain === '情绪' && <p className="yj1-full-crisis">{YJ1_CRISIS}</p>}
+      <Yj1OakStage slips={slips} interactive onOpen={onOpen} onWrite={mode === 'domain' ? onWrite : null} onDrag={hideTip} />
+      {mode === 'mine' && slips.length === 0 && (
+        <div className="yj1-mine-empty">
+          <p>这棵树上还没有笺。</p>
+          <p>去写一帖，或逛逛奇遇树。</p>
+        </div>
+      )}
+      {tip && <p className="yj1-orbit-tip">拖动可绕树转动一整圈</p>}
     </div>
   );
 }
@@ -2390,74 +2821,34 @@ function Yj1Chat({ state, peerId, onBack, onSend, error }) {
   );
 }
 
-function Yj1Profile({ state, onSkills, onAdvance, onLogout, onReset, onOpen, onHelp }) {
+function Yj1Profile({ state, onOpen, onLogout, onReset, onPublish, onAdventure, onLook }) {
   const me = state.users[state.session];
   if (!me) return null;
-  const todayClaimed = me.lastLoginDay === (state.clockDay || 0);
-  const questions = state.posts.filter((p) => p.author === me.id && !p.removed);
-  const answers = [];
-  state.posts.forEach((p) => {
-    if (p.removed) return;
-    (p.replies || []).forEach((r) => {
-      if (r.author === me.id) answers.push({ post: p, reply: r });
-    });
-  });
+  const slips = yj1FullSlips(state, 'mine');
   return (
-    <div className="yj1-col yj1-me">
-      <header className="yj1-top">
-        <div>
-          <p className="yj1-brand">我的</p>
-          <p className="yj1-lede">灵感值、微光值和回响值，以及你写下的问题和回答。</p>
-        </div>
-      </header>
-      <div className="yj1-scroll yj1-pad">
-        <h1 className="yj1-name">{me.name}</h1>
-        <div className="yj1-nums yj1-nums-three">
-          <div>
-            <b>{me.inspiration || 0}</b>
-            <span>灵感值</span>
+    <div className="yj1-col yj1-me yj1-mine-page">
+      <div className="yj1-mine-top">
+        <p>我的</p>
+        <button type="button" className="yj1-lookall" onClick={onLook}>看看全树</button>
+      </div>
+      <div className="yj1-mine-metrics">
+        <div><b>{me.inspiration || 0}</b><span>灵感</span></div>
+        <div><b>{me.glow || 0}</b><span>微光</span></div>
+        <div><b>{me.echo || 0}</b><span>回响</span></div>
+      </div>
+      <div className="yj1-mine-stage yj1-sky">
+        <Yj1OakStage slips={slips} interactive={false} onOpen={onOpen} />
+        {slips.length === 0 && (
+          <div className="yj1-mine-empty">
+            <p>这棵树上还没有笺。</p>
+            <p>去<button type="button" onClick={onPublish}>写一帖</button>，或逛逛<button type="button" onClick={onAdventure}>奇遇树</button>。</p>
           </div>
-          <div>
-            <b>{me.glow || 0}</b>
-            <span>微光值</span>
-          </div>
-          <div>
-            <b>{me.echo || 0}</b>
-            <span>回响值</span>
-          </div>
-        </div>
-        <p className="yj1-def-note">{YJ1_INSPIRATION_NOTE}</p>
-        <p className="yj1-def-note">{YJ1_GLOW_NOTE}</p>
-        <p className="yj1-def-note">{YJ1_ECHO_NOTE}</p>
-        <p className="yj1-lede">已连续登录 {me.streak || 0} 天。每日首次登录 +1；连续第 7 天，当天再额外 +5。</p>
-        <button type="button" className="yj1-link" onClick={onAdvance}>{todayClaimed ? '模拟明天首次登录' : '模拟今日首次登录'}</button>
-        <h2 className="yj1-sec">我的问题</h2>
-        {questions.length === 0 && <p className="yj1-empty">还没有提问。</p>}
-        {questions.map((p) => (
-          <button type="button" key={p.id} className="yj1-mine" onClick={() => onOpen && onOpen(p.id)}>
-            <b>{p.title}</b>
-            <span>{p.type}{p.paid ? '  ' + p.paid : ''}</span>
-          </button>
-        ))}
-        <h2 className="yj1-sec">我的回答</h2>
-        {answers.length === 0 && <p className="yj1-empty">还没有回答。</p>}
-        {answers.map(({ post, reply }) => (
-          <button type="button" key={reply.id} className="yj1-mine" onClick={() => onOpen && onOpen(post.id)}>
-            <b>{reply.text}</b>
-            <span>回应「{post.title}」</span>
-          </button>
-        ))}
-        <h2 className="yj1-sec">可应</h2>
-        <button type="button" className="yj1-link" onClick={onHelp}>按技能看可应之帖</button>
-        <h2 className="yj1-sec">技能</h2>
-        <div className="yj1-row">{(me.skills || []).map((c) => <span key={c} className="yj1-tag is-on">{c}</span>)}</div>
-        <button type="button" className="yj1-link" onClick={onSkills}>修订技能</button>
-        <h2 className="yj1-sec">账号</h2>
-        <p className="yj1-body">邮箱 {me.email || '未填写'}。密码只保存在这台设备的浏览器里。</p>
-        <div className="yj1-actions">
-          <button type="button" className="yj1-link" onClick={onLogout}>退出登录</button>
-          <button type="button" className="yj1-link" onClick={onReset}>重置演示数据</button>
-        </div>
+        )}
+      </div>
+      {slips.length > 0 && <p className="yj1-mine-cap">红底白字是我写的，白底红字是我回复过的</p>}
+      <div className="yj1-mine-actions">
+        <button type="button" onClick={onLogout}>退出登录</button>
+        <button type="button" onClick={onReset}>重置演示数据</button>
       </div>
     </div>
   );
@@ -2548,6 +2939,7 @@ function Yj1Phone({ initial, persistKey, preset, screenBg }) {
         onOpen={(postId) => go({ name: 'detail', postId, back: { name: 'domain', domain: nav.domain } })}
         onPublish={() => { if (need('发布')) return; go({ name: 'publish', domain: nav.domain }); }}
         onBack={() => go({ name: 'home' })}
+        onLook={() => go({ name: 'fulltree', mode: 'domain', domain: nav.domain, back: { name: 'domain', domain: nav.domain } })}
       />
     );
   } else if (nav.name === 'adventure') {
@@ -2559,6 +2951,7 @@ function Yj1Phone({ initial, persistKey, preset, screenBg }) {
         onOpen={(postId) => go({ name: 'detail', postId, back: { name: 'adventure' } })}
         onFrom={(domain) => go({ name: 'domain', domain })}
         onBack={() => go({ name: 'home' })}
+        onLook={() => go({ name: 'fulltree', mode: 'adventure', back: { name: 'adventure' } })}
       />
     );
   } else if (nav.name === 'detail') {
@@ -2571,6 +2964,18 @@ function Yj1Phone({ initial, persistKey, preset, screenBg }) {
         onRecognize={(replyId) => dispatch({ type: 'RECOGNIZE', postId: nav.postId, replyId })}
         onFriend={(to, text) => { const r = dispatch({ type: 'REQUEST_FRIEND', to, text }); if (!r.error) setToast('请求已送出'); }}
         onChat={(peerId) => go({ name: 'chat', peerId })}
+      />
+    );
+  } else if (nav.name === 'fulltree') {
+    body = (
+      <Yj1FullTree
+        state={state}
+        mode={nav.mode}
+        domain={nav.domain}
+        round={round}
+        onBack={() => go(nav.back || { name: 'home' })}
+        onOpen={(postId) => go({ name: 'detail', postId, back: nav })}
+        onWrite={() => { if (need('发布')) return; go({ name: 'publish', domain: nav.domain }); }}
       />
     );
   } else if (nav.name === 'help') {
@@ -2598,9 +3003,10 @@ function Yj1Phone({ initial, persistKey, preset, screenBg }) {
     body = (
       <Yj1Profile
         state={state}
-        onSkills={() => go({ name: 'skills' })}
-        onHelp={() => go({ name: 'help' })}
         onOpen={(postId) => go({ name: 'detail', postId, back: { name: 'me' } })}
+        onPublish={() => { if (need('发布')) return; go({ name: 'publish' }); }}
+        onAdventure={openAdventure}
+        onLook={() => go({ name: 'fulltree', mode: 'mine', back: { name: 'me' } })}
         onAdvance={() => {
           const r = dispatch({ type: 'ADVANCE_DAY' });
           if (!r || r.error) return;

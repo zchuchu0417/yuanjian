@@ -1112,7 +1112,7 @@ function makeSeed() {
     linxiaoman: { id: 'linxiaoman', name: '林小满', skills: ['生活', '办事'], inspiration: 6, glow: 0, echo: 12, streak: 0, lastLoginDay: null },
     abei: { id: 'abei', name: '阿北', skills: ['技术'], inspiration: 5, glow: 1, echo: 8, streak: 0, lastLoginDay: null },
     chenan: { id: 'chenan', name: '陈予安', skills: ['学习', '情绪'], inspiration: 9, glow: 1, echo: 21, streak: 0, lastLoginDay: null },
-    zhouwan: { id: 'zhouwan', name: '周晚晚', skills: ['情绪', '生活'], inspiration: 4, glow: 1, echo: 5, streak: 0, lastLoginDay: null },
+    zhouwan: { id: 'zhouwan', name: '周晚晚', pass: DEMO_PASS, skills: ['情绪', '生活'], inspiration: 4, glow: 1, echo: 5, streak: 0, lastLoginDay: null },
     heqiming: { id: 'heqiming', name: '何启明', skills: ['办事', '生活'], inspiration: 8, glow: 2, echo: 16, streak: 0, lastLoginDay: null },
     suqinghe: { id: 'suqinghe', name: '苏青禾', skills: ['技术', '学习'], inspiration: 6, glow: 1, echo: 9, streak: 0, lastLoginDay: null },
   };
@@ -1684,30 +1684,36 @@ const YJ1_ROUND = 6;
 function yj1SeenMap() {
   try {
     const raw = JSON.parse(localStorage.getItem(YJ1_SEEN_KEY) || '{}');
-    const now = Date.now();
-    const keep = {};
-    Object.keys(raw || {}).forEach((id) => {
-      if (now - raw[id] < 24 * 60 * 60 * 1000) keep[id] = raw[id];
-    });
-    return keep;
+    return raw && typeof raw === 'object' ? raw : {};
   } catch (e) {
     return {};
   }
 }
 
-function yj1MarkSeen(ids) {
-  const seen = yj1SeenMap();
-  const now = Date.now();
-  ids.forEach((id) => { seen[id] = now; });
+function yj1WriteSeen(seen) {
   try { localStorage.setItem(YJ1_SEEN_KEY, JSON.stringify(seen)); } catch (e) {}
 }
 
-function yj1AdventureRound(posts) {
+function yj1AdventureRound(posts, type) {
+  const pool = publicPosts({ posts: posts }).filter((p) => !type || p.type === type);
+  if (!pool.length) return [];
   const seen = yj1SeenMap();
-  const pool = publicPosts({ posts: posts }).filter((p) => !seen[p.id]);
-  const mixed = scatterNotes(interleaveAdventure(pool)).slice(0, YJ1_ROUND);
-  yj1MarkSeen(mixed.map((p) => p.id));
-  return mixed;
+  let fresh = pool.filter((p) => !seen[p.id]);
+  if (!fresh.length) {
+    pool.forEach((p) => { delete seen[p.id]; });
+    fresh = pool.slice();
+  }
+  let picked = scatterNotes(interleaveAdventure(fresh)).slice(0, YJ1_ROUND);
+  if (picked.length < YJ1_ROUND) {
+    const have = {};
+    picked.forEach((p) => { have[p.id] = 1; });
+    const more = scatterNotes(pool.filter((p) => !have[p.id]));
+    picked = picked.concat(more).slice(0, YJ1_ROUND);
+  }
+  const now = Date.now();
+  picked.forEach((p) => { seen[p.id] = now; });
+  yj1WriteSeen(seen);
+  return picked;
 }
 
 function yj1Summary(text) {
@@ -1720,7 +1726,7 @@ function Yj1Crisis() {
 }
 
 function yj1AskState(post) {
-  if (!post || post.type !== '求助') return '';
+  if (!post || NOTE_TYPES.indexOf(post.type) < 0) return '';
   if ((post.recognized || []).length > 0) return 'done';
   if ((post.replies || []).length > 0) return 'half';
   return 'empty';
@@ -1862,8 +1868,10 @@ function Yj1Home({ onAdventure, onDomain }) {
   );
 }
 
-function Yj1TreePage({ state, title, posts, onOpen, onFrom, showFrom, crisis, onPublish, onRefresh, onBack, onLook }) {
-  const [type, setType] = React.useState('');
+function Yj1TreePage({ state, title, posts, onOpen, onFrom, showFrom, crisis, onPublish, onRefresh, onBack, onLook, filterType, onFilter, treeHasPosts }) {
+  const [localType, setLocalType] = React.useState('');
+  const type = onFilter ? (filterType || '') : localType;
+  const setType = (val) => { if (onFilter) onFilter(val); else setLocalType(val); };
   const [sort, setSort] = React.useState(showFrom ? 'round' : 'latest');
   const [pull, setPull] = React.useState(0);
   const startY = React.useRef(0);
@@ -1912,7 +1920,11 @@ function Yj1TreePage({ state, title, posts, onOpen, onFrom, showFrom, crisis, on
           </div>
           </div>
         </div>
-        {ordered.length === 0 && <p className="yj1-night-empty">{showFrom ? '这一轮已经看完了，过一会再来，或下拉换一批。' : '这根枝上还没有笺。'}</p>}
+        {ordered.length === 0 && (
+          <p className="yj1-night-empty">
+            {(onFilter ? treeHasPosts === false : posts.length === 0) ? '这棵树还没有笺' : ('这里还没有' + type)}
+          </p>
+        )}
         {ordered.map((p) => (
           <Yj1NoteCard
             key={p.id}
@@ -1944,7 +1956,7 @@ function Yj1Domain({ state, domain, onOpen, onPublish, onBack, onLook }) {
   );
 }
 
-function Yj1Adventure({ state, round, onRefresh, onOpen, onFrom, onBack, onLook }) {
+function Yj1Adventure({ state, round, filterType, onFilter, onRefresh, onOpen, onFrom, onBack, onLook }) {
   return (
     <Yj1TreePage
       state={state}
@@ -1956,6 +1968,9 @@ function Yj1Adventure({ state, round, onRefresh, onOpen, onFrom, onBack, onLook 
       onRefresh={onRefresh}
       onBack={onBack}
       onLook={onLook}
+      filterType={filterType}
+      onFilter={onFilter}
+      treeHasPosts={publicPosts(state).length > 0}
     />
   );
 }
@@ -2879,8 +2894,9 @@ function Yj1Phone({ initial, persistKey, preset, screenBg }) {
 
   const [nav, setNav] = React.useState(initial || { name: 'home' });
   const [round, setRound] = React.useState([]);
+  const [advType, setAdvType] = React.useState('');
   React.useEffect(() => {
-    if (nav.name === 'adventure' && round.length === 0) setRound(yj1AdventureRound(state.posts));
+    if (nav.name === 'adventure' && round.length === 0 && !advType) setRound(yj1AdventureRound(state.posts, ''));
   }, []);
   const [type, setType] = React.useState(preset && preset.type || '');
   const [cat, setCat] = React.useState(preset && preset.cat || '');
@@ -2912,7 +2928,7 @@ function Yj1Phone({ initial, persistKey, preset, screenBg }) {
     : nav.name === 'inbox' || nav.name === 'chat' ? 'inbox'
     : nav.name === 'me' || nav.name === 'skills' || nav.name === 'help' ? 'me'
     : 'home';
-  const openAdventure = () => { setRound(yj1AdventureRound(state.posts)); go({ name: 'adventure' }); };
+  const openAdventure = () => { setAdvType(''); setRound(yj1AdventureRound(state.posts, '')); go({ name: 'adventure' }); };
 
   let body = null;
   if (nav.name === 'login' || nav.name === 'register') {
@@ -2960,7 +2976,9 @@ function Yj1Phone({ initial, persistKey, preset, screenBg }) {
       <Yj1Adventure
         state={state}
         round={round}
-        onRefresh={() => setRound(yj1AdventureRound(state.posts))}
+        filterType={advType}
+        onFilter={(type) => { setAdvType(type); setRound(yj1AdventureRound(state.posts, type)); }}
+        onRefresh={() => setRound(yj1AdventureRound(state.posts, advType))}
         onOpen={(postId) => go({ name: 'detail', postId, back: { name: 'adventure' } })}
         onFrom={(domain) => go({ name: 'domain', domain })}
         onBack={() => go({ name: 'home' })}
@@ -3028,7 +3046,15 @@ function Yj1Phone({ initial, persistKey, preset, screenBg }) {
           else setToast('今天的登录已经领取');
         }}
         onLogout={() => { dispatch({ type: 'LOGOUT' }); go({ name: 'home' }); }}
-        onReset={() => { dispatch({ type: 'RESET' }); setState(makeSeed()); go({ name: 'home' }); setToast('演示数据已重置'); }}
+        onReset={() => {
+          try { localStorage.removeItem(YJ1_SEEN_KEY); } catch (e) {}
+          dispatch({ type: 'RESET' });
+          setState(makeSeed());
+          setRound([]);
+          setAdvType('');
+          go({ name: 'home' });
+          setToast('演示数据已重置');
+        }}
       />
     );
   } else {

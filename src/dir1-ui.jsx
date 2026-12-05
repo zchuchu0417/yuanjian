@@ -428,8 +428,9 @@ function Yj1Phone({ initial, persistKey, preset, screenBg }) {
 
   const [nav, setNav] = React.useState(initial || { name: 'home' });
   const [round, setRound] = React.useState([]);
+  const [advType, setAdvType] = React.useState('');
   React.useEffect(() => {
-    if (nav.name === 'adventure' && round.length === 0) setRound(yj1AdventureRound(state.posts));
+    if (nav.name === 'adventure' && round.length === 0 && !advType) setRound(yj1AdventureRound(state.posts, ''));
   }, []);
   const [type, setType] = React.useState(preset && preset.type || '');
   const [cat, setCat] = React.useState(preset && preset.cat || '');
@@ -461,7 +462,7 @@ function Yj1Phone({ initial, persistKey, preset, screenBg }) {
     : nav.name === 'inbox' || nav.name === 'chat' ? 'inbox'
     : nav.name === 'me' || nav.name === 'skills' || nav.name === 'help' ? 'me'
     : 'home';
-  const openAdventure = () => { setRound(yj1AdventureRound(state.posts)); go({ name: 'adventure' }); };
+  const openAdventure = () => { setAdvType(''); setRound(yj1AdventureRound(state.posts, '')); go({ name: 'adventure' }); };
 
   let body = null;
   if (nav.name === 'login' || nav.name === 'register') {
@@ -509,7 +510,9 @@ function Yj1Phone({ initial, persistKey, preset, screenBg }) {
       <Yj1Adventure
         state={state}
         round={round}
-        onRefresh={() => setRound(yj1AdventureRound(state.posts))}
+        filterType={advType}
+        onFilter={(type) => { setAdvType(type); setRound(yj1AdventureRound(state.posts, type)); }}
+        onRefresh={() => setRound(yj1AdventureRound(state.posts, advType))}
         onOpen={(postId) => go({ name: 'detail', postId, back: { name: 'adventure' } })}
         onFrom={(domain) => go({ name: 'domain', domain })}
         onBack={() => go({ name: 'home' })}
@@ -577,7 +580,15 @@ function Yj1Phone({ initial, persistKey, preset, screenBg }) {
           else setToast('今天的登录已经领取');
         }}
         onLogout={() => { dispatch({ type: 'LOGOUT' }); go({ name: 'home' }); }}
-        onReset={() => { dispatch({ type: 'RESET' }); setState(makeSeed()); go({ name: 'home' }); setToast('演示数据已重置'); }}
+        onReset={() => {
+          try { localStorage.removeItem(YJ1_SEEN_KEY); } catch (e) {}
+          dispatch({ type: 'RESET' });
+          setState(makeSeed());
+          setRound([]);
+          setAdvType('');
+          go({ name: 'home' });
+          setToast('演示数据已重置');
+        }}
       />
     );
   } else {

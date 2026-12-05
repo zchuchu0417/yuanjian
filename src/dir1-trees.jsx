@@ -38,30 +38,36 @@ const YJ1_ROUND = 6;
 function yj1SeenMap() {
   try {
     const raw = JSON.parse(localStorage.getItem(YJ1_SEEN_KEY) || '{}');
-    const now = Date.now();
-    const keep = {};
-    Object.keys(raw || {}).forEach((id) => {
-      if (now - raw[id] < 24 * 60 * 60 * 1000) keep[id] = raw[id];
-    });
-    return keep;
+    return raw && typeof raw === 'object' ? raw : {};
   } catch (e) {
     return {};
   }
 }
 
-function yj1MarkSeen(ids) {
-  const seen = yj1SeenMap();
-  const now = Date.now();
-  ids.forEach((id) => { seen[id] = now; });
+function yj1WriteSeen(seen) {
   try { localStorage.setItem(YJ1_SEEN_KEY, JSON.stringify(seen)); } catch (e) {}
 }
 
-function yj1AdventureRound(posts) {
+function yj1AdventureRound(posts, type) {
+  const pool = publicPosts({ posts: posts }).filter((p) => !type || p.type === type);
+  if (!pool.length) return [];
   const seen = yj1SeenMap();
-  const pool = publicPosts({ posts: posts }).filter((p) => !seen[p.id]);
-  const mixed = scatterNotes(interleaveAdventure(pool)).slice(0, YJ1_ROUND);
-  yj1MarkSeen(mixed.map((p) => p.id));
-  return mixed;
+  let fresh = pool.filter((p) => !seen[p.id]);
+  if (!fresh.length) {
+    pool.forEach((p) => { delete seen[p.id]; });
+    fresh = pool.slice();
+  }
+  let picked = scatterNotes(interleaveAdventure(fresh)).slice(0, YJ1_ROUND);
+  if (picked.length < YJ1_ROUND) {
+    const have = {};
+    picked.forEach((p) => { have[p.id] = 1; });
+    const more = scatterNotes(pool.filter((p) => !have[p.id]));
+    picked = picked.concat(more).slice(0, YJ1_ROUND);
+  }
+  const now = Date.now();
+  picked.forEach((p) => { seen[p.id] = now; });
+  yj1WriteSeen(seen);
+  return picked;
 }
 
 function yj1Summary(text) {
@@ -74,7 +80,7 @@ function Yj1Crisis() {
 }
 
 function yj1AskState(post) {
-  if (!post || post.type !== '求助') return '';
+  if (!post || NOTE_TYPES.indexOf(post.type) < 0) return '';
   if ((post.recognized || []).length > 0) return 'done';
   if ((post.replies || []).length > 0) return 'half';
   return 'empty';
@@ -216,8 +222,10 @@ function Yj1Home({ onAdventure, onDomain }) {
   );
 }
 
-function Yj1TreePage({ state, title, posts, onOpen, onFrom, showFrom, crisis, onPublish, onRefresh, onBack, onLook }) {
-  const [type, setType] = React.useState('');
+function Yj1TreePage({ state, title, posts, onOpen, onFrom, showFrom, crisis, onPublish, onRefresh, onBack, onLook, filterType, onFilter, treeHasPosts }) {
+  const [localType, setLocalType] = React.useState('');
+  const type = onFilter ? (filterType || '') : localType;
+  const setType = (val) => { if (onFilter) onFilter(val); else setLocalType(val); };
   const [sort, setSort] = React.useState(showFrom ? 'round' : 'latest');
   const [pull, setPull] = React.useState(0);
   const startY = React.useRef(0);
@@ -266,7 +274,11 @@ function Yj1TreePage({ state, title, posts, onOpen, onFrom, showFrom, crisis, on
           </div>
           </div>
         </div>
-        {ordered.length === 0 && <p className="yj1-night-empty">{showFrom ? '这一轮已经看完了，过一会再来，或下拉换一批。' : '这根枝上还没有笺。'}</p>}
+        {ordered.length === 0 && (
+          <p className="yj1-night-empty">
+            {(onFilter ? treeHasPosts === false : posts.length === 0) ? '这棵树还没有笺' : ('这里还没有' + type)}
+          </p>
+        )}
         {ordered.map((p) => (
           <Yj1NoteCard
             key={p.id}
@@ -298,7 +310,7 @@ function Yj1Domain({ state, domain, onOpen, onPublish, onBack, onLook }) {
   );
 }
 
-function Yj1Adventure({ state, round, onRefresh, onOpen, onFrom, onBack, onLook }) {
+function Yj1Adventure({ state, round, filterType, onFilter, onRefresh, onOpen, onFrom, onBack, onLook }) {
   return (
     <Yj1TreePage
       state={state}
@@ -310,6 +322,9 @@ function Yj1Adventure({ state, round, onRefresh, onOpen, onFrom, onBack, onLook 
       onRefresh={onRefresh}
       onBack={onBack}
       onLook={onLook}
+      filterType={filterType}
+      onFilter={onFilter}
+      treeHasPosts={publicPosts(state).length > 0}
     />
   );
 }

@@ -510,6 +510,8 @@ a { color: #A83B2C; }
   position: absolute; left: 0; right: 0; bottom: 0; z-index: 6;
   background: #121820; border-top-color: rgba(243,230,196,0.14);
 }
+.yj1-inbox > .yj1-scroll,
+.yj1-me > .yj1-scroll { padding-bottom: 96px; }
 .yj1-night .yj1-tab button { color: #8E8574; letter-spacing: 0.12em; }
 .yj1-night .yj1-tab button.is-on { color: #C44738; }
 .yj1-tab-ico { display: block; width: 18px; height: 18px; margin: 0 auto 2px; }

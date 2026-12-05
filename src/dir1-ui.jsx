@@ -396,7 +396,7 @@ function Yj1Profile({ state, onSkills, onAdvance, onLogout, onReset, onOpen, onH
     });
   });
   return (
-    <div className="yj1-col">
+    <div className="yj1-col yj1-me">
       <header className="yj1-top">
         <div>
           <p className="yj1-brand">我的</p>

@@ -43,7 +43,7 @@ function ShowboardPhone({ s, theme, x, y, scale, phoneW, phoneH }) {
   );
 }
 
-function Showboard({ layout = 'hero', theme = {}, title, kicker, lede, screens = [], closeup, aside, phoneW = 395, phoneH = 832, footnote }) {
+function Showboard({ layout = 'hero', theme = {}, title, kicker, lede, screens = [], closeup, aside, phoneW = 395, phoneH = 832, footnote, heroY }) {
   const t = { bg: '#F2F1EC', fg: '#1B1B1B', muted: '#6B6B66', accent: '#C2410C', font: 'inherit', ...theme };
   const W = 1440, M = 56;
   const mainIdx = Math.max(0, screens.findIndex((s) => s.main));
@@ -54,7 +54,7 @@ function Showboard({ layout = 'hero', theme = {}, title, kicker, lede, screens =
 
   if (layout === 'hero') {
     const big = 0.95, small = 0.76;   // 主屏比其余大 1.25 倍；单台不窄于 300
-    const my = 250;
+    const my = heroY || 250;
     placed.push({ s: main, x: M, y: my, scale: big });
     const colX = [M + phoneW * big + 56, M + phoneW * big + 56 + phoneW * small + 36];
     rest.forEach((s, i) => {

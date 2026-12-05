@@ -106,7 +106,7 @@ const iosFrameStyles = {
     left: 0,
     right: 0,
     bottom: 34,
-    overflow: 'auto',
+    overflow: 'hidden',
   },
   homeIndicator: {
     position: 'absolute',

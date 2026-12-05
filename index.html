@@ -673,11 +673,19 @@ a { color: #A83B2C; }
 .yj1-mine-actions { flex: none; display: flex; justify-content: space-around; padding: 4px 12px 8px; }
 .yj1-mine-actions button { color: #F3E6C4; font-size: 15px; min-height: 40px; padding: 0 8px; }
 .yj1-oak { position: absolute; inset: 0; overflow: hidden; touch-action: none; }
-.yj1-oak canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.yj1-oak canvas { position: absolute; inset: 0; z-index: 1; display: block; width: 100%; height: 100%; touch-action: none; }
+.yj1-orbit-ring {
+  position: absolute; left: 11%; right: 11%; bottom: 9%; z-index: 2;
+  height: 34px; box-sizing: border-box; pointer-events: none;
+  border: 1.5px solid rgba(240, 213, 138, 0.35); border-radius: 50%;
+}
 .yj1-sky {
   background:
     radial-gradient(circle at 18% 14%, #f3d7a2 0 26px, rgba(232, 190, 110, 0.55) 28px, transparent 78px),
     linear-gradient(180deg, #10182a 0%, #121a28 48%, #1a2218 100%);
+}
+.yj1-sky-plain {
+  background: linear-gradient(180deg, #10182a 0%, #121a28 48%, #1a2218 100%);
 }
 .yj1-full { position: absolute; inset: 0; z-index: 7; overflow: hidden; user-select: none; -webkit-user-select: none; }
 .yj1-full-back {
@@ -2116,91 +2124,15 @@ function yj1SlipTexture(THREE, spec) {
   return tex;
 }
 
-function yj1LeafMap(THREE) {
-  const canvas = document.createElement('canvas');
-  canvas.width = 128;
-  canvas.height = 128;
-  const g = canvas.getContext('2d');
-  const wash = g.createRadialGradient(58, 54, 6, 64, 64, 62);
-  wash.addColorStop(0, 'rgba(214, 176, 96, 0.95)');
-  wash.addColorStop(0.42, 'rgba(92, 112, 58, 0.92)');
-  wash.addColorStop(1, 'rgba(28, 40, 22, 0)');
-  g.fillStyle = wash;
-  g.beginPath();
-  g.ellipse(64, 66, 54, 40, -0.5, 0, Math.PI * 2);
-  g.fill();
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.needsUpdate = true;
-  return tex;
-}
-
-function yj1BarkMap(THREE) {
-  const canvas = document.createElement('canvas');
-  canvas.width = 64;
-  canvas.height = 256;
-  const g = canvas.getContext('2d');
-  g.fillStyle = '#4e3b2c';
-  g.fillRect(0, 0, 64, 256);
-  for (let y = 0; y < 256; y += 7) {
-    g.strokeStyle = y % 14 === 0 ? '#2c2118' : '#6a5340';
-    g.beginPath();
-    g.moveTo(0, y);
-    g.bezierCurveTo(16, y + 4, 40, y - 3, 64, y + 2);
-    g.stroke();
-  }
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  tex.needsUpdate = true;
-  return tex;
-}
-
-function yj1MakeOak(THREE) {
-  const group = new THREE.Group();
-  const bark = new THREE.MeshStandardMaterial({ map: yj1BarkMap(THREE), color: 0x8a7058, roughness: 0.92 });
-  const barkDark = new THREE.MeshStandardMaterial({ color: 0x3a2c22, roughness: 0.96 });
-  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.55, 2.3, 20), bark);
-  trunk.position.y = 1.15;
-  group.add(trunk);
-  for (let i = 0; i < 6; i++) {
-    const root = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.14, 0.8, 6), barkDark);
-    const a = (i / 6) * Math.PI * 2;
-    root.position.set(Math.cos(a) * 0.36, 0.2, Math.sin(a) * 0.36);
-    root.rotation.z = Math.cos(a) * 0.7;
-    root.rotation.x = -Math.sin(a) * 0.55;
-    group.add(root);
-  }
-  const leafMap = yj1LeafMap(THREE);
-  const leafMat = new THREE.SpriteMaterial({ map: leafMap, transparent: true, depthWrite: false, color: 0x9aaa62 });
-  const goldMat = new THREE.SpriteMaterial({ map: leafMap, transparent: true, depthWrite: false, color: 0xe0c080 });
-  let seed = 11;
-  const rnd = () => { seed = (seed * 48271) % 2147483647; return seed / 2147483647; };
-  for (let i = 0; i < 110; i++) {
-    const a = rnd() * Math.PI * 2;
-    const rad = Math.pow(rnd(), 0.65) * 1.25;
-    const y = 2.15 + rnd() * 1.45;
-    const sp = new THREE.Sprite(rnd() > 0.78 ? goldMat : leafMat);
-    sp.renderOrder = 0;
-    sp.position.set(Math.cos(a) * rad, y, Math.sin(a) * rad * 0.82);
-    const s = 0.42 + rnd() * 0.55;
-    sp.scale.set(s * 1.15, s * 0.85, 1);
-    group.add(sp);
-  }
-  const ground = new THREE.Mesh(
-    new THREE.CircleGeometry(5.2, 40),
-    new THREE.MeshStandardMaterial({ color: 0x1c2418, roughness: 1 })
-  );
-  ground.rotation.x = -Math.PI / 2;
-  ground.position.y = 0;
-  group.add(ground);
-  const ring = new THREE.Mesh(
-    new THREE.RingGeometry(1.85, 1.98, 72),
-    new THREE.MeshBasicMaterial({ color: 0xF0D58A, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false })
-  );
-  ring.rotation.x = -Math.PI / 2;
-  ring.position.y = 0.03;
-  group.add(ring);
-  return group;
+function yj1OakFrames(THREE, renderer) {
+  const loader = new THREE.TextureLoader();
+  const maxA = renderer.capabilities.getMaxAnisotropy();
+  return [0, 45, 90, 135, 180, 225, 270, 315].map((deg) => {
+    const tex = loader.load('art/oak-orbit-' + String(deg).padStart(3, '0') + '.jpg');
+    tex.anisotropy = maxA;
+    if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  });
 }
 
 function Yj1OakStage({ slips, interactive, onOpen, onWrite, onDrag }) {
@@ -2225,16 +2157,29 @@ function Yj1OakStage({ slips, interactive, onOpen, onWrite, onDrag }) {
     el.appendChild(renderer.domElement);
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 40);
-    scene.add(new THREE.AmbientLight(0x8ea0c0, 0.55));
-    scene.add(new THREE.HemisphereLight(0xc5d2ee, 0x1a1810, 0.45));
-    const moon = new THREE.DirectionalLight(0xffe1b0, 1.55);
-    moon.position.set(-6, 8, 3);
-    scene.add(moon);
-    const fill = new THREE.DirectionalLight(0x6a7ea8, 0.35);
-    fill.position.set(4, 3, -2);
-    scene.add(fill);
-    const oak = yj1MakeOak(THREE);
-    scene.add(oak);
+    camera.position.set(0, 2.15, 8.4);
+    camera.lookAt(0, 2.15, 0);
+    const frames = yj1OakFrames(THREE, renderer);
+    const treeGeo = new THREE.PlaneGeometry(1, 1);
+    const treeMatA = new THREE.MeshBasicMaterial({ map: frames[0], transparent: true, depthTest: false, depthWrite: false });
+    const treeMatB = new THREE.MeshBasicMaterial({ map: frames[1], transparent: true, depthTest: false, depthWrite: false, opacity: 0 });
+    treeMatA.toneMapped = false;
+    treeMatB.toneMapped = false;
+    const treeA = new THREE.Mesh(treeGeo, treeMatA);
+    const treeB = new THREE.Mesh(treeGeo, treeMatB);
+    treeA.position.set(0, 2.15, 0);
+    treeB.position.set(0, 2.15, 0.02);
+    treeA.renderOrder = 0;
+    treeB.renderOrder = 1;
+    scene.add(treeA);
+    scene.add(treeB);
+    const moonTex = new THREE.TextureLoader().load('art/moon.png');
+    if (THREE.SRGBColorSpace) moonTex.colorSpace = THREE.SRGBColorSpace;
+    const moonMat = new THREE.SpriteMaterial({ map: moonTex, transparent: true, depthTest: false, depthWrite: false });
+    moonMat.toneMapped = false;
+    const moonSprite = new THREE.Sprite(moonMat);
+    moonSprite.renderOrder = 2;
+    scene.add(moonSprite);
     const sprites = [];
     const list = slips || [];
     list.forEach((spec, i) => {
@@ -2243,7 +2188,7 @@ function Yj1OakStage({ slips, interactive, onOpen, onWrite, onDrag }) {
       const mat = new THREE.SpriteMaterial({ map, transparent: true, depthTest: false, depthWrite: false });
       mat.toneMapped = false;
       const sprite = new THREE.Sprite(mat);
-      sprite.renderOrder = 2;
+      sprite.renderOrder = 3;
       sprite.userData = spec;
       sprite.userData.angle = (i / n) * Math.PI * 2 - Math.PI / 2;
       scene.add(sprite);
@@ -2251,7 +2196,7 @@ function Yj1OakStage({ slips, interactive, onOpen, onWrite, onDrag }) {
     });
     const ray = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
-    const state = { yaw: 0.55, vel: 0, drag: false, tap: false, moved: false, lx: 0, ly: 0, hover: null };
+    const state = { yaw: 0, vel: 0, drag: false, tap: false, moved: false, lx: 0, ly: 0, hover: null };
 
     const resize = () => {
       const w = el.clientWidth || 390;
@@ -2264,10 +2209,27 @@ function Yj1OakStage({ slips, interactive, onOpen, onWrite, onDrag }) {
     const ro = new ResizeObserver(resize);
     ro.observe(el);
 
-    const placeCamera = () => {
-      const r = 8.4;
-      camera.position.set(Math.sin(state.yaw) * r, 2.15, Math.cos(state.yaw) * r);
-      camera.lookAt(0, 2.15, 0);
+    const fitTree = () => {
+      const dist = 8.4;
+      const visH = 2 * dist * Math.tan((camera.fov * Math.PI / 180) / 2);
+      const visW = visH * camera.aspect;
+      const ai = 720 / 1280;
+      const av = visW / visH;
+      const ph = av > ai ? visW / ai : visH;
+      const pw = av > ai ? visW : visH * ai;
+      treeA.scale.set(pw, ph, 1);
+      treeB.scale.set(pw, ph, 1);
+    };
+    const showFrame = () => {
+      let deg = state.yaw * 180 / Math.PI;
+      deg = ((deg % 360) + 360) % 360;
+      const unit = deg / 45;
+      const i0 = Math.floor(unit) % 8;
+      const i1 = (i0 + 1) % 8;
+      const blend = unit - Math.floor(unit);
+      if (treeMatA.map !== frames[i0]) treeMatA.map = frames[i0];
+      if (treeMatB.map !== frames[i1]) treeMatB.map = frames[i1];
+      treeMatB.opacity = blend;
     };
     const right = new THREE.Vector3();
     const axisUp = new THREE.Vector3();
@@ -2279,9 +2241,9 @@ function Yj1OakStage({ slips, interactive, onOpen, onWrite, onDrag }) {
       const sw = 36;
       const sh = 104;
       const cx = w / 2;
-      const cy = h * 0.4;
+      const cy = Math.min(h * 0.52, h - 108);
       const Rx = Math.max(48, Math.min(148, w / 2 - 16 - sw / 2));
-      const Ry = Math.max(48, Math.min(186, cy - 56 - sh / 2, h - 16 - cy - sh / 2));
+      const Ry = Math.max(48, Math.min(186, cy - 180, h - 24 - cy - sh / 2));
       const tanv = Math.tan((camera.fov * Math.PI / 180) / 2);
       const tanh = tanv * camera.aspect;
       right.set(1, 0, 0).applyQuaternion(camera.quaternion);
@@ -2306,6 +2268,15 @@ function Yj1OakStage({ slips, interactive, onOpen, onWrite, onDrag }) {
         sprite.scale.set((pw / w) * 2 * dist * tanh, (ph / h) * 2 * dist * tanv, 1);
         sprite.material.color.setHex(state.hover === sprite ? 0xfff4e4 : 0xffffff);
       });
+      const moonPx = 88 * (w / 390);
+      const moonPy = h < 680 ? 118 : 72 * (h / 756);
+      const moonSize = 76 * (193 / 135);
+      const distM = 7.2;
+      moonSprite.position.copy(camera.position);
+      moonSprite.position.addScaledVector(forward, distM);
+      moonSprite.position.addScaledVector(right, ((moonPx / w) * 2 - 1) * distM * tanh);
+      moonSprite.position.addScaledVector(axisUp, (1 - (moonPy / h) * 2) * distM * tanv);
+      moonSprite.scale.set((moonSize / w) * 2 * distM * tanh, (moonSize / h) * 2 * distM * tanv, 1);
     };
 
     let frame = 0;
@@ -2316,7 +2287,8 @@ function Yj1OakStage({ slips, interactive, onOpen, onWrite, onDrag }) {
         state.vel *= 0.9;
         if (Math.abs(state.vel) < 0.0004) state.vel = 0;
       }
-      placeCamera();
+      fitTree();
+      showFrame();
       layoutSlips();
       renderer.render(scene, camera);
     };
@@ -2402,16 +2374,22 @@ function Yj1OakStage({ slips, interactive, onOpen, onWrite, onDrag }) {
         sprite.material.map.dispose();
         sprite.material.dispose();
       });
-      oak.traverse((obj) => {
-        if (obj.geometry) obj.geometry.dispose();
-        if (obj.material) obj.material.dispose();
-      });
+      frames.forEach((tex) => tex.dispose());
+      moonTex.dispose();
+      treeGeo.dispose();
+      treeMatA.dispose();
+      treeMatB.dispose();
+      moonMat.dispose();
       renderer.dispose();
       if (dom.parentNode) dom.parentNode.removeChild(dom);
     };
   }, [interactive, slipKey]);
 
-  return <div className="yj1-oak" ref={host} />;
+  return (
+    <div className="yj1-oak" ref={host}>
+      <span className="yj1-orbit-ring" />
+    </div>
+  );
 }
 
 function yj1FullSlips(state, mode, domain, round) {
@@ -2454,7 +2432,7 @@ function Yj1FullTree({ state, mode, domain, round, onBack, onOpen, onWrite }) {
     return () => clearTimeout(t);
   }, [tip]);
   return (
-    <div className="yj1-full yj1-sky" onPointerDown={tip ? hideTip : undefined}>
+    <div className="yj1-full yj1-sky-plain" onPointerDown={tip ? hideTip : undefined}>
       <button type="button" className="yj1-full-back" onClick={onBack}>返回</button>
       <p className="yj1-full-title">{title}</p>
       {domain === '情绪' && <p className="yj1-full-crisis">{YJ1_CRISIS}</p>}
@@ -2871,7 +2849,7 @@ function Yj1Profile({ state, onOpen, onLogout, onReset, onPublish, onAdventure, 
         <div><b>{me.glow || 0}</b><span>微光</span></div>
         <div><b>{me.echo || 0}</b><span>回响</span></div>
       </div>
-      <div className="yj1-mine-stage yj1-sky">
+      <div className="yj1-mine-stage yj1-sky-plain">
         <Yj1OakStage slips={slips} interactive={false} onOpen={onOpen} />
         {slips.length === 0 && (
           <div className="yj1-mine-empty">

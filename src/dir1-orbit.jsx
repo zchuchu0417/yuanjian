@@ -16,67 +16,39 @@ const YJ1_LEAF_FILES = [
 const YJ1_LEAF_LIT = [0, 1, 5, 2, 3, 11];
 const YJ1_LEAF_DARK = [4, 8, 10, 9];
 
-function yj1KeyLeaf(img) {
-  const canvas = document.createElement('canvas');
-  canvas.width = img.width;
-  canvas.height = img.height;
-  const g = canvas.getContext('2d');
-  g.drawImage(img, 0, 0);
-  const image = g.getImageData(0, 0, canvas.width, canvas.height);
-  const d = image.data;
-  const w = canvas.width;
-  const h = canvas.height;
-  for (let y = 0; y < h; y += 1) {
-    for (let x = 0; x < w; x += 1) {
-      const i = (y * w + x) * 4;
-      const r = d[i];
-      const gg = d[i + 1];
-      const b = d[i + 2];
-      const nx = (x + 0.5) / w - 0.5;
-      const ny = (y + 0.5) / h - 0.5;
-      const e = Math.hypot(nx * 1.08, ny);
-      const sky = d[i + 3] < 20 || (b > gg + 14 && b > 48 && r < 90);
-      let alpha = sky ? 0 : 255;
-      if (!sky && e > 0.7) alpha = 0;
-      else if (!sky && e > 0.58) alpha = Math.round(255 * (0.7 - e) / 0.12);
-      d[i + 3] = alpha;
-    }
-  }
-  g.putImageData(image, 0, 0);
-  return canvas;
-}
-
-function yj1LoadLeaf(THREE, url) {
-  const tex = new THREE.CanvasTexture(document.createElement('canvas'));
-  tex.needsUpdate = true;
+function yj1LoadTex(THREE, url, onLoad, onError) {
+  const tex = new THREE.Texture();
   const img = new Image();
+  img.crossOrigin = 'anonymous';
   img.onload = () => {
-    tex.image = yj1KeyLeaf(img);
+    tex.image = img;
     tex.needsUpdate = true;
     if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+    if (onLoad) onLoad(tex);
   };
+  img.onerror = () => { if (onError) onError(); };
   img.src = url;
   return tex;
 }
 
-function yj1LiftBark(img) {
+function yj1FallbackLeaf(THREE) {
   const canvas = document.createElement('canvas');
-  canvas.width = img.width;
-  canvas.height = img.height;
+  canvas.width = 128;
+  canvas.height = 128;
   const g = canvas.getContext('2d');
-  g.drawImage(img, 0, 0);
-  const image = g.getImageData(0, 0, canvas.width, canvas.height);
-  const d = image.data;
-  for (let i = 0; i < d.length; i += 4) {
-    for (let k = 0; k < 3; k += 1) {
-      const n = Math.pow(d[i + k] / 255, 0.5);
-      const c = Math.min(1, Math.max(0, (n - 0.42) * 1.85 + 0.5));
-      const warm = [1.12, 0.78, 0.55][k];
-      d[i + k] = Math.min(255, Math.round(c * 255 * warm));
-    }
-  }
-  g.putImageData(image, 0, 0);
-  return canvas;
+  g.clearRect(0, 0, 128, 128);
+  g.fillStyle = '#5c6a3a';
+  g.beginPath();
+  g.ellipse(64, 70, 48, 36, -0.4, 0, Math.PI * 2);
+  g.fill();
+  g.fillStyle = '#8a7a48';
+  g.beginPath();
+  g.ellipse(46, 48, 28, 20, 0.5, 0, Math.PI * 2);
+  g.fill();
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.needsUpdate = true;
+  if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
 }
 
 function yj1BoleGeometry(THREE) {
@@ -97,7 +69,7 @@ function yj1BoleGeometry(THREE) {
     const cz = Math.sin(t * 2.2) * 6;
     for (let j = 0; j <= segs; j += 1) {
       const a = (j / segs) * Math.PI * 2;
-      const wobble = 1 + 0.07 * Math.sin(a * 3 + t * 8) + 0.04 * Math.sin(a * 5 - t * 4);
+      const wobble = 1 + 0.12 * Math.sin(a * 3 + t * 5) + 0.07 * Math.sin(a * 5 - t * 3) + 0.04 * Math.cos(a * 2 + t * 9);
       const ridge = t < 0.24 ? 1 + 0.42 * Math.pow(Math.max(0, Math.cos(a * 3.0)), 2) * (1 - t / 0.24) : 1;
       const r = radius * wobble * ridge;
       positions.push(cx + Math.cos(a) * r, y, cz + Math.sin(a) * r * 0.82);
@@ -266,24 +238,21 @@ function Yj1OakStage({ slips, interactive, onOpen }) {
     scene.add(fill);
 
     const barkMat = new THREE.MeshStandardMaterial({
-      color: 0xffffff,
+      color: 0x8a6844,
       roughness: 0.78,
       metalness: 0,
       side: THREE.DoubleSide,
     });
-    const barkImg = new Image();
-    barkImg.onload = () => {
-      const tex = new THREE.CanvasTexture(yj1LiftBark(barkImg));
+    yj1LoadTex(THREE, 'art/oak-bark-lit.jpg', (tex) => {
+      if (!alive) { tex.dispose(); return; }
       tex.wrapS = THREE.RepeatWrapping;
       tex.wrapT = THREE.RepeatWrapping;
       tex.repeat.set(2, 3);
       tex.anisotropy = 8;
-      if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
-      tex.needsUpdate = true;
       barkMat.map = tex;
+      barkMat.color.set(0xffffff);
       barkMat.needsUpdate = true;
-    };
-    barkImg.src = 'art/oak-bark.jpg';
+    });
     const tree = new THREE.Group();
     scene.add(tree);
     const bole = new THREE.Mesh(yj1BoleGeometry(THREE), barkMat);
@@ -291,77 +260,83 @@ function Yj1OakStage({ slips, interactive, onOpen }) {
     bole.renderOrder = 0;
     tree.add(bole);
     const limbs = [
-      [[14, 16, 2], [-72, 155, 12], 16, 7],
-      [[6, 6, 0], [-24, 152, 6], 13, 6],
-      [[10, 2, -2], [-96, 140, 8], 12, 5],
-      [[18, -6, 2], [8, 145, -4], 11, 5],
+      [[20, 46, 2], [-64, 136, 8], 16, 8],
+      [[10, 38, 0], [-12, 162, 4], 13, 7],
+      [[14, 26, -2], [-96, 108, 6], 12, 6],
+      [[24, 20, 6], [32, 74, -4], 11, 6],
     ];
     limbs.forEach((limb) => {
       const from = new THREE.Vector3(limb[0][0], limb[0][1], limb[0][2]);
       const to = new THREE.Vector3(limb[1][0], limb[1][1], limb[1][2]);
-      const mid = from.clone().lerp(to, 0.55);
-      mid.y += 12;
+      const mid = from.clone().lerp(to, 0.5);
+      mid.y += 16;
+      mid.x += to.x < from.x ? -8 : 6;
       tree.add(yj1Branch(THREE, barkMat, from, mid, limb[2], (limb[2] + limb[3]) / 2));
       tree.add(yj1Branch(THREE, barkMat, mid, to, (limb[2] + limb[3]) / 2, limb[3]));
     });
 
-    const leafMaps = YJ1_LEAF_FILES.map((name) => yj1LoadLeaf(THREE, 'art/oak-leaf-clusters/' + name));
-    const rnd = yj1Rand(4817);
     const leafSprites = [];
-    const crown = { x: -28, y: 128, z: 4, rx: 148, ry: 108, rz: 84 };
-    const shell = 52;
-    for (let i = 0; i < shell; i += 1) {
-      const theta = rnd() * Math.PI * 2;
-      const phi = Math.acos(2 * rnd() - 1);
-      const rad = i < 18 ? 0.15 + rnd() * 0.4 : 0.55 + rnd() * 0.42;
-      let px = crown.x + Math.sin(phi) * Math.cos(theta) * crown.rx * rad;
-      let py = crown.y + Math.cos(phi) * crown.ry * rad;
-      let pz = crown.z + Math.sin(phi) * Math.sin(theta) * crown.rz * rad;
-      if (i >= 44) {
-        px = -78 - rnd() * 72;
-        py = 168 + rnd() * 52;
-        pz = 8 + rnd() * 28;
-      } else if (px > 40 && py > 175) {
-        py -= 64;
-      }
-      const lit = px < 16 && py > 100 && pz > -8;
-      const pool = lit ? YJ1_LEAF_LIT : YJ1_LEAF_DARK;
-      const map = leafMaps[pool[Math.floor(rnd() * pool.length)]];
-      const mat = new THREE.SpriteMaterial({
-        map,
-        transparent: false,
-        depthTest: true,
-        depthWrite: true,
-        alphaTest: 0.5,
+    const leafReady = Array.from({ length: YJ1_LEAF_FILES.length }, () => null);
+    const placeLeaves = () => {
+      if (!alive || leafSprites.length) return;
+      const rnd = yj1Rand(4817);
+      const groups = [
+        { x: -108, y: 178, z: 18, n: 8, s: 148, lit: true, spread: 42 },
+        { x: -36, y: 214, z: 4, n: 5, s: 124, lit: true, spread: 32 },
+        { x: -158, y: 118, z: 12, n: 4, s: 112, lit: true, spread: 28 },
+        { x: 28, y: 168, z: 8, n: 3, s: 96, lit: false, spread: 22 },
+        { x: 42, y: 96, z: -4, n: 3, s: 92, lit: false, spread: 20 },
+        { x: -48, y: 152, z: -34, n: 6, s: 136, lit: false, spread: 36 },
+        { x: -16, y: 156, z: 30, n: 4, s: 118, lit: true, spread: 26 },
+      ];
+      const addLeaf = (px, py, pz, pool, sc) => {
+        const map = leafReady[pool[Math.floor(rnd() * pool.length)]];
+        if (!map || !map.image || !map.image.width) return;
+        const mat = new THREE.SpriteMaterial({
+          map,
+          transparent: true,
+          depthTest: true,
+          depthWrite: true,
+          alphaTest: 0.45,
+        });
+        mat.rotation = (rnd() - 0.5) * 0.6;
+        const sp = new THREE.Sprite(mat);
+        const sy = sc * (0.72 + rnd() * 0.22);
+        const top = 258;
+        let y = py;
+        if (y + sy / 2 > top) y = top - sy / 2;
+        sp.position.set(px, y, pz);
+        sp.scale.set(sc * (0.9 + rnd() * 0.2), sy, 1);
+        sp.renderOrder = 1;
+        tree.add(sp);
+        leafSprites.push(sp);
+      };
+      groups.forEach((g) => {
+        for (let i = 0; i < g.n; i += 1) {
+          const pool = g.lit ? YJ1_LEAF_LIT : YJ1_LEAF_DARK;
+          addLeaf(
+            g.x + (rnd() - 0.5) * g.spread,
+            g.y + (rnd() - 0.5) * g.spread * 0.7,
+            g.z + (rnd() - 0.5) * 24,
+            pool,
+            g.s * (0.86 + rnd() * 0.28)
+          );
+        }
       });
-      mat.rotation = (rnd() - 0.5) * 0.7;
-      const sp = new THREE.Sprite(mat);
-      const sc = (i < 18 ? 250 : 196) + rnd() * 30;
-      const sy = sc * (0.7 + rnd() * 0.28);
-      const top = 262;
-      if (py + sy / 2 > top) py = top - sy / 2;
-      if (py - sy / 2 < 8) py = 8 + sy / 2;
-      sp.position.set(px, py, pz);
-      sp.scale.set(sc * (0.92 + rnd() * 0.22), sy, 1);
-      sp.renderOrder = 1;
-      tree.add(sp);
-      leafSprites.push(sp);
-    }
-    [[-72, 148, 10], [-28, 150, 4], [-90, 132, 6], [6, 136, -2]].forEach((tip, i) => {
-      const map = leafMaps[YJ1_LEAF_LIT[i % YJ1_LEAF_LIT.length]];
-      const mat = new THREE.SpriteMaterial({
-        map,
-        transparent: false,
-        depthTest: true,
-        depthWrite: true,
-        alphaTest: 0.5,
+      [[-64, 136, 8], [-12, 162, 4], [-96, 108, 6], [32, 74, -4]].forEach((tip, i) => {
+        addLeaf(tip[0], tip[1], tip[2], YJ1_LEAF_LIT, 150 - i * 8);
       });
-      const sp = new THREE.Sprite(mat);
-      sp.position.set(tip[0], tip[1], tip[2]);
-      sp.scale.set(210, 160, 1);
-      sp.renderOrder = 1;
-      tree.add(sp);
-      leafSprites.push(sp);
+    };
+    YJ1_LEAF_FILES.forEach((name, index) => {
+      yj1LoadTex(THREE, 'art/oak-leaf-clusters-alpha/' + name, (tex) => {
+        if (!alive) { tex.dispose(); return; }
+        leafReady[index] = tex;
+        if (leafReady.every(Boolean)) placeLeaves();
+      }, () => {
+        if (!alive) return;
+        leafReady[index] = yj1FallbackLeaf(THREE);
+        if (leafReady.every(Boolean)) placeLeaves();
+      });
     });
 
     const starGeo = new THREE.BufferGeometry();
@@ -388,8 +363,7 @@ function Yj1OakStage({ slips, interactive, onOpen }) {
     ring.renderOrder = 2;
     scene.add(ring);
 
-    const loader = new THREE.TextureLoader();
-    const moonTex = loader.load('art/moon.png');
+    const moonTex = yj1LoadTex(THREE, 'art/moon.png');
     if (THREE.SRGBColorSpace) moonTex.colorSpace = THREE.SRGBColorSpace;
     const moonMat = new THREE.SpriteMaterial({ map: moonTex, transparent: true, depthTest: false, depthWrite: false });
     moonMat.toneMapped = false;
@@ -637,7 +611,7 @@ function Yj1OakStage({ slips, interactive, onOpen }) {
         if (item.dot) item.dot.material.dispose();
       });
       Object.keys(dotTex).forEach((key) => dotTex[key].dispose());
-      leafMaps.forEach((tex) => tex.dispose());
+      leafReady.forEach((tex) => { if (tex) tex.dispose(); });
       leafSprites.forEach((sp) => sp.material.dispose());
       if (barkMat.map) barkMat.map.dispose();
       barkMat.dispose();

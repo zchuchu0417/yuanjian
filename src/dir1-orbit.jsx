@@ -59,14 +59,14 @@ function yj1BoleGeometry(THREE) {
   const indices = [];
   for (let i = 0; i <= rings; i += 1) {
     const t = i / rings;
-    const y = t * 250;
-    let radius = 20 + Math.pow(1 - t, 1.15) * 16;
-    if (t < 0.22) {
-      const f = 1 - t / 0.22;
-      radius = 34 + f * f * 62;
+    const y = t * 200;
+    let radius = 34 + Math.pow(1 - t, 1.05) * 12;
+    if (t < 0.28) {
+      const f = 1 - t / 0.28;
+      radius = 46 + f * f * 58;
     }
-    const cx = 18 * (1 - t * 0.25);
-    const cz = Math.sin(t * 2.2) * 6;
+    const cx = 0;
+    const cz = Math.sin(t * 2.2) * 4;
     for (let j = 0; j <= segs; j += 1) {
       const a = (j / segs) * Math.PI * 2;
       const wobble = 1 + 0.12 * Math.sin(a * 3 + t * 5) + 0.07 * Math.sin(a * 5 - t * 3) + 0.04 * Math.cos(a * 2 + t * 9);
@@ -193,16 +193,7 @@ function yj1DotTexture(THREE, ask) {
 
 function yj1SlipHeights(n) {
   const out = [];
-  let y = 290;
-  let dir = 1;
-  for (let i = 0; i < n; i += 1) {
-    out.push(y);
-    const next = y + dir * 50;
-    if (next > 350 || next < 230) dir *= -1;
-    y += dir * 50;
-    if (y > 350) y = 350;
-    if (y < 230) y = 230;
-  }
+  for (let i = 0; i < n; i += 1) out.push(372 + (i % 3) * 16);
   return out;
 }
 
@@ -259,36 +250,25 @@ function Yj1OakStage({ slips, interactive, onOpen }) {
     bole.position.set(0, -222, 0);
     bole.renderOrder = 0;
     tree.add(bole);
-    const limbs = [
-      [[20, 46, 2], [-64, 136, 8], 16, 8],
-      [[10, 38, 0], [-12, 162, 4], 13, 7],
-      [[14, 26, -2], [-96, 108, 6], 12, 6],
-      [[24, 20, 6], [32, 74, -4], 11, 6],
-    ];
-    limbs.forEach((limb) => {
-      const from = new THREE.Vector3(limb[0][0], limb[0][1], limb[0][2]);
-      const to = new THREE.Vector3(limb[1][0], limb[1][1], limb[1][2]);
+    const limbN = 5;
+    for (let i = 0; i < limbN; i += 1) {
+      const a = (i / limbN) * Math.PI * 2;
+      const from = new THREE.Vector3(Math.cos(a) * 18, -16, Math.sin(a) * 18);
+      const to = new THREE.Vector3(Math.cos(a) * 62, 78, Math.sin(a) * 62);
       const mid = from.clone().lerp(to, 0.5);
-      mid.y += 16;
-      mid.x += to.x < from.x ? -8 : 6;
-      tree.add(yj1Branch(THREE, barkMat, from, mid, limb[2], (limb[2] + limb[3]) / 2));
-      tree.add(yj1Branch(THREE, barkMat, mid, to, (limb[2] + limb[3]) / 2, limb[3]));
-    });
+      mid.y += 18;
+      mid.x += Math.cos(a) * 10;
+      mid.z += Math.sin(a) * 10;
+      tree.add(yj1Branch(THREE, barkMat, from, mid, 15, 10));
+      tree.add(yj1Branch(THREE, barkMat, mid, to, 10, 6));
+    }
 
     const leafSprites = [];
     const leafReady = Array.from({ length: YJ1_LEAF_FILES.length }, () => null);
     const placeLeaves = () => {
       if (!alive || leafSprites.length) return;
       const rnd = yj1Rand(4817);
-      const groups = [
-        { x: -108, y: 178, z: 18, n: 8, s: 148, lit: true, spread: 42 },
-        { x: -36, y: 214, z: 4, n: 5, s: 124, lit: true, spread: 32 },
-        { x: -158, y: 118, z: 12, n: 4, s: 112, lit: true, spread: 28 },
-        { x: 28, y: 168, z: 8, n: 3, s: 96, lit: false, spread: 22 },
-        { x: 42, y: 96, z: -4, n: 3, s: 92, lit: false, spread: 20 },
-        { x: -48, y: 152, z: -34, n: 6, s: 136, lit: false, spread: 36 },
-        { x: -16, y: 156, z: 30, n: 4, s: 118, lit: true, spread: 26 },
-      ];
+      const crown = { x: 0, y: 118, z: 0, rx: 158, ry: 128, rz: 158 };
       const addLeaf = (px, py, pz, pool, sc) => {
         const map = leafReady[pool[Math.floor(rnd() * pool.length)]];
         if (!map || !map.image || !map.image.width) return;
@@ -299,32 +279,39 @@ function Yj1OakStage({ slips, interactive, onOpen }) {
           depthWrite: true,
           alphaTest: 0.45,
         });
-        mat.rotation = (rnd() - 0.5) * 0.6;
+        mat.rotation = (rnd() - 0.5) * 1.2;
         const sp = new THREE.Sprite(mat);
-        const sy = sc * (0.72 + rnd() * 0.22);
-        const top = 258;
+        const sy = sc * (0.78 + rnd() * 0.28);
+        const top = 248;
         let y = py;
         if (y + sy / 2 > top) y = top - sy / 2;
         sp.position.set(px, y, pz);
-        sp.scale.set(sc * (0.9 + rnd() * 0.2), sy, 1);
+        sp.scale.set(sc * (0.82 + rnd() * 0.36), sy, 1);
         sp.renderOrder = 1;
         tree.add(sp);
         leafSprites.push(sp);
       };
-      groups.forEach((g) => {
-        for (let i = 0; i < g.n; i += 1) {
-          const pool = g.lit ? YJ1_LEAF_LIT : YJ1_LEAF_DARK;
+      const golden = Math.PI * (3 - Math.sqrt(5));
+      const shells = [
+        { n: 42, rad: 0.92, lit: true },
+        { n: 28, rad: 0.62, lit: false },
+      ];
+      shells.forEach((shell) => {
+        for (let i = 0; i < shell.n; i += 1) {
+          const t = shell.n === 1 ? 0.5 : i / (shell.n - 1);
+          const ny = 1 - t * 1.2;
+          const ring = Math.sqrt(Math.max(0, 1 - ny * ny));
+          const theta = i * golden;
+          const lift = ny < 0.15 ? 0 : 1;
+          const pool = (shell.lit && lift && ring > 0.35) ? YJ1_LEAF_LIT : YJ1_LEAF_DARK;
           addLeaf(
-            g.x + (rnd() - 0.5) * g.spread,
-            g.y + (rnd() - 0.5) * g.spread * 0.7,
-            g.z + (rnd() - 0.5) * 24,
+            crown.x + Math.cos(theta) * ring * crown.rx * shell.rad,
+            crown.y + ny * crown.ry * shell.rad,
+            crown.z + Math.sin(theta) * ring * crown.rz * shell.rad,
             pool,
-            g.s * (0.86 + rnd() * 0.28)
+            (shell.lit ? 132 : 118) + rnd() * 36
           );
         }
-      });
-      [[-64, 136, 8], [-12, 162, 4], [-96, 108, 6], [32, 74, -4]].forEach((tip, i) => {
-        addLeaf(tip[0], tip[1], tip[2], YJ1_LEAF_LIT, 150 - i * 8);
       });
     };
     YJ1_LEAF_FILES.forEach((name, index) => {
@@ -457,7 +444,7 @@ function Yj1OakStage({ slips, interactive, onOpen }) {
       sprites.forEach((item) => {
         const ang = item.sprite.userData.angle + state.yaw;
         const facing = Math.cos(ang);
-        const R = 125 * k;
+        const R = 148 * k;
         const sy = item.sprite.userData.screenY * k;
         let x = Math.sin(ang) * R;
         const z = Math.cos(ang) * R + 80;

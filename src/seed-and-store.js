@@ -161,7 +161,71 @@ function makeSeed() {
       ],
     },
   ];
+  yj1SeedLedgers(users, posts);
   return { users, posts, friendRequests, friends, chats, session: null, didOnboard: false, clockDay: 0 };
+}
+
+function yj1SyncMetrics(user) {
+  const sum = (metric) => (user.ledger || []).reduce((n, row) => (row.metric === metric ? n + row.delta : n), 0);
+  user.inspiration = sum('inspiration');
+  user.glow = sum('glow');
+  user.echo = sum('echo');
+}
+
+function yj1Book(user, metric, delta, text, extra) {
+  if (!user.ledger) user.ledger = [];
+  const row = { metric, delta, text, at: Date.now(), time: nowLabel() };
+  if (extra) {
+    if (extra.postId) row.postId = extra.postId;
+    if (extra.replyId) row.replyId = extra.replyId;
+    if (extra.at != null) row.at = extra.at;
+    if (extra.time) row.time = extra.time;
+  }
+  user.ledger.push(row);
+  yj1SyncMetrics(user);
+  return row;
+}
+
+function yj1SeedLedgers(users, posts) {
+  let at = 100;
+  const stamp = (time) => { at += 10; return { at, time }; };
+  Object.keys(users).forEach((id) => {
+    const user = users[id];
+    const lines = [];
+    const helps = posts.filter((p) => p.author === id && p.type === '求助' && !p.removed);
+    const loginN = (user.inspiration || 0) - 5 + helps.length;
+    if (loginN >= 0) {
+      lines.push(Object.assign({ metric: 'inspiration', delta: 5, text: '注册赠送' }, stamp('更早')));
+      helps.forEach((p) => {
+        lines.push(Object.assign({ metric: 'inspiration', delta: -1, text: '发布求助《' + p.title + '》', postId: p.id }, stamp('昨天')));
+      });
+      for (let i = 0; i < loginN; i += 1) {
+        lines.push(Object.assign({ metric: 'inspiration', delta: 1, text: '每日登录' }, stamp(i === loginN - 1 ? '昨天' : '更早')));
+      }
+    } else if (user.inspiration) {
+      lines.push(Object.assign({ metric: 'inspiration', delta: user.inspiration, text: '此前累计' }, stamp('更早')));
+    }
+    const replies = [];
+    posts.forEach((p) => (p.replies || []).forEach((r) => {
+      if (r.author === id && p.author !== id) replies.push({ p, r });
+    }));
+    let glow = user.glow || 0;
+    replies.forEach(({ p, r }) => {
+      if (glow <= 0) return;
+      lines.push(Object.assign({ metric: 'glow', delta: 1, text: '回复了《' + p.title + '》', postId: p.id, replyId: r.id }, stamp(r.time || '更早')));
+      glow -= 1;
+    });
+    if (glow > 0) lines.push(Object.assign({ metric: 'glow', delta: glow, text: '更早的回复' }, stamp('更早')));
+    let echo = user.echo || 0;
+    posts.forEach((p) => (p.replies || []).forEach((r) => {
+      if (echo <= 0 || r.author !== id || (p.recognized || []).indexOf(r.id) < 0) return;
+      lines.push(Object.assign({ metric: 'echo', delta: 1, text: '回复被认可《' + p.title + '》', postId: p.id, replyId: r.id }, stamp('更早')));
+      echo -= 1;
+    }));
+    if (echo > 0) lines.push(Object.assign({ metric: 'echo', delta: echo, text: '此前的认可' }, stamp('更早')));
+    user.ledger = lines;
+    yj1SyncMetrics(user);
+  });
 }
 
 function applyFirstLogin(user, day) {
@@ -170,13 +234,13 @@ function applyFirstLogin(user, day) {
   let streak;
   if (prev == null || day !== prev + 1) streak = 1;
   else streak = (user.streak || 0) >= 7 ? 1 : (user.streak || 0) + 1;
-  let added = 1;
   const day7 = streak === 7;
-  if (day7) added += 5;
-  user.inspiration = (user.inspiration || 0) + added;
+  const base = Date.now();
+  yj1Book(user, 'inspiration', 1, '每日登录', { at: base });
+  if (day7) yj1Book(user, 'inspiration', 5, '连续第 7 天', { at: base + 1 });
   user.streak = streak;
   user.lastLoginDay = day;
-  return { added, streak, day7, already: false };
+  return { added: day7 ? 6 : 1, streak, day7, already: false };
 }
 
 function deep(o) { return JSON.parse(JSON.stringify(o)); }
@@ -261,7 +325,9 @@ function applyAction(state, action) {
       if (Object.values(s.users).some((x) => x.name === action.name)) return { state, error: '这个账号已被使用' };
       const id = 'u' + Date.now();
       const today = s.clockDay || 0;
-      s.users[id] = { id, name: action.name, email: action.email, pass: action.pass, skills: [], inspiration: 5, glow: 0, echo: 0, streak: 1, lastLoginDay: today };
+      const user = { id, name: action.name, email: action.email, pass: action.pass, skills: [], ledger: [], inspiration: 0, glow: 0, echo: 0, streak: 1, lastLoginDay: today };
+      s.users[id] = user;
+      yj1Book(user, 'inspiration', 5, '注册赠送');
       s.session = id;
       return { state: s, needSkills: true };
     }
@@ -286,7 +352,6 @@ function applyAction(state, action) {
       if (!title) return { state, error: '标题不能为空' };
       if (yj1Chars(title).length > 4) return { state, error: '标题最多 4 个字，详细内容写在正文里' };
       if (action.postType === '求助' && (u.inspiration || 0) < 1) return { state, error: '灵感值不足。公开求助会用去 1 个灵感值。' };
-      if (action.postType === '求助') u.inspiration -= 1;
       const id = 'p' + Date.now();
       s.posts.unshift({
         id,
@@ -303,17 +368,19 @@ function applyAction(state, action) {
         recognized: [],
         removed: false,
       });
+      if (action.postType === '求助') yj1Book(u, 'inspiration', -1, '发布求助《' + title + '》', { postId: id });
       return { state: s, postId: id };
     }
     case 'ADD_REPLY': {
       if (!me) return { state, error: '请先登录' };
       const p = s.posts.find((x) => x.id === action.postId);
       if (!p) return { state, error: '帖子不在了' };
-      p.replies.push({ id: 'r' + Date.now(), author: me, text: action.text, time: nowLabel() });
+      const reply = { id: 'r' + Date.now(), author: me, text: action.text, time: nowLabel() };
+      p.replies.push(reply);
       let glowAdded = 0;
       if (p.author !== me && !p.removed) {
         const u = s.users[me];
-        if (u) { u.glow = (u.glow || 0) + 1; glowAdded = 1; }
+        if (u) { yj1Book(u, 'glow', 1, '回复了《' + p.title + '》', { postId: p.id, replyId: reply.id }); glowAdded = 1; }
       }
       return { state: s, glowAdded };
     }
@@ -329,8 +396,9 @@ function applyAction(state, action) {
       p.recognized.push(action.replyId);
       const helper = s.users[reply.author];
       if (helper) {
-        helper.echo = (helper.echo || 0) + 1;
-        if (p.type === '求助') helper.inspiration = (helper.inspiration || 0) + 1;
+        const mark = { postId: p.id, replyId: reply.id };
+        yj1Book(helper, 'echo', 1, '回复被认可《' + p.title + '》', mark);
+        if (p.type === '求助') yj1Book(helper, 'inspiration', 1, '求助回复被认可《' + p.title + '》', Object.assign({ at: Date.now() + 1 }, mark));
       }
       return { state: s };
     }
@@ -420,6 +488,13 @@ function migrateUser(u) {
   if (u.inspiration == null) u.inspiration = 0;
   if (u.echo == null) u.echo = 0;
   if (u.streak == null) u.streak = 0;
+  if (!u.ledger) {
+    u.ledger = [];
+    if (u.inspiration) u.ledger.push({ metric: 'inspiration', delta: u.inspiration, text: '此前累计', at: 1, time: '更早' });
+    if (u.glow) u.ledger.push({ metric: 'glow', delta: u.glow, text: '此前累计', at: 1, time: '更早' });
+    if (u.echo) u.ledger.push({ metric: 'echo', delta: u.echo, text: '此前累计', at: 1, time: '更早' });
+  }
+  yj1SyncMetrics(u);
   delete u.voice;
   delete u.kindness;
   delete u.weeklyInDays;

@@ -383,20 +383,67 @@ function Yj1Chat({ state, peerId, onBack, onSend, error }) {
   );
 }
 
-function Yj1Profile({ state, onOpen, onLogout, onReset, onPublish, onAdventure, onLook }) {
+function Yj1Guide({ onBack }) {
+  return (
+    <div className="yj1-col yj1-sheet">
+      <button type="button" className="yj1-back" onClick={onBack}>返回</button>
+      <h1 className="yj1-h">指南</h1>
+      <h2>灵感</h2>
+      <p>发求助花 1 灵感。注册送 5，每天登录送 1，连续 7 天再送 5。不设上限。</p>
+      <h2>微光</h2>
+      <p>回复任何帖子得 1 微光。</p>
+      <h2>回响</h2>
+      <p>回复被认可，回复的人得 1 回响。若是求助下的回复，再加 1 灵感。</p>
+      <h2>四种笺</h2>
+      <p>求助、许愿、吐槽、分享。</p>
+      <h2>圆点</h2>
+      <p><Yj1AskDot state="empty" /> 白色实心：还没人回复</p>
+      <p><Yj1AskDot state="half" /> 白半圆：有回复，还没认可</p>
+      <p><Yj1AskDot state="done" /> 深红实心：已经认可</p>
+    </div>
+  );
+}
+
+function Yj1Ledger({ state, metric, onBack, onOpen }) {
+  const me = state.users[state.session];
+  const title = { inspiration: '灵感', glow: '微光', echo: '回响' }[metric] || '';
+  const rows = ((me && me.ledger) || []).filter((row) => row.metric === metric).slice().sort((a, b) => (b.at || 0) - (a.at || 0));
+  const total = rows.reduce((n, row) => n + row.delta, 0);
+  return (
+    <div className="yj1-col yj1-sheet">
+      <button type="button" className="yj1-back" onClick={onBack}>返回</button>
+      <h1 className="yj1-h">{title}</h1>
+      <p className="yj1-lede">合计 {total}</p>
+      <div className="yj1-scroll yj1-ledger">
+        {rows.map((row, i) => {
+          const sign = row.delta > 0 ? '+' : '−';
+          const amount = sign + Math.abs(row.delta);
+          const line = amount + '，' + row.text;
+          if (row.postId) {
+            return <button type="button" key={row.at + '-' + i} onClick={() => onOpen(row.postId)}><span>{row.time}</span><b>{line}</b></button>;
+          }
+          return <p key={row.at + '-' + i}><span>{row.time}</span><b>{line}</b></p>;
+        })}
+      </div>
+    </div>
+  );
+}
+
+function Yj1Profile({ state, onOpen, onLogout, onReset, onPublish, onAdventure, onLook, onGuide, onMetric }) {
   const me = state.users[state.session];
   if (!me) return null;
   const slips = yj1FullSlips(state, 'mine');
   return (
     <div className="yj1-col yj1-me yj1-mine-page">
       <div className="yj1-mine-top">
+        <button type="button" className="yj1-lookall" onClick={onGuide}>指南</button>
         <p>我的</p>
         <button type="button" className="yj1-lookall" onClick={onLook}>看看全树</button>
       </div>
       <div className="yj1-mine-metrics">
-        <div><b>{me.inspiration || 0}</b><span>灵感</span></div>
-        <div><b>{me.glow || 0}</b><span>微光</span></div>
-        <div><b>{me.echo || 0}</b><span>回响</span></div>
+        <button type="button" onClick={() => onMetric('inspiration')}><b>{me.inspiration || 0}</b><span>灵感</span></button>
+        <button type="button" onClick={() => onMetric('glow')}><b>{me.glow || 0}</b><span>微光</span></button>
+        <button type="button" onClick={() => onMetric('echo')}><b>{me.echo || 0}</b><span>回响</span></button>
       </div>
       <div className="yj1-mine-stage yj1-sky-plain">
         {slips.length > 0 && <Yj1OakStage slips={slips} interactive onOpen={onOpen} />}
@@ -421,7 +468,10 @@ function Yj1Phone({ initial, persistKey, preset, screenBg }) {
     if (preset && preset.state) return deep(preset.state);
     if (persistKey) return loadState(persistKey);
     const s = makeSeed();
-    if (preset && preset.session) s.session = preset.session;
+    if (preset && preset.session) {
+      s.session = preset.session;
+      if (s.users[preset.session]) applyFirstLogin(s.users[preset.session], s.clockDay || 0);
+    }
     return s;
   });
   React.useEffect(() => { if (persistKey) persistState(persistKey, state); }, [state, persistKey]);
@@ -564,10 +614,23 @@ function Yj1Phone({ initial, persistKey, preset, screenBg }) {
         onSend={(text) => dispatch({ type: 'SEND_MESSAGE', peerId: nav.peerId, text })}
       />
     );
+  } else if (nav.name === 'guide') {
+    body = <Yj1Guide onBack={() => go({ name: 'me' })} />;
+  } else if (nav.name === 'ledger') {
+    body = (
+      <Yj1Ledger
+        state={state}
+        metric={nav.metric}
+        onBack={() => go({ name: 'me' })}
+        onOpen={(postId) => go({ name: 'detail', postId, back: { name: 'ledger', metric: nav.metric } })}
+      />
+    );
   } else if (nav.name === 'me') {
     body = (
       <Yj1Profile
         state={state}
+        onGuide={() => go({ name: 'guide' })}
+        onMetric={(metric) => go({ name: 'ledger', metric })}
         onOpen={(postId) => go({ name: 'detail', postId, back: { name: 'me' } })}
         onPublish={() => { if (need('发布')) return; go({ name: 'publish' }); }}
         onAdventure={openAdventure}

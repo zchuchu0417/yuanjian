@@ -644,14 +644,30 @@ a { color: #A83B2C; }
   display: flex; align-items: center; justify-content: space-between;
   height: 48px; padding: 0 8px 0 16px; flex: none;
 }
-.yj1-mine-top p { font-size: 18px; font-weight: 700; color: #F3E6C4; }
+.yj1-mine-top p {
+  position: absolute; left: 0; right: 0; text-align: center; pointer-events: none;
+  font-size: 18px; font-weight: 700; color: #F3E6C4;
+}
 .yj1-mine-metrics {
-  position: absolute; z-index: 4; pointer-events: none;
-  left: 118px; right: 18px; top: 58px;
+  position: absolute; z-index: 4;
+  left: 16px; right: 16px; top: 54px;
   display: flex; justify-content: space-between;
 }
+.yj1-mine-metrics button { min-width: 64px; min-height: 44px; text-align: center; }
 .yj1-mine-metrics b { display: block; font-size: 16px; line-height: 1.1; color: #FBF6EE; font-weight: 700; }
 .yj1-mine-metrics span { font-size: 10px; color: #A89C8A; }
+.yj1-sheet { height: 100%; overflow: auto; padding: 8px 22px 28px; box-sizing: border-box; }
+.yj1-sheet h2 { margin: 16px 0 4px; font-size: 15px; color: #F0D58A; }
+.yj1-sheet p { margin: 0 0 8px; font-size: 14px; line-height: 1.6; color: #F3E6C4; }
+.yj1-sheet .yj1-ask-dot { width: 14px; height: 14px; margin-right: 6px; vertical-align: -2px; }
+.yj1-ledger { padding-bottom: 24px; }
+.yj1-ledger button, .yj1-ledger p {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+  width: 100%; text-align: left; padding: 10px 0;
+  border-bottom: 1px solid rgba(243, 230, 196, 0.16); color: #F3E6C4;
+}
+.yj1-ledger span { font-size: 11px; color: #A89C8A; }
+.yj1-ledger b { font-size: 15px; font-weight: 600; color: #FBF6EE; }
 .yj1-mine-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; }
 .yj1-mine-cap { flex: none; text-align: center; font-size: 10px; line-height: 1.5; color: #F3E6C4; padding: 2px 16px 8px; }
 .yj1-mine-empty {

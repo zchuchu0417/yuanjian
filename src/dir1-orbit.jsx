@@ -24,20 +24,23 @@ function yj1KeyLeaf(img) {
   g.drawImage(img, 0, 0);
   const image = g.getImageData(0, 0, canvas.width, canvas.height);
   const d = image.data;
-  for (let i = 0; i < d.length; i += 4) {
-    const r = d[i];
-    const gg = d[i + 1];
-    const b = d[i + 2];
-    const max = Math.max(r, gg, b);
-    const leaf = gg > 42 || r > 78 || (gg > b + 10 && gg > 32);
-    const x = (i / 4) % canvas.width;
-    const y = Math.floor((i / 4) / canvas.width);
-    const edge = Math.max(Math.abs(x / canvas.width - 0.5), Math.abs(y / canvas.height - 0.5));
-    let alpha = d[i + 3];
-    if (alpha < 12 || (!leaf && max < 58)) alpha = 0;
-    else if (!leaf && max < 78) alpha = Math.round(alpha * ((max - 58) / 20));
-    if (edge > 0.28) alpha = Math.round(alpha * Math.max(0, 1 - (edge - 0.28) / 0.22));
-    d[i + 3] = alpha;
+  const w = canvas.width;
+  const h = canvas.height;
+  for (let y = 0; y < h; y += 1) {
+    for (let x = 0; x < w; x += 1) {
+      const i = (y * w + x) * 4;
+      const r = d[i];
+      const gg = d[i + 1];
+      const b = d[i + 2];
+      const nx = (x + 0.5) / w - 0.5;
+      const ny = (y + 0.5) / h - 0.5;
+      const e = Math.hypot(nx * 1.08, ny);
+      const sky = d[i + 3] < 20 || (b > gg + 14 && b > 48 && r < 90);
+      let alpha = sky ? 0 : 255;
+      if (!sky && e > 0.7) alpha = 0;
+      else if (!sky && e > 0.58) alpha = Math.round(255 * (0.7 - e) / 0.12);
+      d[i + 3] = alpha;
+    }
   }
   g.putImageData(image, 0, 0);
   return canvas;
@@ -54,6 +57,76 @@ function yj1LoadLeaf(THREE, url) {
   };
   img.src = url;
   return tex;
+}
+
+function yj1LiftBark(img) {
+  const canvas = document.createElement('canvas');
+  canvas.width = img.width;
+  canvas.height = img.height;
+  const g = canvas.getContext('2d');
+  g.drawImage(img, 0, 0);
+  const image = g.getImageData(0, 0, canvas.width, canvas.height);
+  const d = image.data;
+  for (let i = 0; i < d.length; i += 4) {
+    for (let k = 0; k < 3; k += 1) {
+      const n = Math.pow(d[i + k] / 255, 0.5);
+      const c = Math.min(1, Math.max(0, (n - 0.42) * 1.85 + 0.5));
+      const warm = [1.12, 0.78, 0.55][k];
+      d[i + k] = Math.min(255, Math.round(c * 255 * warm));
+    }
+  }
+  g.putImageData(image, 0, 0);
+  return canvas;
+}
+
+function yj1BoleGeometry(THREE) {
+  const rings = 32;
+  const segs = 16;
+  const positions = [];
+  const uvs = [];
+  const indices = [];
+  for (let i = 0; i <= rings; i += 1) {
+    const t = i / rings;
+    const y = t * 250;
+    let radius = 20 + Math.pow(1 - t, 1.15) * 16;
+    if (t < 0.22) {
+      const f = 1 - t / 0.22;
+      radius = 34 + f * f * 62;
+    }
+    const cx = 18 * (1 - t * 0.25);
+    const cz = Math.sin(t * 2.2) * 6;
+    for (let j = 0; j <= segs; j += 1) {
+      const a = (j / segs) * Math.PI * 2;
+      const wobble = 1 + 0.07 * Math.sin(a * 3 + t * 8) + 0.04 * Math.sin(a * 5 - t * 4);
+      const ridge = t < 0.24 ? 1 + 0.42 * Math.pow(Math.max(0, Math.cos(a * 3.0)), 2) * (1 - t / 0.24) : 1;
+      const r = radius * wobble * ridge;
+      positions.push(cx + Math.cos(a) * r, y, cz + Math.sin(a) * r * 0.82);
+      uvs.push(j / segs * 2, t * 3);
+    }
+  }
+  const row = segs + 1;
+  for (let i = 0; i < rings; i += 1) {
+    for (let j = 0; j < segs; j += 1) {
+      const a = i * row + j;
+      indices.push(a, a + row, a + 1, a + 1, a + row, a + row + 1);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+function yj1Branch(THREE, mat, from, to, r0, r1) {
+  const dir = new THREE.Vector3().subVectors(to, from);
+  const len = dir.length();
+  const geo = new THREE.CylinderGeometry(r1, r0, len, 10, 4);
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.position.copy(from).add(to).multiplyScalar(0.5);
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+  return mesh;
 }
 
 function yj1Rand(seed) {
@@ -183,89 +256,113 @@ function Yj1OakStage({ slips, interactive, onOpen }) {
     camera.position.set(0, 0, 1200);
     camera.lookAt(0, 0, 0);
 
-    scene.add(new THREE.AmbientLight(0x6a7ea0, 0.55));
-    const moonLight = new THREE.DirectionalLight(0xffe2b0, 1.35);
-    moonLight.position.set(-180, 260, 80);
+    scene.add(new THREE.AmbientLight(0xc5d0e4, 0.95));
+    scene.add(new THREE.HemisphereLight(0xd7e2f4, 0x3a3328, 0.45));
+    const moonLight = new THREE.DirectionalLight(0xffe7c2, 2.4);
+    moonLight.position.set(-240, 340, 180);
     scene.add(moonLight);
-    const fill = new THREE.DirectionalLight(0x31425e, 0.35);
-    fill.position.set(120, -40, 40);
+    const fill = new THREE.DirectionalLight(0x8ea0c0, 0.55);
+    fill.position.set(160, 40, 80);
     scene.add(fill);
 
-    const loader = new THREE.TextureLoader();
-    const barkMap = loader.load('art/oak-bark.jpg');
-    barkMap.wrapS = THREE.RepeatWrapping;
-    barkMap.wrapT = THREE.RepeatWrapping;
-    barkMap.repeat.set(1, 2.5);
-    if (THREE.SRGBColorSpace) barkMap.colorSpace = THREE.SRGBColorSpace;
-    const barkMat = new THREE.MeshBasicMaterial({ map: barkMap, side: THREE.DoubleSide });
+    const barkMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      roughness: 0.78,
+      metalness: 0,
+      side: THREE.DoubleSide,
+    });
+    const barkImg = new Image();
+    barkImg.onload = () => {
+      const tex = new THREE.CanvasTexture(yj1LiftBark(barkImg));
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(2, 3);
+      tex.anisotropy = 8;
+      if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+      tex.needsUpdate = true;
+      barkMat.map = tex;
+      barkMat.needsUpdate = true;
+    };
+    barkImg.src = 'art/oak-bark.jpg';
     const tree = new THREE.Group();
     scene.add(tree);
-    const bole = new THREE.Mesh(new THREE.LatheGeometry([
-      new THREE.Vector2(48, 0),
-      new THREE.Vector2(42, 30),
-      new THREE.Vector2(34, 80),
-      new THREE.Vector2(28, 150),
-      new THREE.Vector2(22, 220),
-      new THREE.Vector2(16, 290),
-      new THREE.Vector2(11, 340),
-    ], 9), barkMat);
-    bole.position.set(62, -222, 10);
+    const bole = new THREE.Mesh(yj1BoleGeometry(THREE), barkMat);
+    bole.position.set(0, -222, 0);
+    bole.renderOrder = 0;
     tree.add(bole);
-    const branches = [
-      { x: -20, y: 20, z: 8, len: 180, rz: 1.05, rx: 0.15, r0: 5, r1: 11 },
-      { x: -50, y: 90, z: -10, len: 150, rz: 0.7, rx: -0.25, r0: 4, r1: 8 },
-      { x: 10, y: 70, z: 24, len: 120, rz: -0.45, rx: 0.35, r0: 4, r1: 8 },
-      { x: 70, y: -10, z: -16, len: 110, rz: -0.85, rx: -0.2, r0: 4, r1: 9 },
-      { x: -90, y: 150, z: 4, len: 100, rz: 1.2, rx: 0.05, r0: 3, r1: 6 },
+    const limbs = [
+      [[14, 16, 2], [-72, 155, 12], 16, 7],
+      [[6, 6, 0], [-24, 152, 6], 13, 6],
+      [[10, 2, -2], [-96, 140, 8], 12, 5],
+      [[18, -6, 2], [8, 145, -4], 11, 5],
     ];
-    branches.forEach((b) => {
-      const mesh = new THREE.Mesh(new THREE.CylinderGeometry(b.r0, b.r1, b.len, 6), barkMat);
-      mesh.position.set(b.x, b.y, b.z);
-      mesh.rotation.z = b.rz;
-      mesh.rotation.x = b.rx;
-      tree.add(mesh);
+    limbs.forEach((limb) => {
+      const from = new THREE.Vector3(limb[0][0], limb[0][1], limb[0][2]);
+      const to = new THREE.Vector3(limb[1][0], limb[1][1], limb[1][2]);
+      const mid = from.clone().lerp(to, 0.55);
+      mid.y += 12;
+      tree.add(yj1Branch(THREE, barkMat, from, mid, limb[2], (limb[2] + limb[3]) / 2));
+      tree.add(yj1Branch(THREE, barkMat, mid, to, (limb[2] + limb[3]) / 2, limb[3]));
     });
-    for (let i = 0; i < 6; i += 1) {
-      const a = (i / 6) * Math.PI * 2 + 0.4;
-      const root = new THREE.Mesh(new THREE.CylinderGeometry(5, 13, 110, 5), barkMat);
-      root.position.set(62 + Math.cos(a) * 52, -248, Math.sin(a) * 30);
-      root.rotation.z = Math.cos(a) * 1.05;
-      root.rotation.x = -Math.sin(a) * 0.7;
-      tree.add(root);
-    }
 
     const leafMaps = YJ1_LEAF_FILES.map((name) => yj1LoadLeaf(THREE, 'art/oak-leaf-clusters/' + name));
     const rnd = yj1Rand(4817);
     const leafSprites = [];
-    for (let i = 0; i < 58; i += 1) {
-      const u = rnd();
-      const v = rnd();
-      const w = Math.pow(rnd(), 0.55);
-      const theta = u * Math.PI * 2;
-      const phi = Math.acos(2 * v - 1);
-      const px = Math.sin(phi) * Math.cos(theta) * 165 * w - 48;
-      const py = Math.cos(phi) * 200 * w + 68;
-      const pz = Math.sin(phi) * Math.sin(theta) * 120 * w;
-      const lit = px < -10 && py > 68;
-      const dark = px > 20 && py < 90;
-      const pool = lit ? YJ1_LEAF_LIT : (dark ? YJ1_LEAF_DARK : [0, 1, 2, 3, 5, 6, 7, 11]);
+    const crown = { x: -28, y: 128, z: 4, rx: 148, ry: 108, rz: 84 };
+    const shell = 52;
+    for (let i = 0; i < shell; i += 1) {
+      const theta = rnd() * Math.PI * 2;
+      const phi = Math.acos(2 * rnd() - 1);
+      const rad = i < 18 ? 0.15 + rnd() * 0.4 : 0.55 + rnd() * 0.42;
+      let px = crown.x + Math.sin(phi) * Math.cos(theta) * crown.rx * rad;
+      let py = crown.y + Math.cos(phi) * crown.ry * rad;
+      let pz = crown.z + Math.sin(phi) * Math.sin(theta) * crown.rz * rad;
+      if (i >= 44) {
+        px = -78 - rnd() * 72;
+        py = 168 + rnd() * 52;
+        pz = 8 + rnd() * 28;
+      } else if (px > 40 && py > 175) {
+        py -= 64;
+      }
+      const lit = px < 16 && py > 100 && pz > -8;
+      const pool = lit ? YJ1_LEAF_LIT : YJ1_LEAF_DARK;
       const map = leafMaps[pool[Math.floor(rnd() * pool.length)]];
       const mat = new THREE.SpriteMaterial({
         map,
-        transparent: true,
+        transparent: false,
         depthTest: true,
         depthWrite: true,
-        alphaTest: 0.12,
+        alphaTest: 0.5,
       });
-      mat.rotation = (rnd() - 0.5) * 0.5;
+      mat.rotation = (rnd() - 0.5) * 0.7;
       const sp = new THREE.Sprite(mat);
+      const sc = (i < 18 ? 250 : 196) + rnd() * 30;
+      const sy = sc * (0.7 + rnd() * 0.28);
+      const top = 262;
+      if (py + sy / 2 > top) py = top - sy / 2;
+      if (py - sy / 2 < 8) py = 8 + sy / 2;
       sp.position.set(px, py, pz);
-      const sc = 110 + rnd() * 80;
-      sp.scale.set(sc * (0.75 + rnd() * 0.5), sc * (0.7 + rnd() * 0.45), 1);
+      sp.scale.set(sc * (0.92 + rnd() * 0.22), sy, 1);
       sp.renderOrder = 1;
       tree.add(sp);
       leafSprites.push(sp);
     }
+    [[-72, 148, 10], [-28, 150, 4], [-90, 132, 6], [6, 136, -2]].forEach((tip, i) => {
+      const map = leafMaps[YJ1_LEAF_LIT[i % YJ1_LEAF_LIT.length]];
+      const mat = new THREE.SpriteMaterial({
+        map,
+        transparent: false,
+        depthTest: true,
+        depthWrite: true,
+        alphaTest: 0.5,
+      });
+      const sp = new THREE.Sprite(mat);
+      sp.position.set(tip[0], tip[1], tip[2]);
+      sp.scale.set(210, 160, 1);
+      sp.renderOrder = 1;
+      tree.add(sp);
+      leafSprites.push(sp);
+    });
 
     const starGeo = new THREE.BufferGeometry();
     const starPos = new Float32Array(70 * 3);
@@ -291,12 +388,13 @@ function Yj1OakStage({ slips, interactive, onOpen }) {
     ring.renderOrder = 2;
     scene.add(ring);
 
+    const loader = new THREE.TextureLoader();
     const moonTex = loader.load('art/moon.png');
     if (THREE.SRGBColorSpace) moonTex.colorSpace = THREE.SRGBColorSpace;
     const moonMat = new THREE.SpriteMaterial({ map: moonTex, transparent: true, depthTest: false, depthWrite: false });
     moonMat.toneMapped = false;
     const moonSprite = new THREE.Sprite(moonMat);
-    moonSprite.renderOrder = 5;
+    moonSprite.renderOrder = 20;
     scene.add(moonSprite);
 
     const dotTex = {
@@ -310,10 +408,10 @@ function Yj1OakStage({ slips, interactive, onOpen }) {
     const sprites = [];
     list.forEach((spec, i) => {
       const map = yj1SlipTexture(THREE, spec);
-      const mat = new THREE.SpriteMaterial({ map, transparent: true, depthTest: true, depthWrite: false });
+      const mat = new THREE.SpriteMaterial({ map, transparent: true, depthTest: false, depthWrite: false });
       mat.toneMapped = false;
       const sprite = new THREE.Sprite(mat);
-      sprite.renderOrder = 4;
+      sprite.renderOrder = 8;
       sprite.userData = spec;
       sprite.userData.angle = (i / n) * Math.PI * 2;
       sprite.userData.screenY = heights[i];
@@ -324,7 +422,7 @@ function Yj1OakStage({ slips, interactive, onOpen }) {
         depthTest: false,
         depthWrite: false,
       }));
-      shadow.renderOrder = 3;
+      shadow.renderOrder = 7;
       scene.add(shadow);
       scene.add(sprite);
       let dot = null;
@@ -335,7 +433,7 @@ function Yj1OakStage({ slips, interactive, onOpen }) {
           depthTest: false,
           depthWrite: false,
         }));
-        dot.renderOrder = 6;
+        dot.renderOrder = 9;
         scene.add(dot);
       }
       const lineGeo = new THREE.BufferGeometry();
@@ -346,7 +444,7 @@ function Yj1OakStage({ slips, interactive, onOpen }) {
         opacity: 0.6,
         depthTest: false,
       }));
-      line.renderOrder = 3;
+      line.renderOrder = 7;
       scene.add(line);
       sprites.push({ sprite, shadow, dot, line, spec });
     });
@@ -541,7 +639,7 @@ function Yj1OakStage({ slips, interactive, onOpen }) {
       Object.keys(dotTex).forEach((key) => dotTex[key].dispose());
       leafMaps.forEach((tex) => tex.dispose());
       leafSprites.forEach((sp) => sp.material.dispose());
-      barkMap.dispose();
+      if (barkMat.map) barkMat.map.dispose();
       barkMat.dispose();
       tree.traverse((obj) => { if (obj.geometry) obj.geometry.dispose(); });
       starGeo.dispose();
@@ -614,10 +712,13 @@ function Yj1FullTree({ state, mode, domain, round, onBack, onOpen, onWrite }) {
       {domain === '情绪' && <p className="yj1-full-crisis">{YJ1_CRISIS}</p>}
       {slips.length > 0 && <Yj1OakStage slips={slips} interactive onOpen={onOpen} />}
       {slips.length === 0 && (
-        <div className="yj1-mine-empty">
-          <p>这棵树还没有笺</p>
-          {mode === 'domain' && <p><button type="button" onClick={onWrite}>写一帖</button></p>}
-          {mode === 'mine' && <p>去写一帖，或逛逛奇遇树。</p>}
+        <div className="yj1-full-empty">
+          <img className="yj1-full-moon" src="art/moon.png" alt="" />
+          <div className="yj1-mine-empty">
+            <p>这棵树还没有笺</p>
+            {mode === 'domain' && <p><button type="button" onClick={onWrite}>写一帖</button></p>}
+            {mode === 'mine' && <p>去写一帖，或逛逛奇遇树。</p>}
+          </div>
         </div>
       )}
       {tip && slips.length > 0 && <p className={'yj1-orbit-tip' + (fade ? ' is-fade' : '')}>拖动可绕树转动一整圈</p>}

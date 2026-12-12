@@ -676,11 +676,20 @@ a { color: #A83B2C; }
 }
 .yj1-sky-plain {
   background:
-    radial-gradient(1px 1px at 18% 22%, rgba(255,255,255,0.85), transparent),
-    radial-gradient(1px 1px at 72% 16%, rgba(255,255,255,0.7), transparent),
-    radial-gradient(1.5px 1.5px at 40% 12%, rgba(255,255,255,0.8), transparent),
-    radial-gradient(1px 1px at 84% 28%, rgba(255,255,255,0.55), transparent),
-    linear-gradient(180deg, #0e1524 0%, #121a28 55%, #1c2418 100%);
+    radial-gradient(1.2px 1.2px at 12% 18%, #fff, transparent),
+    radial-gradient(1px 1px at 22% 32%, rgba(255,255,255,0.8), transparent),
+    radial-gradient(1.4px 1.4px at 38% 14%, #fff, transparent),
+    radial-gradient(1px 1px at 54% 26%, rgba(255,255,255,0.7), transparent),
+    radial-gradient(1px 1px at 68% 12%, rgba(255,255,255,0.85), transparent),
+    radial-gradient(1.2px 1.2px at 80% 24%, #fff, transparent),
+    radial-gradient(1px 1px at 90% 16%, rgba(255,255,255,0.65), transparent),
+    radial-gradient(1px 1px at 30% 48%, rgba(255,255,255,0.45), transparent),
+    linear-gradient(180deg, #0c1422 0%, #121a2c 46%, #1a241c 100%);
+}
+.yj1-full-empty { position: absolute; inset: 0; }
+.yj1-full-moon {
+  position: absolute; left: 40px; top: 66px; width: 96px; height: 96px;
+  pointer-events: none; z-index: 2;
 }
 .yj1-full { position: absolute; inset: 0; z-index: 7; overflow: hidden; user-select: none; -webkit-user-select: none; }
 .yj1-full-back {

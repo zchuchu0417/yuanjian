@@ -74,7 +74,7 @@ function Yj1WishTree({ posts, onOpen, onWrite, compact }) {
           key={p.id}
           hook={YJ1_HOOKS[i]}
           kind={p.type === '求助' ? 'help' : 'voice'}
-          text={p.title.slice(0, 4)}
+          text={p.title}
           sub={p.type}
           onClick={() => onOpen && onOpen(p.id)}
         />
@@ -94,18 +94,10 @@ function Yj1WishTree({ posts, onOpen, onWrite, compact }) {
   );
 }
 
-function Yj1VoiceQuota({ n, cap }) {
-  const c = cap || 10;
+function Yj1VoiceQuota({ n }) {
   const left = typeof n === 'number' ? n : 0;
   return (
-    <div className="yj1-quota" aria-label={'发声额 ' + left + ' / ' + c}>
-      <div className="yj1-quota-row">
-        {Array.from({ length: c }).map((_, i) => (
-          <span key={i} className={'yj1-quota-slip' + (i < left ? ' is-left' : ' is-used')} />
-        ))}
-      </div>
-      <p className="yj1-quota-lab">还能写 {left} 帖</p>
-    </div>
+    <p className="yj1-quota-lab yj1-quota-guest" aria-label={'灵感值 ' + left}>公开求助还剩 {left} 次</p>
   );
 }
 

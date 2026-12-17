@@ -8,8 +8,21 @@ const CAT_HINT = {
 };
 const DEMO_PASS = 'yuanjian';
 const DOMAINS = ['情绪', '生活', '人际', '友情', '亲情', '婚姻', '爱情', '事业', '学业'];
-const NOTE_TYPES = ['经验求助', '职业求职', '分享'];
-const YJ1_DATA_VERSION = 2;
+const SCENES = ['经验求助', '职业求职', '本地小忙', '情绪陪伴', '技能交换', '找搭子'];
+const NOTE_TYPES = ['求助', '分享'];
+const YJ1_DATA_VERSION = 3;
+const YJ1_LOCAL_NOTE = '只约公共场所、不交钱、不给住址';
+
+function yj1SceneForDomain(domain) {
+  if (domain === '事业') return '职业求职';
+  if (domain === '情绪') return '情绪陪伴';
+  return '经验求助';
+}
+
+function yj1NormalizeKind(type) {
+  if (type === '分享' || type === '许愿' || type === '吐槽' || type === '求助') return type;
+  return '求助';
+}
 
 function yj1IsAskType(type) {
   return type === '求助' || type === '经验求助' || type === '职业求职';
@@ -17,10 +30,13 @@ function yj1IsAskType(type) {
 
 function yj1KindOf(post) {
   if (!post) return '';
-  const kind = post.kind;
-  if (kind === '经验求助' || kind === '职业求职' || kind === '分享' || kind === '许愿' || kind === '吐槽') return kind;
-  if (post.type === '求助') return '经验求助';
-  return post.type || '';
+  return yj1NormalizeKind(post.kind || post.type);
+}
+
+function yj1SceneOf(post) {
+  if (!post) return '';
+  if (SCENES.indexOf(post.scene) >= 0) return post.scene;
+  return yj1SceneForDomain(post.domain);
 }
 
 function yj1IsAsk(post) {
@@ -77,10 +93,12 @@ function timeLabel(at) {
 }
 
 function note(id, domain, type, author, title, body, at, anonymous, replies, recognized, removed) {
+  const kind = yj1NormalizeKind(type);
   return {
     id: id,
     domain: domain,
-    type: type,
+    scene: yj1SceneForDomain(domain),
+    type: kind,
     author: author,
     title: title,
     body: body,
@@ -91,7 +109,7 @@ function note(id, domain, type, author, title, body, at, anonymous, replies, rec
     replies: replies || [],
     recognized: recognized || [],
     removed: !!removed,
-    kind: type,
+    kind: kind,
   };
 }
 
@@ -381,8 +399,9 @@ function applyAction(state, action) {
     case 'ADD_POST': {
       if (!me) return { state, error: '请先登录' };
       const u = s.users[me];
-      if (NOTE_TYPES.indexOf(action.postType) < 0) return { state, error: '请先选择发什么' };
-      if (!action.domain || action.domain === '奇遇树' || DOMAINS.indexOf(action.domain) < 0) return { state, error: '请选择一棵具体的树' };
+      if (NOTE_TYPES.indexOf(action.postType) < 0) return { state, error: '请先选择求助或分享' };
+      if (SCENES.indexOf(action.scene) < 0) return { state, error: '请选择场景' };
+      if (!action.domain || DOMAINS.indexOf(action.domain) < 0) return { state, error: '请选择领域标签' };
       const title = (action.title || '').trim();
       if (!title) return { state, error: '标题不能为空' };
       if (yj1Chars(title).length > 4) return { state, error: '标题最多 4 个字，详细内容写在正文里' };
@@ -393,6 +412,7 @@ function applyAction(state, action) {
         id,
         type: action.postType,
         kind: action.postType,
+        scene: action.scene,
         domain: action.domain,
         cat: DOMAIN_SKILL[action.domain] || '生活',
         author: me,
@@ -540,12 +560,10 @@ function migrateUser(u) {
 
 function migratePost(p) {
   if (!p) return p;
-  if (!p.kind) {
-    if (p.type === '求助') p.kind = '经验求助';
-    else if (p.type === '经验求助' || p.type === '职业求职' || p.type === '分享' || p.type === '许愿' || p.type === '吐槽') p.kind = p.type;
-    else p.kind = '经验求助';
-  }
-  if (p.type === '求助') p.type = p.kind === '职业求职' ? '职业求职' : '经验求助';
+  const kind = yj1NormalizeKind(p.kind || p.type);
+  p.kind = kind;
+  p.type = kind;
+  if (SCENES.indexOf(p.scene) < 0) p.scene = yj1SceneForDomain(p.domain);
   if (!p.replies) p.replies = [];
   if (!p.recognized) p.recognized = [];
   return p;

@@ -197,13 +197,34 @@ function yj1SlipHeights(n) {
   return out;
 }
 
+function yj1EnsureThree() {
+  if (window.THREE) return Promise.resolve();
+  if (yj1EnsureThree.pending) return yj1EnsureThree.pending;
+  yj1EnsureThree.pending = new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'vendor/three.min.js';
+    script.onload = () => resolve();
+    script.onerror = () => reject(new Error('three'));
+    document.head.appendChild(script);
+  });
+  return yj1EnsureThree.pending;
+}
+
 function Yj1OakStage({ slips, interactive, onOpen }) {
   const host = React.useRef(null);
   const openRef = React.useRef(onOpen);
   openRef.current = onOpen;
   const slipKey = (slips || []).map((s) => s.id + '|' + s.kind + '|' + s.title + '|' + (s.anon ? '1' : '0') + '|' + (s.ask || '')).join(';');
+  const [threeReady, setThreeReady] = React.useState(typeof window !== 'undefined' && !!window.THREE);
+  React.useEffect(() => {
+    if (window.THREE) { setThreeReady(true); return undefined; }
+    let alive = true;
+    yj1EnsureThree().then(() => { if (alive) setThreeReady(true); }).catch(() => {});
+    return () => { alive = false; };
+  }, []);
 
   React.useEffect(() => {
+    if (!threeReady) return undefined;
     const el = host.current;
     const THREE = window.THREE;
     if (!el || !THREE) return undefined;
@@ -612,7 +633,7 @@ function Yj1OakStage({ slips, interactive, onOpen }) {
       renderer.dispose();
       if (dom.parentNode) dom.parentNode.removeChild(dom);
     };
-  }, [interactive, slipKey]);
+  }, [interactive, slipKey, threeReady]);
 
   return <div className="yj1-oak" ref={host} />;
 }
@@ -646,43 +667,45 @@ function yj1FullSlips(state, mode, domain, round) {
   }
   const posts = mode === 'adventure'
     ? (round || []).slice(0, 12)
-    : sortLatest(publicPosts(state).filter((p) => p.domain === domain)).slice(0, 12);
+    : sortLatest(publicPosts(state).filter((p) => yj1SceneOf(p) === domain)).slice(0, 12);
   return posts.map((p) => yj1SlipFromPost(p, 'note'));
 }
 
-function Yj1FullTree({ state, mode, domain, round, onBack, onOpen, onWrite }) {
-  const slips = yj1FullSlips(state, mode, domain, round);
-  const [tip, setTip] = React.useState(() => {
-    try { return localStorage.getItem(YJ1_ORBIT_KEY) !== '1'; } catch (e) { return true; }
-  });
-  const [fade, setFade] = React.useState(false);
-  const title = mode === 'mine' ? '我的树' : (mode === 'adventure' ? '奇遇树' : treeTitle(domain));
-  React.useEffect(() => {
-    if (!tip) return undefined;
-    const t = setTimeout(() => setFade(true), 2000);
-    const t2 = setTimeout(() => {
-      setTip(false);
-      try { localStorage.setItem(YJ1_ORBIT_KEY, '1'); } catch (e) {}
-    }, 2600);
-    return () => { clearTimeout(t); clearTimeout(t2); };
-  }, [tip]);
+function yj1FullList(state, mode, scene) {
+  const posts = publicPosts(state);
+  if (mode === 'mine') {
+    const me = state.session;
+    if (!me) return [];
+    return sortLatest(posts.filter((p) => p.author === me || (p.replies || []).some((r) => r.author === me)));
+  }
+  if (mode === 'adventure') return sortLatest(posts);
+  return sortLatest(posts.filter((p) => yj1SceneOf(p) === scene));
+}
+
+function Yj1FullTree({ state, mode, domain, onBack, onOpen }) {
+  const posts = yj1FullList(state, mode, domain);
+  const title = mode === 'mine' ? '我的' : (mode === 'adventure' ? '奇遇树' : treeTitle(domain));
   return (
-    <div className="yj1-full yj1-sky-plain">
-      <button type="button" className="yj1-full-back" onClick={onBack}>返回</button>
-      <p className="yj1-full-title">{title}</p>
-      {domain === '情绪' && <p className="yj1-full-crisis">{YJ1_CRISIS}</p>}
-      {slips.length > 0 && <Yj1OakStage slips={slips} interactive onOpen={onOpen} />}
-      {slips.length === 0 && (
-        <div className="yj1-full-empty">
-          <img className="yj1-full-moon" src="art/moon.png" alt="" />
-          <div className="yj1-mine-empty">
-            <p>这棵树还没有笺</p>
-            {mode === 'domain' && <p><button type="button" onClick={onWrite}>写一帖</button></p>}
-            {mode === 'mine' && <p>去写一帖，或逛逛奇遇树。</p>}
-          </div>
-        </div>
-      )}
-      {tip && slips.length > 0 && <p className={'yj1-orbit-tip' + (fade ? ' is-fade' : '')}>拖动可绕树转动一整圈</p>}
+    <div className="yj1-col yj1-night-page">
+      <header className="yj1-top">
+        <button type="button" className="yj1-back" onClick={onBack}>返回</button>
+        <p className="yj1-brand">{title}</p>
+        <span />
+      </header>
+      {domain === '情绪陪伴' && <p className="yj1-crisis">{YJ1_CRISIS}</p>}
+      <div className="yj1-scroll yj1-slip-rows">
+        {posts.length === 0 && <p className="yj1-night-empty">这棵树还没有笺</p>}
+        {posts.map((p) => (
+          <button type="button" key={p.id} className="yj1-slip-row" onClick={() => onOpen(p.id)}>
+            <span className="yj1-slip-row-title">{p.title}</span>
+            <span className="yj1-slip-row-tags">
+              <span className="yj1-label">{yj1KindOf(p)}</span>
+              <span className="yj1-label">{p.domain}</span>
+              {yj1Caught(p) && <span className="yj1-label">已接住</span>}
+            </span>
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

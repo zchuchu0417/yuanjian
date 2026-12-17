@@ -1,5 +1,5 @@
 const YJ1_DEFINITION = '人类互助聚集地：你的提问、回复、被标帮到我了，都会被看见。';
-const YJ1_INSPIRATION_NOTE = '灵感值：经验求助和职业求职每帖扣 1 个，分享不扣；注册送 5 个，每日首次登录 +1，连续第 7 天再额外 +5，求助被标帮到我了后恢复 1 个。';
+const YJ1_INSPIRATION_NOTE = '灵感值：求助每帖扣 1 个，分享不扣；注册送 5 个，每日首次登录 +1，连续第 7 天再额外 +5，求助被标帮到我了后恢复 1 个。';
 const YJ1_GLOW_NOTE = '微光值：回复后得到 1 个，只增不减。';
 const YJ1_ECHO_NOTE = '回响值：回答被标帮到我了后得到 1 个，只增不减。';
 
@@ -180,12 +180,13 @@ function Yj1Detail({ state, postId, onBack, onReply, onRecognize, onFriend, onCh
         <span />
       </header>
       <div className="yj1-scroll">
-        {post.domain === '情绪' && <Yj1Crisis />}
+        {yj1SceneOf(post) === '情绪陪伴' && <Yj1Crisis />}
+        {yj1SceneOf(post) === '本地小忙' && <p className="yj1-crisis">{YJ1_LOCAL_NOTE}</p>}
         <article className={'yj1-post yj1-post-full is-' + yj1Tone(post)}>
           <header className="yj1-post-hd">
             <span className="yj1-label">{yj1KindOf(post)}</span>
             {yj1Caught(post) && <span className="yj1-label">已接住</span>}
-            <span className="yj1-type">{post.domain ? treeTitle(post.domain) : post.cat}</span>
+            <span className="yj1-type">{post.domain || post.cat}</span>
             <span className="yj1-time">{post.time}</span>
           </header>
           <h1 className="yj1-title yj1-title-lg">{post.title}</h1>
@@ -391,13 +392,13 @@ function Yj1Guide({ onBack }) {
       <button type="button" className="yj1-back" onClick={onBack}>返回</button>
       <h1 className="yj1-h">指南</h1>
       <h2>灵感</h2>
-      <p>发经验求助或职业求职花 1 灵感，分享不花。注册送 5，每天登录送 1，连续 7 天再送 5。不设上限。</p>
+      <p>发求助花 1 灵感，分享不花。注册送 5，每天登录送 1，连续 7 天再送 5。不设上限。</p>
       <h2>微光</h2>
       <p>回复任何帖子得 1 微光。</p>
       <h2>回响</h2>
       <p>回复被标帮到我了，回复的人得 1 回响。若是求助下的回复，再加 1 灵感。</p>
-      <h2>发什么</h2>
-      <p>经验求助、职业求职、分享。经验求助和职业求职都算求助。</p>
+      <h2>场景</h2>
+      <p>经验求助、职业求职、本地小忙、情绪陪伴、技能交换、找搭子。奇遇树负责遇见。发帖再选领域标签：情绪、生活、人际、友情、亲情、婚姻、爱情、事业、学业。帖子是求助或分享。</p>
       <h2>圆点</h2>
       <p><Yj1AskDot state="empty" /> 白色实心：还没人回复</p>
       <p><Yj1AskDot state="half" /> 白半圆：有回复，还没标帮到我了</p>
@@ -539,11 +540,11 @@ function Yj1Phone({ initial, persistKey, preset, screenBg }) {
     body = (
       <Yj1Publish
         state={state}
-        presetDomain={nav.domain}
+        presetScene={nav.domain}
         error={formErr}
-        onClose={() => go(nav.domain ? { name: 'domain', domain: nav.domain } : { name: 'home' })}
-        onSubmit={(f) => dispatch({ type: 'ADD_POST', postType: f.postType, domain: f.domain, title: f.title, body: f.body, anonymous: f.anonymous })}
-        onDone={(domain) => go({ name: 'domain', domain })}
+        onClose={() => go(nav.back || (nav.domain ? { name: 'domain', domain: nav.domain } : { name: 'home' }))}
+        onSubmit={(f) => dispatch({ type: 'ADD_POST', postType: f.postType, scene: f.scene, domain: f.domain, title: f.title, body: f.body, anonymous: f.anonymous })}
+        onDone={(scene) => go({ name: 'domain', domain: scene })}
       />
     );
   } else if (nav.name === 'domain') {
@@ -566,8 +567,9 @@ function Yj1Phone({ initial, persistKey, preset, screenBg }) {
         onFilter={(type) => { setAdvType(type); setRound(yj1AdventureRound(state.posts, type)); }}
         onRefresh={() => setRound(yj1AdventureRound(state.posts, advType))}
         onOpen={(postId) => go({ name: 'detail', postId, back: { name: 'adventure' } })}
-        onFrom={(domain) => go({ name: 'domain', domain })}
+        onFrom={(scene) => go({ name: 'domain', domain: scene })}
         onBack={() => go({ name: 'home' })}
+        onPublish={() => { if (need('发布')) return; go({ name: 'publish', back: { name: 'adventure' } }); }}
         onLook={() => go({ name: 'fulltree', mode: 'adventure', back: { name: 'adventure' } })}
       />
     );

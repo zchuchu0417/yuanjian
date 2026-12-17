@@ -49,7 +49,7 @@ function yj1WriteSeen(seen) {
 }
 
 function yj1AdventureRound(posts, type) {
-  const pool = publicPosts({ posts: posts }).filter((p) => !type || p.type === type);
+  const pool = publicPosts({ posts: posts }).filter((p) => !type || yj1KindOf(p) === type);
   if (!pool.length) return [];
   const seen = yj1SeenMap();
   let fresh = pool.filter((p) => !seen[p.id]);
@@ -80,7 +80,7 @@ function Yj1Crisis() {
 }
 
 function yj1AskState(post) {
-  if (!post || NOTE_TYPES.indexOf(post.type) < 0) return '';
+  if (!post || NOTE_TYPES.indexOf(yj1KindOf(post)) < 0) return '';
   if ((post.recognized || []).length > 0) return 'done';
   if ((post.replies || []).length > 0) return 'half';
   return 'empty';
@@ -175,10 +175,10 @@ function Yj1MoonTree({ adventure, posts, onOpen, onWrite }) {
 function Yj1NoteCard({ state, post, onOpen, fromLabel, onFrom }) {
   const u = post.anonymous ? null : state.users[post.author];
   return (
-    <article className={'yj1-note-card is-' + (post.type === '求助' ? 'ask' : post.type === '许愿' ? 'wish' : post.type === '吐槽' ? 'rant' : 'share')} onClick={() => onOpen(post.id)}>
+    <article className={'yj1-note-card is-' + yj1Tone(post)} onClick={() => onOpen(post.id)}>
       <Yj1AskDot state={yj1AskState(post)} card />
       <header className="yj1-post-hd">
-        <span className="yj1-label">{post.type}</span>
+        <span className="yj1-label">{yj1KindOf(post)}</span>
         <span className="yj1-type">{post.domain}</span>
         <span className="yj1-time">{(post.replies || []).length} 回复 · {(post.recognized || []).length} 认可</span>
       </header>
@@ -230,7 +230,7 @@ function Yj1TreePage({ state, title, posts, onOpen, onFrom, showFrom, crisis, on
   const [pull, setPull] = React.useState(0);
   const startY = React.useRef(0);
   const pullRef = React.useRef(0);
-  const filtered = posts.filter((p) => !type || p.type === type);
+  const filtered = posts.filter((p) => !type || yj1KindOf(p) === type);
   const ordered = sort === 'hot' ? sortHottest(filtered) : sort === 'round' ? filtered : sortLatest(filtered);
   const endPull = (dy, scrollTop) => {
     if (onRefresh && scrollTop <= 0 && dy > 56) onRefresh();
@@ -263,7 +263,7 @@ function Yj1TreePage({ state, title, posts, onOpen, onFrom, showFrom, crisis, on
           <Yj1MoonTree adventure={!!showFrom} posts={ordered} onOpen={onOpen} onWrite={onPublish} />
           <div className="yj1-moon-filters">
           <div className="yj1-row">
-            {[['全部', ''], ['求助', '求助'], ['许愿', '许愿'], ['吐槽', '吐槽'], ['分享', '分享']].map(([lab, val]) => (
+            {[['全部', ''], ['经验求助', '经验求助'], ['职业求职', '职业求职'], ['分享', '分享']].map(([lab, val]) => (
               <Yj1Tag key={lab} active={type === val} onClick={() => setType(val)}>{lab}</Yj1Tag>
             ))}
           </div>
@@ -331,7 +331,7 @@ function Yj1Adventure({ state, round, filterType, onFilter, onRefresh, onOpen, o
 
 function Yj1Publish({ state, presetDomain, error, onClose, onSubmit, onDone }) {
   const [step, setStep] = React.useState('type');
-  const [postType, setPostType] = React.useState('求助');
+  const [postType, setPostType] = React.useState('经验求助');
   const [domain, setDomain] = React.useState(presetDomain || '');
   const [title, setTitle] = React.useState('');
   const [body, setBody] = React.useState('');
@@ -388,8 +388,8 @@ function Yj1Publish({ state, presetDomain, error, onClose, onSubmit, onDone }) {
       <div className="yj1-scroll yj1-pad">
         {step === 'type' && (
           <div>
-            <h1 className="yj1-h">先选纸条</h1>
-            <p className="yj1-lede">求助会扣 1 个灵感值。许愿、吐槽和分享不扣。</p>
+            <h1 className="yj1-h">先选发什么</h1>
+            <p className="yj1-lede">经验求助和职业求职各花 1 个灵感值。分享不花。</p>
             <div className="yj1-skill-grid">
               {NOTE_TYPES.map((t) => (
                 <button type="button" key={t} className="yj1-skill" onClick={() => goWrite(t)}><b>{t}</b></button>
@@ -417,7 +417,7 @@ function Yj1Publish({ state, presetDomain, error, onClose, onSubmit, onDone }) {
             if (result && !result.error) onDone(presetDomain || domain);
           }}>
             <p className="yj1-lede">{treeTitle(presetDomain || domain)} · {postType}</p>
-            {postType === '求助' && me && <p className="yj1-lede">这条求助会扣 1 个灵感值。你现在有 {me.inspiration} 个。</p>}
+            {yj1IsAskType(postType) && me && <p className="yj1-lede">这条求助会扣 1 个灵感值。你现在有 {me.inspiration} 个。</p>}
             <label className="yj1-title-field">
               <span className="yj1-title-field-hd"><span>标题</span><span className="yj1-title-count">{yj1Chars(title).length}/4</span></span>
               <input value={title} maxLength={4} onBeforeInput={onTitleBeforeInput} onChange={(e) => onTitleChange(e.target.value)} onPaste={onTitlePaste} required placeholder="四个字以内" />
@@ -426,7 +426,7 @@ function Yj1Publish({ state, presetDomain, error, onClose, onSubmit, onDone }) {
             <label>正文<textarea value={body} onChange={(e) => setBody(e.target.value)} required rows={7} placeholder="把你希望对方看见的写在这里。" /></label>
             {error && <p className="yj1-err">{error}</p>}
             <div className="yj1-publish-bar">
-              <button type="submit" className="yj1-btn" disabled={titleEmpty || (postType === '求助' && me && me.inspiration < 1)}>{postType === '求助' && me && me.inspiration < 1 ? '灵感值不足' : '挂上这棵树'}</button>
+              <button type="submit" className="yj1-btn" disabled={titleEmpty || (yj1IsAskType(postType) && me && me.inspiration < 1)}>{yj1IsAskType(postType) && me && me.inspiration < 1 ? '灵感值不足' : '挂上这棵树'}</button>
               <div className="yj1-anon">
                 <span>匿名发布？</span>
                 <button type="button" className={anonymous ? 'is-on' : ''} aria-pressed={anonymous} onClick={() => setAnonymous(true)}>是</button>

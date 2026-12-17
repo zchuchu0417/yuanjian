@@ -1,5 +1,5 @@
 const YJ1_DEFINITION = '人类互助聚集地：你的提问、回复、被认可，都会被看见。';
-const YJ1_INSPIRATION_NOTE = '灵感值：公开求助每帖扣 1 个，许愿、吐槽和分享不扣；注册送 5 个，每日首次登录 +1，连续第 7 天再额外 +5，求助被认可后恢复 1 个。';
+const YJ1_INSPIRATION_NOTE = '灵感值：经验求助和职业求职每帖扣 1 个，分享不扣；注册送 5 个，每日首次登录 +1，连续第 7 天再额外 +5，求助被认可后恢复 1 个。';
 const YJ1_GLOW_NOTE = '微光值：回复后得到 1 个，只增不减。';
 const YJ1_ECHO_NOTE = '回响值：回答被认可后得到 1 个，只增不减。';
 
@@ -98,10 +98,10 @@ function Yj1AuthorLine({ state, post }) {
 
 function Yj1PostBlock({ state, post, onOpen }) {
   return (
-    <article className={'yj1-post' + (post.type === '求助' ? ' is-help' : ' is-voice')} onClick={() => onOpen(post.id)} role="button">
+    <article className={'yj1-post' + (yj1IsAsk(post) ? ' is-help' : ' is-voice')} onClick={() => onOpen(post.id)} role="button">
       <header className="yj1-post-hd">
         <span className="yj1-label">{post.domain || post.cat}</span>
-        <span className="yj1-type">{post.type}</span>
+        <span className="yj1-type">{yj1KindOf(post)}</span>
         <span className="yj1-time">{post.time}</span>
       </header>
       <h2 className="yj1-title">{post.title}</h2>
@@ -167,7 +167,7 @@ function Yj1Detail({ state, postId, onBack, onReply, onRecognize, onFriend, onCh
   const [text, setText] = React.useState('');
   const [openFriend, setOpenFriend] = React.useState(false);
   const [hello, setHello] = React.useState('');
-  if (!post) return <div className="yj1-pad"><p>这帖已经不在了。</p><button className="yj1-back" onClick={onBack}>返回</button></div>;
+  if (!post || yj1IsRetired(post)) return <div className="yj1-pad"><p>这帖已经不在了。</p><button className="yj1-back" onClick={onBack}>返回</button></div>;
   const author = state.users[post.author];
   const isMine = me && post.author === me;
   const canAdd = me && !isMine && !post.anonymous && author && !isFriend(state, me, author.id);
@@ -180,9 +180,9 @@ function Yj1Detail({ state, postId, onBack, onReply, onRecognize, onFriend, onCh
       </header>
       <div className="yj1-scroll">
         {post.domain === '情绪' && <Yj1Crisis />}
-        <article className={'yj1-post yj1-post-full is-' + (post.type === '求助' ? 'ask' : post.type === '许愿' ? 'wish' : post.type === '吐槽' ? 'rant' : 'share')}>
+        <article className={'yj1-post yj1-post-full is-' + yj1Tone(post)}>
           <header className="yj1-post-hd">
-            <span className="yj1-label">{post.type}</span>
+            <span className="yj1-label">{yj1KindOf(post)}</span>
             <span className="yj1-type">{post.domain ? treeTitle(post.domain) : post.cat}</span>
             <span className="yj1-time">{post.time}</span>
           </header>
@@ -209,7 +209,7 @@ function Yj1Detail({ state, postId, onBack, onReply, onRecognize, onFriend, onCh
                   <span className="yj1-time">{r.time}</span>
                 </div>
                 <p className="yj1-body">{r.text}</p>
-                {ok && <p className="yj1-ok">{post.type === '求助' ? '已认可。对方得到 1 个回响值，并恢复 1 个灵感值。' : '已认可。对方得到 1 个回响值。'}</p>}
+                {ok && <p className="yj1-ok">{yj1IsAsk(post) ? '已认可。对方得到 1 个回响值，并恢复 1 个灵感值。' : '已认可。对方得到 1 个回响值。'}</p>}
                 {canRecognize(state, post, r) && (
                   <button type="button" className="yj1-btn-sm" onClick={() => onRecognize(r.id)}>认可这则建议</button>
                 )}
@@ -389,13 +389,13 @@ function Yj1Guide({ onBack }) {
       <button type="button" className="yj1-back" onClick={onBack}>返回</button>
       <h1 className="yj1-h">指南</h1>
       <h2>灵感</h2>
-      <p>发求助花 1 灵感。注册送 5，每天登录送 1，连续 7 天再送 5。不设上限。</p>
+      <p>发经验求助或职业求职花 1 灵感，分享不花。注册送 5，每天登录送 1，连续 7 天再送 5。不设上限。</p>
       <h2>微光</h2>
       <p>回复任何帖子得 1 微光。</p>
       <h2>回响</h2>
       <p>回复被认可，回复的人得 1 回响。若是求助下的回复，再加 1 灵感。</p>
-      <h2>四种笺</h2>
-      <p>求助、许愿、吐槽、分享。</p>
+      <h2>发什么</h2>
+      <p>经验求助、职业求职、分享。经验求助和职业求职都算求助。</p>
       <h2>圆点</h2>
       <p><Yj1AskDot state="empty" /> 白色实心：还没人回复</p>
       <p><Yj1AskDot state="half" /> 白半圆：有回复，还没认可</p>

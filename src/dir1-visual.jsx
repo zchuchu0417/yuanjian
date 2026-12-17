@@ -73,7 +73,7 @@ function Yj1WishTree({ posts, onOpen, onWrite, compact }) {
         <Yj1HangSlip
           key={p.id}
           hook={YJ1_HOOKS[i]}
-          kind={p.type === '求助' ? 'help' : 'voice'}
+          kind={yj1IsAsk(p) ? 'help' : 'voice'}
           text={p.title}
           sub={p.type}
           onClick={() => onOpen && onOpen(p.id)}

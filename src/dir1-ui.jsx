@@ -1,7 +1,7 @@
-const YJ1_DEFINITION = '人类互助聚集地：你的提问、回复、被认可，都会被看见。';
-const YJ1_INSPIRATION_NOTE = '灵感值：公开求助每帖扣 1 个，许愿、吐槽和分享不扣；注册送 5 个，每日首次登录 +1，连续第 7 天再额外 +5，求助被认可后恢复 1 个。';
+const YJ1_DEFINITION = '人类互助聚集地：你的提问、回复、被标帮到我了，都会被看见。';
+const YJ1_INSPIRATION_NOTE = '灵感值：求助每帖扣 1 个，分享不扣；注册送 5 个，每日首次登录 +1，连续第 7 天再额外 +5，求助被标帮到我了后恢复 1 个。';
 const YJ1_GLOW_NOTE = '微光值：回复后得到 1 个，只增不减。';
-const YJ1_ECHO_NOTE = '回响值：回答被认可后得到 1 个，只增不减。';
+const YJ1_ECHO_NOTE = '回响值：回答被标帮到我了后得到 1 个，只增不减。';
 
 function Yj1ProductDefinition() {
   return <h1 className="yj1-def">{YJ1_DEFINITION}</h1>;
@@ -98,10 +98,11 @@ function Yj1AuthorLine({ state, post }) {
 
 function Yj1PostBlock({ state, post, onOpen }) {
   return (
-    <article className={'yj1-post' + (post.type === '求助' ? ' is-help' : ' is-voice')} onClick={() => onOpen(post.id)} role="button">
+    <article className={'yj1-post' + (yj1IsAsk(post) ? ' is-help' : ' is-voice')} onClick={() => onOpen(post.id)} role="button">
       <header className="yj1-post-hd">
         <span className="yj1-label">{post.domain || post.cat}</span>
-        <span className="yj1-type">{post.type}</span>
+        <span className="yj1-type">{yj1KindOf(post)}</span>
+        {yj1Caught(post) && <span className="yj1-label">已接住</span>}
         <span className="yj1-time">{post.time}</span>
       </header>
       <h2 className="yj1-title">{post.title}</h2>
@@ -119,7 +120,7 @@ function Yj1Login({ mode, onToggle, onSubmit, error }) {
   return (
     <div className="yj1-col yj1-pad yj1-auth">
       <Yj1WishTree compact posts={[]} />
-      <p className="yj1-brand yj1-brand-lg">愿笺</p>
+      <p className="yj1-brand yj1-brand-lg">刚好</p>
       <Yj1ProductDefinition />
       <p className="yj1-lede">{isReg ? '账号、密码，再留一个邮箱，方便以后找回。' : '用账号和密码进入。第一版没有短信，也没有微信。'}</p>
       <form className="yj1-form" onSubmit={(e) => { e.preventDefault(); onSubmit({ name, pass, email }); }}>
@@ -131,7 +132,7 @@ function Yj1Login({ mode, onToggle, onSubmit, error }) {
       </form>
       <button type="button" className="yj1-btn-ghost" onClick={onToggle}>{isReg ? '已有账号，改为进入' : '没有账号，去注册'}</button>
       {!isReg && (
-        <p className="yj1-hint">演示账号：江澄，密码 yuanjian。进入后可以直接认可读帖、应帖和写信。</p>
+        <p className="yj1-hint">演示账号：江澄，密码 yuanjian。进入后可以读帖、标帮到我了、应帖和写信。</p>
       )}
     </div>
   );
@@ -144,7 +145,7 @@ function Yj1Skills({ state, onSave, error }) {
   const first = !(me.skills && me.skills.length);
   return (
     <div className="yj1-col yj1-pad">
-      <p className="yj1-brand">愿笺</p>
+      <p className="yj1-brand">刚好</p>
       <h1 className="yj1-h">{first ? '先选你会的事' : '修订技能'}</h1>
       <p className="yj1-lede">「可应」会按这些技能为你收帖。</p>
       <div className="yj1-skill-grid">
@@ -167,7 +168,7 @@ function Yj1Detail({ state, postId, onBack, onReply, onRecognize, onFriend, onCh
   const [text, setText] = React.useState('');
   const [openFriend, setOpenFriend] = React.useState(false);
   const [hello, setHello] = React.useState('');
-  if (!post) return <div className="yj1-pad"><p>这帖已经不在了。</p><button className="yj1-back" onClick={onBack}>返回</button></div>;
+  if (!post || yj1IsRetired(post)) return <div className="yj1-pad"><p>这帖已经不在了。</p><button className="yj1-back" onClick={onBack}>返回</button></div>;
   const author = state.users[post.author];
   const isMine = me && post.author === me;
   const canAdd = me && !isMine && !post.anonymous && author && !isFriend(state, me, author.id);
@@ -179,11 +180,13 @@ function Yj1Detail({ state, postId, onBack, onReply, onRecognize, onFriend, onCh
         <span />
       </header>
       <div className="yj1-scroll">
-        {post.domain === '情绪' && <Yj1Crisis />}
-        <article className={'yj1-post yj1-post-full is-' + (post.type === '求助' ? 'ask' : post.type === '许愿' ? 'wish' : post.type === '吐槽' ? 'rant' : 'share')}>
+        {yj1SceneOf(post) === '情绪陪伴' && <Yj1Crisis />}
+        {yj1SceneOf(post) === '本地小忙' && <p className="yj1-crisis">{YJ1_LOCAL_NOTE}</p>}
+        <article className={'yj1-post yj1-post-full is-' + yj1Tone(post)}>
           <header className="yj1-post-hd">
-            <span className="yj1-label">{post.type}</span>
-            <span className="yj1-type">{post.domain ? treeTitle(post.domain) : post.cat}</span>
+            <span className="yj1-label">{yj1KindOf(post)}</span>
+            {yj1Caught(post) && <span className="yj1-label">已接住</span>}
+            <span className="yj1-type">{post.domain || post.cat}</span>
             <span className="yj1-time">{post.time}</span>
           </header>
           <h1 className="yj1-title yj1-title-lg">{post.title}</h1>
@@ -197,7 +200,7 @@ function Yj1Detail({ state, postId, onBack, onReply, onRecognize, onFriend, onCh
           </div>
         </article>
         <section className="yj1-replies">
-          <h2 className="yj1-sec">回复 {post.replies.length ? post.replies.length : '尚无'}　已认可 {post.recognized.length}/3</h2>
+          <h2 className="yj1-sec">回复 {post.replies.length ? post.replies.length : '尚无'}　帮到我了 {post.recognized.length}/3</h2>
           {post.replies.map((r) => {
             const ru = state.users[r.author];
             const ok = post.recognized.indexOf(r.id) >= 0;
@@ -209,9 +212,9 @@ function Yj1Detail({ state, postId, onBack, onReply, onRecognize, onFriend, onCh
                   <span className="yj1-time">{r.time}</span>
                 </div>
                 <p className="yj1-body">{r.text}</p>
-                {ok && <p className="yj1-ok">{post.type === '求助' ? '已认可。对方得到 1 个回响值，并恢复 1 个灵感值。' : '已认可。对方得到 1 个回响值。'}</p>}
+                {ok && <p className="yj1-ok">{yj1IsAsk(post) ? '已标帮到我了。对方得到 1 个回响值，并恢复 1 个灵感值。' : '已标帮到我了。对方得到 1 个回响值。'}</p>}
                 {canRecognize(state, post, r) && (
-                  <button type="button" className="yj1-btn-sm" onClick={() => onRecognize(r.id)}>认可这则建议</button>
+                  <button type="button" className="yj1-btn-sm" onClick={() => onRecognize(r.id)}>帮到我了</button>
                 )}
               </div>
             );
@@ -389,17 +392,17 @@ function Yj1Guide({ onBack }) {
       <button type="button" className="yj1-back" onClick={onBack}>返回</button>
       <h1 className="yj1-h">指南</h1>
       <h2>灵感</h2>
-      <p>发求助花 1 灵感。注册送 5，每天登录送 1，连续 7 天再送 5。不设上限。</p>
+      <p>发求助花 1 灵感，分享不花。注册送 5，每天登录送 1，连续 7 天再送 5。不设上限。</p>
       <h2>微光</h2>
       <p>回复任何帖子得 1 微光。</p>
       <h2>回响</h2>
-      <p>回复被认可，回复的人得 1 回响。若是求助下的回复，再加 1 灵感。</p>
-      <h2>四种笺</h2>
-      <p>求助、许愿、吐槽、分享。</p>
+      <p>回复被标帮到我了，回复的人得 1 回响。若是求助下的回复，再加 1 灵感。</p>
+      <h2>场景</h2>
+      <p>经验求助、职业求职、本地小忙、情绪陪伴、技能交换、找搭子。奇遇树负责遇见。发帖再选领域标签：情绪、生活、人际、友情、亲情、婚姻、爱情、事业、学业。帖子是求助或分享。</p>
       <h2>圆点</h2>
       <p><Yj1AskDot state="empty" /> 白色实心：还没人回复</p>
-      <p><Yj1AskDot state="half" /> 白半圆：有回复，还没认可</p>
-      <p><Yj1AskDot state="done" /> 深红实心：已经认可</p>
+      <p><Yj1AskDot state="half" /> 白半圆：有回复，还没标帮到我了</p>
+      <p><Yj1AskDot state="done" /> 深红实心：已经标了帮到我了</p>
     </div>
   );
 }
@@ -537,11 +540,11 @@ function Yj1Phone({ initial, persistKey, preset, screenBg }) {
     body = (
       <Yj1Publish
         state={state}
-        presetDomain={nav.domain}
+        presetScene={nav.domain}
         error={formErr}
-        onClose={() => go(nav.domain ? { name: 'domain', domain: nav.domain } : { name: 'home' })}
-        onSubmit={(f) => dispatch({ type: 'ADD_POST', postType: f.postType, domain: f.domain, title: f.title, body: f.body, anonymous: f.anonymous })}
-        onDone={(domain) => go({ name: 'domain', domain })}
+        onClose={() => go(nav.back || (nav.domain ? { name: 'domain', domain: nav.domain } : { name: 'home' }))}
+        onSubmit={(f) => dispatch({ type: 'ADD_POST', postType: f.postType, scene: f.scene, domain: f.domain, title: f.title, body: f.body, anonymous: f.anonymous })}
+        onDone={(scene) => go({ name: 'domain', domain: scene })}
       />
     );
   } else if (nav.name === 'domain') {
@@ -564,8 +567,9 @@ function Yj1Phone({ initial, persistKey, preset, screenBg }) {
         onFilter={(type) => { setAdvType(type); setRound(yj1AdventureRound(state.posts, type)); }}
         onRefresh={() => setRound(yj1AdventureRound(state.posts, advType))}
         onOpen={(postId) => go({ name: 'detail', postId, back: { name: 'adventure' } })}
-        onFrom={(domain) => go({ name: 'domain', domain })}
+        onFrom={(scene) => go({ name: 'domain', domain: scene })}
         onBack={() => go({ name: 'home' })}
+        onPublish={() => { if (need('发布')) return; go({ name: 'publish', back: { name: 'adventure' } }); }}
         onLook={() => go({ name: 'fulltree', mode: 'adventure', back: { name: 'adventure' } })}
       />
     );
@@ -699,7 +703,7 @@ function Yj1Board() {
   const logged = { session: 'jiangcheng' };
   const screens = [
     { id: 'feed', label: '游客读帖', note: '先读，不登录也能把字看完', main: true, node: <Yj1Phone preset={{}} initial={{ name: 'feed' }} /> },
-    { id: 'detail', label: '一帖详情', note: '认可后回响值加 1，并恢复 1 个灵感值', node: <Yj1Phone preset={logged} initial={{ name: 'detail', postId: 'n1' }} /> },
+    { id: 'detail', label: '一帖详情', note: '标了帮到我了后回响值加 1，并恢复 1 个灵感值', node: <Yj1Phone preset={logged} initial={{ name: 'detail', postId: 'n1' }} /> },
     { id: 'help', label: '可应之帖', note: '按技能收下与你有关的求助', node: <Yj1Phone preset={logged} initial={{ name: 'help' }} /> },
     { id: 'me', label: '三个数值', note: '问题、回答，以及每日登录', node: <Yj1Phone preset={logged} initial={{ name: 'me' }} /> },
     { id: 'chat', label: '等待回笔', note: '先送出一条，输入框被锁住', node: <Yj1Phone preset={logged} initial={{ name: 'chat', peerId: 'heqiming' }} /> },
@@ -710,8 +714,8 @@ function Yj1Board() {
       <Showboard
         layout="hero"
         theme={theme}
-        title="愿笺"
-        kicker="愿笺 · 一帖一书"
+        title="刚好"
+        kicker="刚好 · 一帖一书"
         lede={(
           <span style={{ display: 'block', maxWidth: 420 }}>
             <span style={{ display: 'block', fontWeight: 700 }}>{YJ1_DEFINITION}</span>
@@ -765,7 +769,7 @@ function Yj1Root() {
         <Yj1Phone initial={initial} persistKey={persist} preset={presetForSolo} />
         {!shot && (
           <div className="yj1-solo-note">
-            <p>愿笺 · 单机完整体验。演示账号 江澄，密码 yuanjian。</p>
+            <p>刚好 · 单机完整体验。演示账号 江澄，密码 yuanjian。</p>
             <p><a href="index.html">返回展示板</a></p>
           </div>
         )}
@@ -776,7 +780,7 @@ function Yj1Root() {
     <div className="yj1-boardpage">
       <div className="yj1-boardbar">
         <div>
-          <strong>愿笺</strong>
+          <strong>刚好</strong>
           <span>方向一 · 一帖一书</span>
         </div>
         <a className="yj1-bar-link" href="index.html?app=1">单机完整体验</a>

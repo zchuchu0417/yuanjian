@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>愿笺 · 一帖一书</title>
+  <title>刚好 · 一帖一书</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600;700;900&display=swap" rel="stylesheet" />
@@ -535,9 +535,9 @@ a { color: #A83B2C; }
 .yj1-island-copy h1 span { display: block; white-space: nowrap; }
 .yj1-isle {
   position: absolute; z-index: 2; transform: translate(-50%, -100%);
-  min-width: 72px; padding: 88px 8px 0; background: none; color: #F3E6C4; text-align: center;
+  min-width: 96px; padding: 88px 8px 0; background: none; color: #F3E6C4; text-align: center;
 }
-.yj1-isle b { display: block; font-family: "Noto Serif SC", serif; font-weight: 700; font-size: 16px; text-shadow: 0 1px 6px rgba(8,10,16,0.85); }
+.yj1-isle b { display: block; font-family: "Noto Serif SC", serif; font-weight: 700; font-size: 16px; white-space: nowrap; text-shadow: 0 1px 6px rgba(8,10,16,0.85); }
 .yj1-isle span { display: block; margin-top: 2px; font-size: 12px; line-height: 1.4; text-shadow: 0 1px 6px rgba(8,10,16,0.85); }
 .yj1-isle.is-quest { min-width: 150px; padding-top: 150px; }
 .yj1-isle.is-quest b { font-size: 20px; letter-spacing: 0.12em; }
@@ -585,6 +585,9 @@ a { color: #A83B2C; }
 .yj1-ask-dot.is-card { width: 10px; height: 10px; top: 8px; right: 8px; }
 .yj1-note-card.is-ask .yj1-post-hd { padding-right: 14px; }
 .yj1-moon-filters { position: absolute; left: 12px; right: 12px; bottom: 10px; z-index: 3; }
+.yj1-moon-filters .yj1-row.is-tags { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.yj1-moon-filters .yj1-row.is-tags::-webkit-scrollbar { height: 0; }
+.yj1-moon-filters .yj1-tag { flex: 0 0 auto; }
 .yj1-night-page .yj1-tag { color: #F3E6C4; border-color: rgba(243,230,196,0.35); }
 .yj1-night-page .yj1-tag.is-on { color: #1C1A16; background: #F0D58A; border-color: #F0D58A; }
 .yj1-night-page .yj1-scroll { background: #0E1218; }
@@ -625,6 +628,18 @@ a { color: #A83B2C; }
 .yj1-note-card.is-rant { border-left: 3px solid #8A8378; }
 .yj1-note-card.is-share { border-left: 3px solid #C6A15B; }
 .yj1-note-sum { font-size: 14px; line-height: 1.7; color: #3A342C; margin-top: 6px; }
+.yj1-slip-rows { padding: 8px 0 28px; }
+.yj1-slip-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  width: calc(100% - 36px); margin: 0 18px 10px; padding: 14px 14px;
+  background: #F7EDE6; color: #1C1A16; text-align: left;
+  box-shadow: 0 1px 0 rgba(28,26,22,0.06);
+}
+.yj1-slip-row-title {
+  font-family: "Noto Serif SC", serif; font-weight: 700; font-size: 18px;
+  letter-spacing: 0.14em; white-space: nowrap;
+}
+.yj1-slip-row-tags { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
 .yj1-from {
   font-size: 12px; color: #A83B2C; border-bottom: 1px solid #A83B2C; padding: 0;
 }
@@ -750,7 +765,6 @@ a { color: #A83B2C; }
   <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
   <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
   <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
-  <script src="vendor/three.min.js"></script>
   <script type="text/babel">
 /**
  * IosFrame — iPhone设备边框
@@ -1086,7 +1100,57 @@ const CAT_HINT = {
 };
 const DEMO_PASS = 'yuanjian';
 const DOMAINS = ['情绪', '生活', '人际', '友情', '亲情', '婚姻', '爱情', '事业', '学业'];
-const NOTE_TYPES = ['求助', '许愿', '吐槽', '分享'];
+const SCENES = ['经验求助', '职业求职', '本地小忙', '情绪陪伴', '技能交换', '找搭子'];
+const NOTE_TYPES = ['求助', '分享'];
+const YJ1_DATA_VERSION = 3;
+const YJ1_LOCAL_NOTE = '只约公共场所、不交钱、不给住址';
+
+function yj1SceneForDomain(domain) {
+  if (domain === '事业') return '职业求职';
+  if (domain === '情绪') return '情绪陪伴';
+  return '经验求助';
+}
+
+function yj1NormalizeKind(type) {
+  if (type === '分享' || type === '许愿' || type === '吐槽' || type === '求助') return type;
+  return '求助';
+}
+
+function yj1IsAskType(type) {
+  return type === '求助' || type === '经验求助' || type === '职业求职';
+}
+
+function yj1KindOf(post) {
+  if (!post) return '';
+  return yj1NormalizeKind(post.kind || post.type);
+}
+
+function yj1SceneOf(post) {
+  if (!post) return '';
+  if (SCENES.indexOf(post.scene) >= 0) return post.scene;
+  return yj1SceneForDomain(post.domain);
+}
+
+function yj1IsAsk(post) {
+  return yj1IsAskType(yj1KindOf(post));
+}
+
+function yj1IsRetired(post) {
+  const kind = yj1KindOf(post);
+  return kind === '许愿' || kind === '吐槽';
+}
+
+function yj1Caught(post) {
+  return !!(post && yj1IsAsk(post) && (post.recognized || []).length > 0);
+}
+
+function yj1Tone(post) {
+  if (yj1IsAsk(post)) return 'ask';
+  const kind = yj1KindOf(post);
+  if (kind === '许愿') return 'wish';
+  if (kind === '吐槽') return 'rant';
+  return 'share';
+}
 
 function yj1Chars(text) {
   return Array.from(text || '');
@@ -1121,10 +1185,12 @@ function timeLabel(at) {
 }
 
 function note(id, domain, type, author, title, body, at, anonymous, replies, recognized, removed) {
+  const kind = yj1NormalizeKind(type);
   return {
     id: id,
     domain: domain,
-    type: type,
+    scene: yj1SceneForDomain(domain),
+    type: kind,
     author: author,
     title: title,
     body: body,
@@ -1135,6 +1201,7 @@ function note(id, domain, type, author, title, body, at, anonymous, replies, rec
     replies: replies || [],
     recognized: recognized || [],
     removed: !!removed,
+    kind: kind,
   };
 }
 
@@ -1149,32 +1216,32 @@ function makeSeed() {
     suqinghe: { id: 'suqinghe', name: '苏青禾', skills: ['技术', '学习'], inspiration: 6, glow: 1, echo: 9, streak: 0, lastLoginDay: null },
   };
   const posts = [
-    note('n1', '生活', '求助', 'linxiaoman', '搬家那天', '搬家那天，有人能在新家陪一下猫吗。这周六上午要从旧出租屋搬到两个地铁站外的新家。猫很认生，搬家公司进门它就会躲。希望有人能在新家先待两小时，让它有个熟面孔。我会准备好猫粮和饮用水。', 118, false, [
+    note('n1', '生活', '经验求助', 'linxiaoman', '搬家那天', '搬家那天，有人能在新家陪一下猫吗。这周六上午要从旧出租屋搬到两个地铁站外的新家。猫很认生，搬家公司进门它就会躲。希望有人能在新家先待两小时，让它有个熟面孔。我会准备好猫粮和饮用水。', 118, false, [
       { id: 'r1', author: 'heqiming', text: '我周末上午有空，可以过去陪。你把新家小区名发给我，我十点前到。', time: '今天' },
       { id: 'r2', author: 'chenan', text: '如果临时找不到人，也可以先把它放在习惯的小房间，少开门，会比一直抱着稳一些。', time: '今天' },
     ], ['r1']),
     note('n2', '生活', '吐槽', 'heqiming', '物业群又', '物业群又在转发水果团购。一周三次，群消息把停水通知都顶没了。不是反对团购，是想请物业把通知和广告分开。', 96, false, [
       { id: 'r12', author: 'jiangcheng', text: '通知和团购分成两个群，会好找很多。', time: '昨天' },
     ]),
-    note('n3', '生活', '求助', 'linxiaoman', '求推荐能', '求推荐能上门的膝关节护理。家里老人膝关节不适，希望找过上门护理或可靠康复建议的人指一条路。', 80, false),
-    note('n4', '学业', '求助', 'chenan', '论文答辩', '论文答辩的十分钟，怎么开头比较稳。想把研究问题在两分钟内讲清楚，后面再展开方法。求走过这条路的人分享开场结构。', 100, false, [
+    note('n3', '生活', '经验求助', 'linxiaoman', '求推荐能', '求推荐能上门的膝关节护理。家里老人膝关节不适，希望找过上门护理或可靠康复建议的人指一条路。', 80, false),
+    note('n4', '学业', '经验求助', 'chenan', '论文答辩', '论文答辩的十分钟，怎么开头比较稳。想把研究问题在两分钟内讲清楚，后面再展开方法。求走过这条路的人分享开场结构。', 100, false, [
       { id: 'r6', author: 'zhouwan', text: '我是先用一句「我要回答的问题是……」开场，委员会往往就会安静下来。', time: '昨天' },
     ], ['r6']),
     note('n5', '学业', '许愿', 'suqinghe', '愿这学期', '愿这学期的阅读不再只是打卡。想真的读进去一本，而不是收藏夹里又多一个标题。', 60, false),
     note('n6', '学业', '吐槽', 'zhouwan', '小组作业', '小组作业里永远有人最后一晚才出现。不是不能帮忙，是希望一开始就把分工写下来。', 40, false),
-    note('n7', '事业', '求助', 'abei', '个人站点', '个人站点卡在 GitHub Actions 部署。静态页已经能在本地预览，推上去之后 Action 一直停在 Deploy to Pages。日志看不太懂。如果你走过同样的坑，愿意远程看一眼。', 105, false, [
+    note('n7', '事业', '经验求助', 'abei', '个人站点', '个人站点卡在 GitHub Actions 部署。静态页已经能在本地预览，推上去之后 Action 一直停在 Deploy to Pages。日志看不太懂。如果你走过同样的坑，愿意远程看一眼。', 105, false, [
       { id: 'r3', author: 'suqinghe', text: '多半是 Pages 的 branch 没选对。先看设置是不是还停在 main，而工作流在发 gh-pages。', time: '今天' },
     ]),
     note('n8', '事业', '吐槽', 'jiangcheng', '周报写得', '周报写得越长，越像什么都没做成。真正推进的那一件，往往只有两行。', 55, false),
     note('n9', '婚姻', '许愿', 'linxiaoman', '愿我们还', '愿我们还能把小事说完。不是要解决所有分歧，只是晚饭后留十分钟，不看屏幕。', 66, false),
     note('n10', '婚姻', '分享', 'heqiming', '把家务写', '把家务写成一张两人都能改的清单。谁做了就划掉，不再靠记性互相猜。我们用了两个月，争吵少了一截。', 36, false),
-    note('n11', '爱情', '求助', 'zhouwan', '不知道该', '不知道该不该把在意说得更明白。对方很忙，我又怕一句太重。想听别人怎么判断「现在说」和「再等等」。', 30, false, [
+    note('n11', '爱情', '经验求助', 'zhouwan', '不知道该', '不知道该不该把在意说得更明白。对方很忙，我又怕一句太重。想听别人怎么判断「现在说」和「再等等」。', 30, false, [
       { id: 'r8', author: 'linxiaoman', text: '我后来只问了一句：你这周有没有二十分钟。比写长信更容易得到回应。', time: '更早' },
       { id: 'r9', author: 'abei', text: '如果连一个具体的时间都约不出来，答案往往已经在那里了。', time: '更早' },
     ], ['r8', 'r9']),
     note('n12', '爱情', '吐槽', 'chenan', '已读不回', '已读不回被解释成「我在忙」已经第三次。忙可以理解，消失一整周再回来若无其事，让人不知道这段关系停在哪。', 28, false),
     note('n13', '爱情', '分享', 'linxiaoman', '把期待写', '把期待写成彼此听得懂的句子。「多陪陪我」改成「周六下午留两小时走路」。对方终于知道要做什么。', 88, false),
-    note('n14', '亲情', '求助', 'suqinghe', '孩子一写', '孩子一写作业就崩溃，家长该先停在哪。不是要人来家里盯着。想知道别人怎么把「催」换成一个能执行的小步骤。', 48, false, [
+    note('n14', '亲情', '经验求助', 'suqinghe', '孩子一写', '孩子一写作业就崩溃，家长该先停在哪。不是要人来家里盯着。想知道别人怎么把「催」换成一个能执行的小步骤。', 48, false, [
       { id: 'r10', author: 'heqiming', text: '我们改成只约定开始的十分钟，做完就停。崩溃少在「永远写不完」。', time: '昨天' },
     ]),
     note('n15', '亲情', '分享', 'zhouwan', '晚饭时每', '晚饭时每人只讲一件今天的小事。不评价，不比较。家里人后来会自己开头。', 44, false),
@@ -1183,13 +1250,13 @@ function makeSeed() {
     note('n18', '情绪', '分享', 'zhouwan', '不太想让', '不太想让熟人看见的一句。最近帮不上别人，自己的事也堆着，又觉得把这些发出来很矫情。写在这里，是因为这里的人不必认识我。', 95, true, [
       { id: 'r4', author: 'chenan', text: '能写下来就已经不是矫情。你要是想说得更细，我可以只在文字里听。', time: '昨天' },
     ]),
-    note('n19', '情绪', '求助', 'chenan', '连续几天', '连续几天睡不着，怎么跟自己说才不会更慌。不是找人见面。想要一个能在夜里用的、很短的说法，提醒自己这不是永久的。', 52, false, [
+    note('n19', '情绪', '经验求助', 'chenan', '连续几天', '连续几天睡不着，怎么跟自己说才不会更慌。不是找人见面。想要一个能在夜里用的、很短的说法，提醒自己这不是永久的。', 52, false, [
       { id: 'r11', author: 'zhouwan', text: '我对自己说：现在只负责躺好，天亮再决定。把任务缩到这一夜。', time: '昨天' },
     ], ['r11']),
-    note('n20', '生活', '求助', 'suqinghe', '第一次去', '第一次去派出所办临时身份证，要带什么。身份证丢了，下周要坐高铁。户籍不在这个城市。有人刚办过的话，想知道要带户口本还是只要报案回执。', 64, false, [
+    note('n20', '生活', '经验求助', 'suqinghe', '第一次去', '第一次去派出所办临时身份证，要带什么。身份证丢了，下周要坐高铁。户籍不在这个城市。有人刚办过的话，想知道要带户口本还是只要报案回执。', 64, false, [
       { id: 'r5', author: 'heqiming', text: '我去年在本地办过。带身份证遗失报警回执和户口本复印件就够，现场再填表。建议早一点取号。', time: '昨天' },
     ]),
-    note('n21', '生活', '求助', 'jiangcheng', '家里打印', '家里打印机连不上这台新电脑。换了笔记本之后，同一台打印机怎么也搜不到。系统是 macOS。如果有人愿意远程看一眼，我很感谢。', 58, false, [
+    note('n21', '生活', '经验求助', 'jiangcheng', '家里打印', '家里打印机连不上这台新电脑。换了笔记本之后，同一台打印机怎么也搜不到。系统是 macOS。如果有人愿意远程看一眼，我很感谢。', 58, false, [
       { id: 'r7', author: 'abei', text: '先确认两者在同一个 Wi-Fi，然后到系统设置的打印机里删掉旧设备再添一次。若是 USB，换一个口再试。', time: '更早' },
     ]),
     note('n22', '人际', '吐槽', 'abei', '说明书喜', '说明书喜欢把最关键的一步放在最后。翻到附录才看见「请先关机」。', 22, false),
@@ -1240,7 +1307,7 @@ function makeSeed() {
     },
   ];
   yj1SeedLedgers(users, posts);
-  return { users, posts, friendRequests, friends, chats, session: null, didOnboard: false, clockDay: 0 };
+  return { users, posts, friendRequests, friends, chats, session: null, didOnboard: false, clockDay: 0, version: YJ1_DATA_VERSION };
 }
 
 function yj1SyncMetrics(user) {
@@ -1270,7 +1337,7 @@ function yj1SeedLedgers(users, posts) {
   Object.keys(users).forEach((id) => {
     const user = users[id];
     const lines = [];
-    const helps = posts.filter((p) => p.author === id && p.type === '求助' && !p.removed);
+    const helps = posts.filter((p) => p.author === id && yj1IsAsk(p) && !p.removed);
     const loginN = (user.inspiration || 0) - 5 + helps.length;
     if (loginN >= 0) {
       lines.push(Object.assign({ metric: 'inspiration', delta: 5, text: '注册赠送' }, stamp('更早')));
@@ -1297,10 +1364,10 @@ function yj1SeedLedgers(users, posts) {
     let echo = user.echo || 0;
     posts.forEach((p) => (p.replies || []).forEach((r) => {
       if (echo <= 0 || r.author !== id || (p.recognized || []).indexOf(r.id) < 0) return;
-      lines.push(Object.assign({ metric: 'echo', delta: 1, text: '回复被认可《' + p.title + '》', postId: p.id, replyId: r.id }, stamp('更早')));
+      lines.push(Object.assign({ metric: 'echo', delta: 1, text: '帮到我了《' + p.title + '》', postId: p.id, replyId: r.id }, stamp('更早')));
       echo -= 1;
     }));
-    if (echo > 0) lines.push(Object.assign({ metric: 'echo', delta: echo, text: '此前的认可' }, stamp('更早')));
+    if (echo > 0) lines.push(Object.assign({ metric: 'echo', delta: echo, text: '此前的帮到我了' }, stamp('更早')));
     user.ledger = lines;
     yj1SyncMetrics(user);
   });
@@ -1339,11 +1406,11 @@ function findChat(state, a, b) {
 }
 
 function helpPostsFor(state, skills) {
-  return state.posts.filter((p) => !p.removed && p.type === '求助' && skills && skills.indexOf(p.cat) >= 0);
+  return state.posts.filter((p) => !p.removed && !yj1IsRetired(p) && yj1IsAsk(p) && skills && skills.indexOf(p.cat) >= 0);
 }
 
 function publicPosts(state) {
-  return state.posts.filter((p) => p && !p.removed);
+  return state.posts.filter((p) => p && !p.removed && !yj1IsRetired(p));
 }
 
 function sortLatest(list) {
@@ -1424,16 +1491,20 @@ function applyAction(state, action) {
     case 'ADD_POST': {
       if (!me) return { state, error: '请先登录' };
       const u = s.users[me];
-      if (NOTE_TYPES.indexOf(action.postType) < 0) return { state, error: '请先选择纸条类型' };
-      if (!action.domain || action.domain === '奇遇树' || DOMAINS.indexOf(action.domain) < 0) return { state, error: '请选择一棵具体的树' };
+      if (NOTE_TYPES.indexOf(action.postType) < 0) return { state, error: '请先选择求助或分享' };
+      if (SCENES.indexOf(action.scene) < 0) return { state, error: '请选择场景' };
+      if (!action.domain || DOMAINS.indexOf(action.domain) < 0) return { state, error: '请选择领域标签' };
       const title = (action.title || '').trim();
       if (!title) return { state, error: '标题不能为空' };
       if (yj1Chars(title).length > 4) return { state, error: '标题最多 4 个字，详细内容写在正文里' };
-      if (action.postType === '求助' && (u.inspiration || 0) < 1) return { state, error: '灵感值不足。公开求助会用去 1 个灵感值。' };
+      const ask = yj1IsAskType(action.postType);
+      if (ask && (u.inspiration || 0) < 1) return { state, error: '灵感值不足。公开求助会用去 1 个灵感值。' };
       const id = 'p' + Date.now();
       s.posts.unshift({
         id,
         type: action.postType,
+        kind: action.postType,
+        scene: action.scene,
         domain: action.domain,
         cat: DOMAIN_SKILL[action.domain] || '生活',
         author: me,
@@ -1446,7 +1517,7 @@ function applyAction(state, action) {
         recognized: [],
         removed: false,
       });
-      if (action.postType === '求助') yj1Book(u, 'inspiration', -1, '发布求助《' + title + '》', { postId: id });
+      if (ask) yj1Book(u, 'inspiration', -1, '发布求助《' + title + '》', { postId: id });
       return { state: s, postId: id };
     }
     case 'ADD_REPLY': {
@@ -1465,18 +1536,18 @@ function applyAction(state, action) {
     case 'RECOGNIZE': {
       if (!me) return { state, error: '请先登录' };
       const p = s.posts.find((x) => x.id === action.postId);
-      if (!p || p.author !== me) return { state, error: '只有发帖人可以认可' };
-      if (p.recognized.indexOf(action.replyId) >= 0) return { state, error: '已经认可过这条' };
-      if (p.recognized.length >= 3) return { state, error: '每帖最多认可 3 人' };
+      if (!p || p.author !== me) return { state, error: '只有发帖人可以标帮到我了' };
+      if (p.recognized.indexOf(action.replyId) >= 0) return { state, error: '已经标过帮到我了' };
+      if (p.recognized.length >= 3) return { state, error: '每帖最多 3 条帮到我了' };
       const reply = p.replies.find((r) => r.id === action.replyId);
       if (!reply) return { state, error: '找不到这条建议' };
-      if (reply.author === me) return { state, error: '不能认可自己' };
+      if (reply.author === me) return { state, error: '不能标自己的回复' };
       p.recognized.push(action.replyId);
       const helper = s.users[reply.author];
       if (helper) {
         const mark = { postId: p.id, replyId: reply.id };
-        yj1Book(helper, 'echo', 1, '回复被认可《' + p.title + '》', mark);
-        if (p.type === '求助') yj1Book(helper, 'inspiration', 1, '求助回复被认可《' + p.title + '》', Object.assign({ at: Date.now() + 1 }, mark));
+        yj1Book(helper, 'echo', 1, '帮到我了《' + p.title + '》', mark);
+        if (yj1IsAsk(p)) yj1Book(helper, 'inspiration', 1, '求助下帮到我了《' + p.title + '》', Object.assign({ at: Date.now() + 1 }, mark));
       }
       return { state: s };
     }
@@ -1579,6 +1650,38 @@ function migrateUser(u) {
   return u;
 }
 
+function migratePost(p) {
+  if (!p) return p;
+  const kind = yj1NormalizeKind(p.kind || p.type);
+  p.kind = kind;
+  p.type = kind;
+  if (SCENES.indexOf(p.scene) < 0) p.scene = yj1SceneForDomain(p.domain);
+  if (!p.replies) p.replies = [];
+  if (!p.recognized) p.recognized = [];
+  return p;
+}
+
+function yj1RenameMark(text) {
+  return String(text || '')
+    .replace(/求助回复被认可/g, '求助下帮到我了')
+    .replace(/回复被认可/g, '帮到我了')
+    .replace(/此前的认可/g, '此前的帮到我了')
+    .replace(/认可/g, '帮到我了');
+}
+
+function migrateState(s) {
+  (s.posts || []).forEach(migratePost);
+  Object.keys(s.users || {}).forEach((id) => {
+    migrateUser(s.users[id]);
+    ((s.users[id] && s.users[id].ledger) || []).forEach((row) => {
+      if (row && row.text && row.text.indexOf('认可') >= 0) row.text = yj1RenameMark(row.text);
+    });
+  });
+  if (s.clockDay == null) s.clockDay = 0;
+  s.version = YJ1_DATA_VERSION;
+  return s;
+}
+
 function loadState(key) {
   try {
     const raw = localStorage.getItem(key);
@@ -1588,9 +1691,7 @@ function loadState(key) {
     if (!s.users || !s.posts) return base;
     if (!s.posts.length || s.posts.some((p) => !p.domain || DOMAINS.indexOf(p.domain) < 0)) return base;
     if (s.posts.some((p) => yj1Chars(p.title).length > 4)) return base;
-    Object.keys(s.users).forEach((id) => migrateUser(s.users[id]));
-    if (s.clockDay == null) s.clockDay = 0;
-    return s;
+    return migrateState(s);
   } catch (e) { return makeSeed(); }
 }
 
@@ -1705,7 +1806,7 @@ function Yj1WishTree({ posts, onOpen, onWrite, compact }) {
         <Yj1HangSlip
           key={p.id}
           hook={YJ1_HOOKS[i]}
-          kind={p.type === '求助' ? 'help' : 'voice'}
+          kind={yj1IsAsk(p) ? 'help' : 'voice'}
           text={p.title}
           sub={p.type}
           onClick={() => onOpen && onOpen(p.id)}
@@ -1754,15 +1855,12 @@ function Yj1EmptyTree({ text }) {
 const YJ1_CRISIS = '若你正处于危险，或想伤害自己，请立即联系当地紧急救助。';
 const YJ1_ISLANDS = [
   { id: '奇遇', label: '奇遇树', sub: '懒得选？逛逛奇遇树', x: 531 / 2, y: 764 / 2 },
-  { id: '情绪', label: '情绪', x: 173 / 2, y: 1035 / 2 },
-  { id: '生活', label: '生活', x: 542 / 2, y: 1230 / 2 },
-  { id: '人际', label: '人际', x: 206 / 2, y: 1490 / 2 },
-  { id: '友情', label: '友情', x: 509 / 2, y: 2020 / 2 },
-  { id: '亲情', label: '亲情', x: 228 / 2, y: 2340 / 2 },
-  { id: '婚姻', label: '婚姻', x: 509 / 2, y: 2670 / 2 },
-  { id: '爱情', label: '爱情', x: 228 / 2, y: 3348 / 2 },
-  { id: '事业', label: '事业', x: 509 / 2, y: 3673 / 2 },
-  { id: '学业', label: '学业', x: 249 / 2, y: 4063 / 2 },
+  { id: '经验求助', label: '经验求助', x: 173 / 2, y: 1035 / 2 },
+  { id: '职业求职', label: '职业求职', x: 542 / 2, y: 1230 / 2 },
+  { id: '本地小忙', label: '本地小忙', x: 206 / 2, y: 1490 / 2 },
+  { id: '情绪陪伴', label: '情绪陪伴', x: 509 / 2, y: 2020 / 2 },
+  { id: '技能交换', label: '技能交换', x: 228 / 2, y: 2340 / 2 },
+  { id: '找搭子', label: '找搭子', x: 509 / 2, y: 2670 / 2 },
 ];
 const YJ1_DOMAIN_HOOKS = [
   { x: 64, y: 248, len: 20, rot: -11, depth: 'near' },
@@ -1773,6 +1871,7 @@ const YJ1_DOMAIN_HOOKS = [
   { x: 186, y: 196, len: 12, rot: 5, depth: 'mid' },
 ];
 const YJ1_WRITE_HOOK = { x: 318, y: 258, len: 24, rot: -4, depth: 'mid' };
+const YJ1_ADVENTURE_WRITE = { x: 36, y: 348, len: 16, rot: 8, depth: 'near' };
 const YJ1_ADVENTURE_HOOKS = [
   { x: 64, y: 248, len: 20, rot: -11, depth: 'near' },
   { x: 248, y: 176, len: 28, rot: -9, depth: 'far' },
@@ -1801,8 +1900,8 @@ function yj1WriteSeen(seen) {
   try { localStorage.setItem(YJ1_SEEN_KEY, JSON.stringify(seen)); } catch (e) {}
 }
 
-function yj1AdventureRound(posts, type) {
-  const pool = publicPosts({ posts: posts }).filter((p) => !type || p.type === type);
+function yj1AdventureRound(posts, tag) {
+  const pool = publicPosts({ posts: posts }).filter((p) => !tag || p.domain === tag);
   if (!pool.length) return [];
   const seen = yj1SeenMap();
   let fresh = pool.filter((p) => !seen[p.id]);
@@ -1833,7 +1932,7 @@ function Yj1Crisis() {
 }
 
 function yj1AskState(post) {
-  if (!post || NOTE_TYPES.indexOf(post.type) < 0) return '';
+  if (!post || NOTE_TYPES.indexOf(yj1KindOf(post)) < 0) return '';
   if ((post.recognized || []).length > 0) return 'done';
   if ((post.replies || []).length > 0) return 'half';
   return 'empty';
@@ -1911,9 +2010,9 @@ function Yj1MoonTree({ adventure, posts, onOpen, onWrite }) {
           />
         );
       })}
-      {!adventure && (
+      {onWrite && (
         <Yj1Slip
-          hook={YJ1_WRITE_HOOK}
+          hook={adventure ? YJ1_ADVENTURE_WRITE : YJ1_WRITE_HOOK}
           title="写一帖"
           write
           shift={sign * YJ1_DEPTH.mid[0] * abs}
@@ -1928,19 +2027,20 @@ function Yj1MoonTree({ adventure, posts, onOpen, onWrite }) {
 function Yj1NoteCard({ state, post, onOpen, fromLabel, onFrom }) {
   const u = post.anonymous ? null : state.users[post.author];
   return (
-    <article className={'yj1-note-card is-' + (post.type === '求助' ? 'ask' : post.type === '许愿' ? 'wish' : post.type === '吐槽' ? 'rant' : 'share')} onClick={() => onOpen(post.id)}>
+    <article className={'yj1-note-card is-' + yj1Tone(post)} onClick={() => onOpen(post.id)}>
       <Yj1AskDot state={yj1AskState(post)} card />
       <header className="yj1-post-hd">
-        <span className="yj1-label">{post.type}</span>
+        <span className="yj1-label">{yj1KindOf(post)}</span>
+        {yj1Caught(post) && <span className="yj1-label">已接住</span>}
         <span className="yj1-type">{post.domain}</span>
-        <span className="yj1-time">{(post.replies || []).length} 回复 · {(post.recognized || []).length} 认可</span>
+        <span className="yj1-time">{(post.replies || []).length} 回复 · {(post.recognized || []).length} 帮到我了</span>
       </header>
       <h2 className="yj1-title">{post.title}</h2>
       <p className="yj1-note-sum">{yj1Summary(post.body)}</p>
       <div className="yj1-by">
         <span className="yj1-by-name">{post.anonymous ? '匿名' : (u ? u.name : '')}</span>
         {fromLabel && (
-          <button type="button" className="yj1-from" onClick={(e) => { e.stopPropagation(); onFrom && onFrom(post.domain); }}>{fromLabel}</button>
+          <button type="button" className="yj1-from" onClick={(e) => { e.stopPropagation(); onFrom && onFrom(yj1SceneOf(post)); }}>{fromLabel}</button>
         )}
       </div>
     </article>
@@ -1954,8 +2054,8 @@ function Yj1Home({ onAdventure, onDomain }) {
         <div className="yj1-island-world">
           <img src="art/tree-home-islands-c-art.png" alt="" />
           <div className="yj1-island-copy">
-            <p>愿笺</p>
-            <h1><span>人类互助聚集地：</span><span>你的提问、回复、被认可，都会被看见。</span></h1>
+            <p>刚好你求助，<br />刚好我能帮</p>
+            <h1><span>让每份求助都有回响</span></h1>
           </div>
           {YJ1_ISLANDS.map((isle) => (
             <button
@@ -1976,14 +2076,14 @@ function Yj1Home({ onAdventure, onDomain }) {
 }
 
 function Yj1TreePage({ state, title, posts, onOpen, onFrom, showFrom, crisis, onPublish, onRefresh, onBack, onLook, filterType, onFilter, treeHasPosts }) {
-  const [localType, setLocalType] = React.useState('');
-  const type = onFilter ? (filterType || '') : localType;
-  const setType = (val) => { if (onFilter) onFilter(val); else setLocalType(val); };
+  const [localTag, setLocalTag] = React.useState('');
+  const tag = onFilter ? (filterType || '') : localTag;
+  const setTag = (val) => { if (onFilter) onFilter(val); else setLocalTag(val); };
   const [sort, setSort] = React.useState(showFrom ? 'round' : 'latest');
   const [pull, setPull] = React.useState(0);
   const startY = React.useRef(0);
   const pullRef = React.useRef(0);
-  const filtered = posts.filter((p) => !type || p.type === type);
+  const filtered = posts.filter((p) => !tag || p.domain === tag);
   const ordered = sort === 'hot' ? sortHottest(filtered) : sort === 'round' ? filtered : sortLatest(filtered);
   const endPull = (dy, scrollTop) => {
     if (onRefresh && scrollTop <= 0 && dy > 56) onRefresh();
@@ -2015,9 +2115,9 @@ function Yj1TreePage({ state, title, posts, onOpen, onFrom, showFrom, crisis, on
           {crisis && <p className="yj1-moon-crisis">{YJ1_CRISIS}</p>}
           <Yj1MoonTree adventure={!!showFrom} posts={ordered} onOpen={onOpen} onWrite={onPublish} />
           <div className="yj1-moon-filters">
-          <div className="yj1-row">
-            {[['全部', ''], ['求助', '求助'], ['许愿', '许愿'], ['吐槽', '吐槽'], ['分享', '分享']].map(([lab, val]) => (
-              <Yj1Tag key={lab} active={type === val} onClick={() => setType(val)}>{lab}</Yj1Tag>
+          <div className="yj1-row is-tags">
+            {[['全部', '']].concat(DOMAINS.map((d) => [d, d])).map(([lab, val]) => (
+              <Yj1Tag key={lab} active={tag === val} onClick={() => setTag(val)}>{lab}</Yj1Tag>
             ))}
           </div>
           <div className="yj1-row">
@@ -2029,7 +2129,7 @@ function Yj1TreePage({ state, title, posts, onOpen, onFrom, showFrom, crisis, on
         </div>
         {ordered.length === 0 && (
           <p className="yj1-night-empty">
-            {(onFilter ? treeHasPosts === false : posts.length === 0) ? '这棵树还没有笺' : ('这里还没有' + type)}
+            {(onFilter ? treeHasPosts === false : posts.length === 0) ? '这棵树还没有笺' : ('这里还没有' + tag)}
           </p>
         )}
         {ordered.map((p) => (
@@ -2038,7 +2138,7 @@ function Yj1TreePage({ state, title, posts, onOpen, onFrom, showFrom, crisis, on
             state={state}
             post={p}
             onOpen={onOpen}
-            fromLabel={showFrom ? ('来自' + treeTitle(p.domain)) : ''}
+            fromLabel={showFrom ? ('来自' + treeTitle(yj1SceneOf(p))) : ''}
             onFrom={onFrom}
           />
         ))}
@@ -2048,14 +2148,14 @@ function Yj1TreePage({ state, title, posts, onOpen, onFrom, showFrom, crisis, on
 }
 
 function Yj1Domain({ state, domain, onOpen, onPublish, onBack, onLook }) {
-  const posts = publicPosts(state).filter((p) => p.domain === domain);
+  const posts = publicPosts(state).filter((p) => yj1SceneOf(p) === domain);
   return (
     <Yj1TreePage
       state={state}
       title={treeTitle(domain)}
       posts={posts}
       onOpen={onOpen}
-      crisis={domain === '情绪'}
+      crisis={domain === '情绪陪伴'}
       onPublish={onPublish}
       onBack={onBack}
       onLook={onLook}
@@ -2063,7 +2163,7 @@ function Yj1Domain({ state, domain, onOpen, onPublish, onBack, onLook }) {
   );
 }
 
-function Yj1Adventure({ state, round, filterType, onFilter, onRefresh, onOpen, onFrom, onBack, onLook }) {
+function Yj1Adventure({ state, round, filterType, onFilter, onRefresh, onOpen, onFrom, onBack, onLook, onPublish }) {
   return (
     <Yj1TreePage
       state={state}
@@ -2073,6 +2173,7 @@ function Yj1Adventure({ state, round, filterType, onFilter, onRefresh, onOpen, o
       onFrom={onFrom}
       showFrom
       onRefresh={onRefresh}
+      onPublish={onPublish}
       onBack={onBack}
       onLook={onLook}
       filterType={filterType}
@@ -2082,17 +2183,19 @@ function Yj1Adventure({ state, round, filterType, onFilter, onRefresh, onOpen, o
   );
 }
 
-function Yj1Publish({ state, presetDomain, error, onClose, onSubmit, onDone }) {
-  const [step, setStep] = React.useState('type');
+function Yj1Publish({ state, presetScene, error, onClose, onSubmit, onDone }) {
+  const [step, setStep] = React.useState(presetScene ? 'kind' : 'scene');
+  const [scene, setScene] = React.useState(presetScene || '');
   const [postType, setPostType] = React.useState('求助');
-  const [domain, setDomain] = React.useState(presetDomain || '');
+  const [domain, setDomain] = React.useState('');
   const [title, setTitle] = React.useState('');
   const [body, setBody] = React.useState('');
   const [anonymous, setAnonymous] = React.useState(false);
   const [titleNote, setTitleNote] = React.useState('');
   const me = state.users[state.session];
-  const lockedDomain = !!presetDomain;
-  const showCrisis = domain === '情绪' || presetDomain === '情绪';
+  const activeScene = presetScene || scene;
+  const showCrisis = activeScene === '情绪陪伴';
+  const showLocal = activeScene === '本地小忙';
   const titleEmpty = yj1Chars(title.trim()).length === 0;
   const pastedOver = React.useRef(false);
   const onTitleBeforeInput = (e) => {
@@ -2126,10 +2229,6 @@ function Yj1Publish({ state, presetDomain, error, onClose, onSubmit, onDone }) {
     setTitle(chars.slice(0, 4).join(''));
     setTitleNote(chars.length > 4 ? '标题最多 4 个字，详细内容写在正文里' : '');
   };
-  const goWrite = (nextType) => {
-    setPostType(nextType);
-    setStep(lockedDomain ? 'write' : 'domain');
-  };
   return (
     <div className="yj1-col">
       <header className="yj1-top">
@@ -2138,22 +2237,34 @@ function Yj1Publish({ state, presetDomain, error, onClose, onSubmit, onDone }) {
         <span />
       </header>
       {showCrisis && <Yj1Crisis />}
+      {showLocal && <p className="yj1-crisis">{YJ1_LOCAL_NOTE}</p>}
       <div className="yj1-scroll yj1-pad">
-        {step === 'type' && (
+        {step === 'scene' && (
           <div>
-            <h1 className="yj1-h">先选纸条</h1>
-            <p className="yj1-lede">求助会扣 1 个灵感值。许愿、吐槽和分享不扣。</p>
+            <h1 className="yj1-h">先选场景</h1>
+            <p className="yj1-lede">这帖会挂到你选的场景树上。奇遇树只负责遇见。</p>
             <div className="yj1-skill-grid">
-              {NOTE_TYPES.map((t) => (
-                <button type="button" key={t} className="yj1-skill" onClick={() => goWrite(t)}><b>{t}</b></button>
+              {SCENES.map((s) => (
+                <button type="button" key={s} className="yj1-skill" onClick={() => { setScene(s); setStep('kind'); }}><b>{s}</b></button>
               ))}
             </div>
           </div>
         )}
-        {step === 'domain' && (
+        {step === 'kind' && (
           <div>
-            <h1 className="yj1-h">挂到哪棵树</h1>
-            <p className="yj1-lede">选一棵具体的树。奇遇树只负责遇见，不能往上挂。</p>
+            <h1 className="yj1-h">求助还是分享</h1>
+            <p className="yj1-lede">求助花 1 个灵感值。分享不花。</p>
+            <div className="yj1-skill-grid">
+              {NOTE_TYPES.map((t) => (
+                <button type="button" key={t} className="yj1-skill" onClick={() => { setPostType(t); setStep('tag'); }}><b>{t}</b></button>
+              ))}
+            </div>
+          </div>
+        )}
+        {step === 'tag' && (
+          <div>
+            <h1 className="yj1-h">选一个领域标签</h1>
+            <p className="yj1-lede">{treeTitle(activeScene)} · {postType}</p>
             <div className="yj1-leaf-grid">
               {DOMAINS.map((d) => (
                 <button type="button" key={d} className={'yj1-leaf' + (domain === d ? ' is-on' : '')} onClick={() => { setDomain(d); setStep('write'); }}>
@@ -2166,11 +2277,11 @@ function Yj1Publish({ state, presetDomain, error, onClose, onSubmit, onDone }) {
         {step === 'write' && (
           <form className="yj1-form" onSubmit={(e) => {
             e.preventDefault();
-            const result = onSubmit({ postType, domain: presetDomain || domain, title, body, anonymous });
-            if (result && !result.error) onDone(presetDomain || domain);
+            const result = onSubmit({ postType, scene: activeScene, domain, title, body, anonymous });
+            if (result && !result.error) onDone(activeScene);
           }}>
-            <p className="yj1-lede">{treeTitle(presetDomain || domain)} · {postType}</p>
-            {postType === '求助' && me && <p className="yj1-lede">这条求助会扣 1 个灵感值。你现在有 {me.inspiration} 个。</p>}
+            <p className="yj1-lede">{treeTitle(activeScene)} · {postType} · {domain}</p>
+            {yj1IsAskType(postType) && me && <p className="yj1-lede">这条求助会扣 1 个灵感值。你现在有 {me.inspiration} 个。</p>}
             <label className="yj1-title-field">
               <span className="yj1-title-field-hd"><span>标题</span><span className="yj1-title-count">{yj1Chars(title).length}/4</span></span>
               <input value={title} maxLength={4} onBeforeInput={onTitleBeforeInput} onChange={(e) => onTitleChange(e.target.value)} onPaste={onTitlePaste} required placeholder="四个字以内" />
@@ -2179,7 +2290,7 @@ function Yj1Publish({ state, presetDomain, error, onClose, onSubmit, onDone }) {
             <label>正文<textarea value={body} onChange={(e) => setBody(e.target.value)} required rows={7} placeholder="把你希望对方看见的写在这里。" /></label>
             {error && <p className="yj1-err">{error}</p>}
             <div className="yj1-publish-bar">
-              <button type="submit" className="yj1-btn" disabled={titleEmpty || (postType === '求助' && me && me.inspiration < 1)}>{postType === '求助' && me && me.inspiration < 1 ? '灵感值不足' : '挂上这棵树'}</button>
+              <button type="submit" className="yj1-btn" disabled={titleEmpty || (yj1IsAskType(postType) && me && me.inspiration < 1)}>{yj1IsAskType(postType) && me && me.inspiration < 1 ? '灵感值不足' : '挂上这棵树'}</button>
               <div className="yj1-anon">
                 <span>匿名发布？</span>
                 <button type="button" className={anonymous ? 'is-on' : ''} aria-pressed={anonymous} onClick={() => setAnonymous(true)}>是</button>
@@ -2394,13 +2505,34 @@ function yj1SlipHeights(n) {
   return out;
 }
 
+function yj1EnsureThree() {
+  if (window.THREE) return Promise.resolve();
+  if (yj1EnsureThree.pending) return yj1EnsureThree.pending;
+  yj1EnsureThree.pending = new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'vendor/three.min.js';
+    script.onload = () => resolve();
+    script.onerror = () => reject(new Error('three'));
+    document.head.appendChild(script);
+  });
+  return yj1EnsureThree.pending;
+}
+
 function Yj1OakStage({ slips, interactive, onOpen }) {
   const host = React.useRef(null);
   const openRef = React.useRef(onOpen);
   openRef.current = onOpen;
   const slipKey = (slips || []).map((s) => s.id + '|' + s.kind + '|' + s.title + '|' + (s.anon ? '1' : '0') + '|' + (s.ask || '')).join(';');
+  const [threeReady, setThreeReady] = React.useState(typeof window !== 'undefined' && !!window.THREE);
+  React.useEffect(() => {
+    if (window.THREE) { setThreeReady(true); return undefined; }
+    let alive = true;
+    yj1EnsureThree().then(() => { if (alive) setThreeReady(true); }).catch(() => {});
+    return () => { alive = false; };
+  }, []);
 
   React.useEffect(() => {
+    if (!threeReady) return undefined;
     const el = host.current;
     const THREE = window.THREE;
     if (!el || !THREE) return undefined;
@@ -2809,7 +2941,7 @@ function Yj1OakStage({ slips, interactive, onOpen }) {
       renderer.dispose();
       if (dom.parentNode) dom.parentNode.removeChild(dom);
     };
-  }, [interactive, slipKey]);
+  }, [interactive, slipKey, threeReady]);
 
   return <div className="yj1-oak" ref={host} />;
 }
@@ -2843,52 +2975,54 @@ function yj1FullSlips(state, mode, domain, round) {
   }
   const posts = mode === 'adventure'
     ? (round || []).slice(0, 12)
-    : sortLatest(publicPosts(state).filter((p) => p.domain === domain)).slice(0, 12);
+    : sortLatest(publicPosts(state).filter((p) => yj1SceneOf(p) === domain)).slice(0, 12);
   return posts.map((p) => yj1SlipFromPost(p, 'note'));
 }
 
-function Yj1FullTree({ state, mode, domain, round, onBack, onOpen, onWrite }) {
-  const slips = yj1FullSlips(state, mode, domain, round);
-  const [tip, setTip] = React.useState(() => {
-    try { return localStorage.getItem(YJ1_ORBIT_KEY) !== '1'; } catch (e) { return true; }
-  });
-  const [fade, setFade] = React.useState(false);
-  const title = mode === 'mine' ? '我的树' : (mode === 'adventure' ? '奇遇树' : treeTitle(domain));
-  React.useEffect(() => {
-    if (!tip) return undefined;
-    const t = setTimeout(() => setFade(true), 2000);
-    const t2 = setTimeout(() => {
-      setTip(false);
-      try { localStorage.setItem(YJ1_ORBIT_KEY, '1'); } catch (e) {}
-    }, 2600);
-    return () => { clearTimeout(t); clearTimeout(t2); };
-  }, [tip]);
+function yj1FullList(state, mode, scene) {
+  const posts = publicPosts(state);
+  if (mode === 'mine') {
+    const me = state.session;
+    if (!me) return [];
+    return sortLatest(posts.filter((p) => p.author === me || (p.replies || []).some((r) => r.author === me)));
+  }
+  if (mode === 'adventure') return sortLatest(posts);
+  return sortLatest(posts.filter((p) => yj1SceneOf(p) === scene));
+}
+
+function Yj1FullTree({ state, mode, domain, onBack, onOpen }) {
+  const posts = yj1FullList(state, mode, domain);
+  const title = mode === 'mine' ? '我的' : (mode === 'adventure' ? '奇遇树' : treeTitle(domain));
   return (
-    <div className="yj1-full yj1-sky-plain">
-      <button type="button" className="yj1-full-back" onClick={onBack}>返回</button>
-      <p className="yj1-full-title">{title}</p>
-      {domain === '情绪' && <p className="yj1-full-crisis">{YJ1_CRISIS}</p>}
-      {slips.length > 0 && <Yj1OakStage slips={slips} interactive onOpen={onOpen} />}
-      {slips.length === 0 && (
-        <div className="yj1-full-empty">
-          <img className="yj1-full-moon" src="art/moon.png" alt="" />
-          <div className="yj1-mine-empty">
-            <p>这棵树还没有笺</p>
-            {mode === 'domain' && <p><button type="button" onClick={onWrite}>写一帖</button></p>}
-            {mode === 'mine' && <p>去写一帖，或逛逛奇遇树。</p>}
-          </div>
-        </div>
-      )}
-      {tip && slips.length > 0 && <p className={'yj1-orbit-tip' + (fade ? ' is-fade' : '')}>拖动可绕树转动一整圈</p>}
+    <div className="yj1-col yj1-night-page">
+      <header className="yj1-top">
+        <button type="button" className="yj1-back" onClick={onBack}>返回</button>
+        <p className="yj1-brand">{title}</p>
+        <span />
+      </header>
+      {domain === '情绪陪伴' && <p className="yj1-crisis">{YJ1_CRISIS}</p>}
+      <div className="yj1-scroll yj1-slip-rows">
+        {posts.length === 0 && <p className="yj1-night-empty">这棵树还没有笺</p>}
+        {posts.map((p) => (
+          <button type="button" key={p.id} className="yj1-slip-row" onClick={() => onOpen(p.id)}>
+            <span className="yj1-slip-row-title">{p.title}</span>
+            <span className="yj1-slip-row-tags">
+              <span className="yj1-label">{yj1KindOf(p)}</span>
+              <span className="yj1-label">{p.domain}</span>
+              {yj1Caught(p) && <span className="yj1-label">已接住</span>}
+            </span>
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
 
 
-const YJ1_DEFINITION = '人类互助聚集地：你的提问、回复、被认可，都会被看见。';
-const YJ1_INSPIRATION_NOTE = '灵感值：公开求助每帖扣 1 个，许愿、吐槽和分享不扣；注册送 5 个，每日首次登录 +1，连续第 7 天再额外 +5，求助被认可后恢复 1 个。';
+const YJ1_DEFINITION = '人类互助聚集地：你的提问、回复、被标帮到我了，都会被看见。';
+const YJ1_INSPIRATION_NOTE = '灵感值：求助每帖扣 1 个，分享不扣；注册送 5 个，每日首次登录 +1，连续第 7 天再额外 +5，求助被标帮到我了后恢复 1 个。';
 const YJ1_GLOW_NOTE = '微光值：回复后得到 1 个，只增不减。';
-const YJ1_ECHO_NOTE = '回响值：回答被认可后得到 1 个，只增不减。';
+const YJ1_ECHO_NOTE = '回响值：回答被标帮到我了后得到 1 个，只增不减。';
 
 function Yj1ProductDefinition() {
   return <h1 className="yj1-def">{YJ1_DEFINITION}</h1>;
@@ -2985,10 +3119,11 @@ function Yj1AuthorLine({ state, post }) {
 
 function Yj1PostBlock({ state, post, onOpen }) {
   return (
-    <article className={'yj1-post' + (post.type === '求助' ? ' is-help' : ' is-voice')} onClick={() => onOpen(post.id)} role="button">
+    <article className={'yj1-post' + (yj1IsAsk(post) ? ' is-help' : ' is-voice')} onClick={() => onOpen(post.id)} role="button">
       <header className="yj1-post-hd">
         <span className="yj1-label">{post.domain || post.cat}</span>
-        <span className="yj1-type">{post.type}</span>
+        <span className="yj1-type">{yj1KindOf(post)}</span>
+        {yj1Caught(post) && <span className="yj1-label">已接住</span>}
         <span className="yj1-time">{post.time}</span>
       </header>
       <h2 className="yj1-title">{post.title}</h2>
@@ -3006,7 +3141,7 @@ function Yj1Login({ mode, onToggle, onSubmit, error }) {
   return (
     <div className="yj1-col yj1-pad yj1-auth">
       <Yj1WishTree compact posts={[]} />
-      <p className="yj1-brand yj1-brand-lg">愿笺</p>
+      <p className="yj1-brand yj1-brand-lg">刚好</p>
       <Yj1ProductDefinition />
       <p className="yj1-lede">{isReg ? '账号、密码，再留一个邮箱，方便以后找回。' : '用账号和密码进入。第一版没有短信，也没有微信。'}</p>
       <form className="yj1-form" onSubmit={(e) => { e.preventDefault(); onSubmit({ name, pass, email }); }}>
@@ -3018,7 +3153,7 @@ function Yj1Login({ mode, onToggle, onSubmit, error }) {
       </form>
       <button type="button" className="yj1-btn-ghost" onClick={onToggle}>{isReg ? '已有账号，改为进入' : '没有账号，去注册'}</button>
       {!isReg && (
-        <p className="yj1-hint">演示账号：江澄，密码 yuanjian。进入后可以直接认可读帖、应帖和写信。</p>
+        <p className="yj1-hint">演示账号：江澄，密码 yuanjian。进入后可以读帖、标帮到我了、应帖和写信。</p>
       )}
     </div>
   );
@@ -3031,7 +3166,7 @@ function Yj1Skills({ state, onSave, error }) {
   const first = !(me.skills && me.skills.length);
   return (
     <div className="yj1-col yj1-pad">
-      <p className="yj1-brand">愿笺</p>
+      <p className="yj1-brand">刚好</p>
       <h1 className="yj1-h">{first ? '先选你会的事' : '修订技能'}</h1>
       <p className="yj1-lede">「可应」会按这些技能为你收帖。</p>
       <div className="yj1-skill-grid">
@@ -3054,7 +3189,7 @@ function Yj1Detail({ state, postId, onBack, onReply, onRecognize, onFriend, onCh
   const [text, setText] = React.useState('');
   const [openFriend, setOpenFriend] = React.useState(false);
   const [hello, setHello] = React.useState('');
-  if (!post) return <div className="yj1-pad"><p>这帖已经不在了。</p><button className="yj1-back" onClick={onBack}>返回</button></div>;
+  if (!post || yj1IsRetired(post)) return <div className="yj1-pad"><p>这帖已经不在了。</p><button className="yj1-back" onClick={onBack}>返回</button></div>;
   const author = state.users[post.author];
   const isMine = me && post.author === me;
   const canAdd = me && !isMine && !post.anonymous && author && !isFriend(state, me, author.id);
@@ -3066,11 +3201,13 @@ function Yj1Detail({ state, postId, onBack, onReply, onRecognize, onFriend, onCh
         <span />
       </header>
       <div className="yj1-scroll">
-        {post.domain === '情绪' && <Yj1Crisis />}
-        <article className={'yj1-post yj1-post-full is-' + (post.type === '求助' ? 'ask' : post.type === '许愿' ? 'wish' : post.type === '吐槽' ? 'rant' : 'share')}>
+        {yj1SceneOf(post) === '情绪陪伴' && <Yj1Crisis />}
+        {yj1SceneOf(post) === '本地小忙' && <p className="yj1-crisis">{YJ1_LOCAL_NOTE}</p>}
+        <article className={'yj1-post yj1-post-full is-' + yj1Tone(post)}>
           <header className="yj1-post-hd">
-            <span className="yj1-label">{post.type}</span>
-            <span className="yj1-type">{post.domain ? treeTitle(post.domain) : post.cat}</span>
+            <span className="yj1-label">{yj1KindOf(post)}</span>
+            {yj1Caught(post) && <span className="yj1-label">已接住</span>}
+            <span className="yj1-type">{post.domain || post.cat}</span>
             <span className="yj1-time">{post.time}</span>
           </header>
           <h1 className="yj1-title yj1-title-lg">{post.title}</h1>
@@ -3084,7 +3221,7 @@ function Yj1Detail({ state, postId, onBack, onReply, onRecognize, onFriend, onCh
           </div>
         </article>
         <section className="yj1-replies">
-          <h2 className="yj1-sec">回复 {post.replies.length ? post.replies.length : '尚无'}　已认可 {post.recognized.length}/3</h2>
+          <h2 className="yj1-sec">回复 {post.replies.length ? post.replies.length : '尚无'}　帮到我了 {post.recognized.length}/3</h2>
           {post.replies.map((r) => {
             const ru = state.users[r.author];
             const ok = post.recognized.indexOf(r.id) >= 0;
@@ -3096,9 +3233,9 @@ function Yj1Detail({ state, postId, onBack, onReply, onRecognize, onFriend, onCh
                   <span className="yj1-time">{r.time}</span>
                 </div>
                 <p className="yj1-body">{r.text}</p>
-                {ok && <p className="yj1-ok">{post.type === '求助' ? '已认可。对方得到 1 个回响值，并恢复 1 个灵感值。' : '已认可。对方得到 1 个回响值。'}</p>}
+                {ok && <p className="yj1-ok">{yj1IsAsk(post) ? '已标帮到我了。对方得到 1 个回响值，并恢复 1 个灵感值。' : '已标帮到我了。对方得到 1 个回响值。'}</p>}
                 {canRecognize(state, post, r) && (
-                  <button type="button" className="yj1-btn-sm" onClick={() => onRecognize(r.id)}>认可这则建议</button>
+                  <button type="button" className="yj1-btn-sm" onClick={() => onRecognize(r.id)}>帮到我了</button>
                 )}
               </div>
             );
@@ -3276,17 +3413,17 @@ function Yj1Guide({ onBack }) {
       <button type="button" className="yj1-back" onClick={onBack}>返回</button>
       <h1 className="yj1-h">指南</h1>
       <h2>灵感</h2>
-      <p>发求助花 1 灵感。注册送 5，每天登录送 1，连续 7 天再送 5。不设上限。</p>
+      <p>发求助花 1 灵感，分享不花。注册送 5，每天登录送 1，连续 7 天再送 5。不设上限。</p>
       <h2>微光</h2>
       <p>回复任何帖子得 1 微光。</p>
       <h2>回响</h2>
-      <p>回复被认可，回复的人得 1 回响。若是求助下的回复，再加 1 灵感。</p>
-      <h2>四种笺</h2>
-      <p>求助、许愿、吐槽、分享。</p>
+      <p>回复被标帮到我了，回复的人得 1 回响。若是求助下的回复，再加 1 灵感。</p>
+      <h2>场景</h2>
+      <p>经验求助、职业求职、本地小忙、情绪陪伴、技能交换、找搭子。奇遇树负责遇见。发帖再选领域标签：情绪、生活、人际、友情、亲情、婚姻、爱情、事业、学业。帖子是求助或分享。</p>
       <h2>圆点</h2>
       <p><Yj1AskDot state="empty" /> 白色实心：还没人回复</p>
-      <p><Yj1AskDot state="half" /> 白半圆：有回复，还没认可</p>
-      <p><Yj1AskDot state="done" /> 深红实心：已经认可</p>
+      <p><Yj1AskDot state="half" /> 白半圆：有回复，还没标帮到我了</p>
+      <p><Yj1AskDot state="done" /> 深红实心：已经标了帮到我了</p>
     </div>
   );
 }
@@ -3424,11 +3561,11 @@ function Yj1Phone({ initial, persistKey, preset, screenBg }) {
     body = (
       <Yj1Publish
         state={state}
-        presetDomain={nav.domain}
+        presetScene={nav.domain}
         error={formErr}
-        onClose={() => go(nav.domain ? { name: 'domain', domain: nav.domain } : { name: 'home' })}
-        onSubmit={(f) => dispatch({ type: 'ADD_POST', postType: f.postType, domain: f.domain, title: f.title, body: f.body, anonymous: f.anonymous })}
-        onDone={(domain) => go({ name: 'domain', domain })}
+        onClose={() => go(nav.back || (nav.domain ? { name: 'domain', domain: nav.domain } : { name: 'home' }))}
+        onSubmit={(f) => dispatch({ type: 'ADD_POST', postType: f.postType, scene: f.scene, domain: f.domain, title: f.title, body: f.body, anonymous: f.anonymous })}
+        onDone={(scene) => go({ name: 'domain', domain: scene })}
       />
     );
   } else if (nav.name === 'domain') {
@@ -3451,8 +3588,9 @@ function Yj1Phone({ initial, persistKey, preset, screenBg }) {
         onFilter={(type) => { setAdvType(type); setRound(yj1AdventureRound(state.posts, type)); }}
         onRefresh={() => setRound(yj1AdventureRound(state.posts, advType))}
         onOpen={(postId) => go({ name: 'detail', postId, back: { name: 'adventure' } })}
-        onFrom={(domain) => go({ name: 'domain', domain })}
+        onFrom={(scene) => go({ name: 'domain', domain: scene })}
         onBack={() => go({ name: 'home' })}
+        onPublish={() => { if (need('发布')) return; go({ name: 'publish', back: { name: 'adventure' } }); }}
         onLook={() => go({ name: 'fulltree', mode: 'adventure', back: { name: 'adventure' } })}
       />
     );
@@ -3586,7 +3724,7 @@ function Yj1Board() {
   const logged = { session: 'jiangcheng' };
   const screens = [
     { id: 'feed', label: '游客读帖', note: '先读，不登录也能把字看完', main: true, node: <Yj1Phone preset={{}} initial={{ name: 'feed' }} /> },
-    { id: 'detail', label: '一帖详情', note: '认可后回响值加 1，并恢复 1 个灵感值', node: <Yj1Phone preset={logged} initial={{ name: 'detail', postId: 'n1' }} /> },
+    { id: 'detail', label: '一帖详情', note: '标了帮到我了后回响值加 1，并恢复 1 个灵感值', node: <Yj1Phone preset={logged} initial={{ name: 'detail', postId: 'n1' }} /> },
     { id: 'help', label: '可应之帖', note: '按技能收下与你有关的求助', node: <Yj1Phone preset={logged} initial={{ name: 'help' }} /> },
     { id: 'me', label: '三个数值', note: '问题、回答，以及每日登录', node: <Yj1Phone preset={logged} initial={{ name: 'me' }} /> },
     { id: 'chat', label: '等待回笔', note: '先送出一条，输入框被锁住', node: <Yj1Phone preset={logged} initial={{ name: 'chat', peerId: 'heqiming' }} /> },
@@ -3597,8 +3735,8 @@ function Yj1Board() {
       <Showboard
         layout="hero"
         theme={theme}
-        title="愿笺"
-        kicker="愿笺 · 一帖一书"
+        title="刚好"
+        kicker="刚好 · 一帖一书"
         lede={(
           <span style={{ display: 'block', maxWidth: 420 }}>
             <span style={{ display: 'block', fontWeight: 700 }}>{YJ1_DEFINITION}</span>
@@ -3652,7 +3790,7 @@ function Yj1Root() {
         <Yj1Phone initial={initial} persistKey={persist} preset={presetForSolo} />
         {!shot && (
           <div className="yj1-solo-note">
-            <p>愿笺 · 单机完整体验。演示账号 江澄，密码 yuanjian。</p>
+            <p>刚好 · 单机完整体验。演示账号 江澄，密码 yuanjian。</p>
             <p><a href="index.html">返回展示板</a></p>
           </div>
         )}
@@ -3663,7 +3801,7 @@ function Yj1Root() {
     <div className="yj1-boardpage">
       <div className="yj1-boardbar">
         <div>
-          <strong>愿笺</strong>
+          <strong>刚好</strong>
           <span>方向一 · 一帖一书</span>
         </div>
         <a className="yj1-bar-link" href="index.html?app=1">单机完整体验</a>

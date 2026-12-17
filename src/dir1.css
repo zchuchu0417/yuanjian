@@ -525,9 +525,9 @@ a { color: #A83B2C; }
 .yj1-island-copy h1 span { display: block; white-space: nowrap; }
 .yj1-isle {
   position: absolute; z-index: 2; transform: translate(-50%, -100%);
-  min-width: 72px; padding: 88px 8px 0; background: none; color: #F3E6C4; text-align: center;
+  min-width: 96px; padding: 88px 8px 0; background: none; color: #F3E6C4; text-align: center;
 }
-.yj1-isle b { display: block; font-family: "Noto Serif SC", serif; font-weight: 700; font-size: 16px; text-shadow: 0 1px 6px rgba(8,10,16,0.85); }
+.yj1-isle b { display: block; font-family: "Noto Serif SC", serif; font-weight: 700; font-size: 16px; white-space: nowrap; text-shadow: 0 1px 6px rgba(8,10,16,0.85); }
 .yj1-isle span { display: block; margin-top: 2px; font-size: 12px; line-height: 1.4; text-shadow: 0 1px 6px rgba(8,10,16,0.85); }
 .yj1-isle.is-quest { min-width: 150px; padding-top: 150px; }
 .yj1-isle.is-quest b { font-size: 20px; letter-spacing: 0.12em; }
@@ -575,6 +575,9 @@ a { color: #A83B2C; }
 .yj1-ask-dot.is-card { width: 10px; height: 10px; top: 8px; right: 8px; }
 .yj1-note-card.is-ask .yj1-post-hd { padding-right: 14px; }
 .yj1-moon-filters { position: absolute; left: 12px; right: 12px; bottom: 10px; z-index: 3; }
+.yj1-moon-filters .yj1-row.is-tags { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.yj1-moon-filters .yj1-row.is-tags::-webkit-scrollbar { height: 0; }
+.yj1-moon-filters .yj1-tag { flex: 0 0 auto; }
 .yj1-night-page .yj1-tag { color: #F3E6C4; border-color: rgba(243,230,196,0.35); }
 .yj1-night-page .yj1-tag.is-on { color: #1C1A16; background: #F0D58A; border-color: #F0D58A; }
 .yj1-night-page .yj1-scroll { background: #0E1218; }
@@ -615,6 +618,18 @@ a { color: #A83B2C; }
 .yj1-note-card.is-rant { border-left: 3px solid #8A8378; }
 .yj1-note-card.is-share { border-left: 3px solid #C6A15B; }
 .yj1-note-sum { font-size: 14px; line-height: 1.7; color: #3A342C; margin-top: 6px; }
+.yj1-slip-rows { padding: 8px 0 28px; }
+.yj1-slip-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  width: calc(100% - 36px); margin: 0 18px 10px; padding: 14px 14px;
+  background: #F7EDE6; color: #1C1A16; text-align: left;
+  box-shadow: 0 1px 0 rgba(28,26,22,0.06);
+}
+.yj1-slip-row-title {
+  font-family: "Noto Serif SC", serif; font-weight: 700; font-size: 18px;
+  letter-spacing: 0.14em; white-space: nowrap;
+}
+.yj1-slip-row-tags { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
 .yj1-from {
   font-size: 12px; color: #A83B2C; border-bottom: 1px solid #A83B2C; padding: 0;
 }

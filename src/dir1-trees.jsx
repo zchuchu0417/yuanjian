@@ -201,8 +201,8 @@ function Yj1Home({ onAdventure, onDomain }) {
         <div className="yj1-island-world">
           <img src="art/tree-home-islands-c-art.png" alt="" />
           <div className="yj1-island-copy">
-            <p>愿笺</p>
-            <h1><span>人类互助聚集地：</span><span>你的提问、回复、被认可，都会被看见。</span></h1>
+            <p>刚好你求助，<br />刚好我能帮</p>
+            <h1><span>让每份求助都有回响</span></h1>
           </div>
           {YJ1_ISLANDS.map((isle) => (
             <button

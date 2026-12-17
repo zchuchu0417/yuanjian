@@ -119,7 +119,7 @@ function Yj1Login({ mode, onToggle, onSubmit, error }) {
   return (
     <div className="yj1-col yj1-pad yj1-auth">
       <Yj1WishTree compact posts={[]} />
-      <p className="yj1-brand yj1-brand-lg">愿笺</p>
+      <p className="yj1-brand yj1-brand-lg">刚好</p>
       <Yj1ProductDefinition />
       <p className="yj1-lede">{isReg ? '账号、密码，再留一个邮箱，方便以后找回。' : '用账号和密码进入。第一版没有短信，也没有微信。'}</p>
       <form className="yj1-form" onSubmit={(e) => { e.preventDefault(); onSubmit({ name, pass, email }); }}>
@@ -144,7 +144,7 @@ function Yj1Skills({ state, onSave, error }) {
   const first = !(me.skills && me.skills.length);
   return (
     <div className="yj1-col yj1-pad">
-      <p className="yj1-brand">愿笺</p>
+      <p className="yj1-brand">刚好</p>
       <h1 className="yj1-h">{first ? '先选你会的事' : '修订技能'}</h1>
       <p className="yj1-lede">「可应」会按这些技能为你收帖。</p>
       <div className="yj1-skill-grid">
@@ -710,8 +710,8 @@ function Yj1Board() {
       <Showboard
         layout="hero"
         theme={theme}
-        title="愿笺"
-        kicker="愿笺 · 一帖一书"
+        title="刚好"
+        kicker="刚好 · 一帖一书"
         lede={(
           <span style={{ display: 'block', maxWidth: 420 }}>
             <span style={{ display: 'block', fontWeight: 700 }}>{YJ1_DEFINITION}</span>
@@ -765,7 +765,7 @@ function Yj1Root() {
         <Yj1Phone initial={initial} persistKey={persist} preset={presetForSolo} />
         {!shot && (
           <div className="yj1-solo-note">
-            <p>愿笺 · 单机完整体验。演示账号 江澄，密码 yuanjian。</p>
+            <p>刚好 · 单机完整体验。演示账号 江澄，密码 yuanjian。</p>
             <p><a href="index.html">返回展示板</a></p>
           </div>
         )}
@@ -776,7 +776,7 @@ function Yj1Root() {
     <div className="yj1-boardpage">
       <div className="yj1-boardbar">
         <div>
-          <strong>愿笺</strong>
+          <strong>刚好</strong>
           <span>方向一 · 一帖一书</span>
         </div>
         <a className="yj1-bar-link" href="index.html?app=1">单机完整体验</a>

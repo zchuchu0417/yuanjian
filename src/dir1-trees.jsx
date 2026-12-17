@@ -179,8 +179,9 @@ function Yj1NoteCard({ state, post, onOpen, fromLabel, onFrom }) {
       <Yj1AskDot state={yj1AskState(post)} card />
       <header className="yj1-post-hd">
         <span className="yj1-label">{yj1KindOf(post)}</span>
+        {yj1Caught(post) && <span className="yj1-label">已接住</span>}
         <span className="yj1-type">{post.domain}</span>
-        <span className="yj1-time">{(post.replies || []).length} 回复 · {(post.recognized || []).length} 认可</span>
+        <span className="yj1-time">{(post.replies || []).length} 回复 · {(post.recognized || []).length} 帮到我了</span>
       </header>
       <h2 className="yj1-title">{post.title}</h2>
       <p className="yj1-note-sum">{yj1Summary(post.body)}</p>

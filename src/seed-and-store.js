@@ -254,10 +254,10 @@ function yj1SeedLedgers(users, posts) {
     let echo = user.echo || 0;
     posts.forEach((p) => (p.replies || []).forEach((r) => {
       if (echo <= 0 || r.author !== id || (p.recognized || []).indexOf(r.id) < 0) return;
-      lines.push(Object.assign({ metric: 'echo', delta: 1, text: '回复被认可《' + p.title + '》', postId: p.id, replyId: r.id }, stamp('更早')));
+      lines.push(Object.assign({ metric: 'echo', delta: 1, text: '帮到我了《' + p.title + '》', postId: p.id, replyId: r.id }, stamp('更早')));
       echo -= 1;
     }));
-    if (echo > 0) lines.push(Object.assign({ metric: 'echo', delta: echo, text: '此前的认可' }, stamp('更早')));
+    if (echo > 0) lines.push(Object.assign({ metric: 'echo', delta: echo, text: '此前的帮到我了' }, stamp('更早')));
     user.ledger = lines;
     yj1SyncMetrics(user);
   });
@@ -424,18 +424,18 @@ function applyAction(state, action) {
     case 'RECOGNIZE': {
       if (!me) return { state, error: '请先登录' };
       const p = s.posts.find((x) => x.id === action.postId);
-      if (!p || p.author !== me) return { state, error: '只有发帖人可以认可' };
-      if (p.recognized.indexOf(action.replyId) >= 0) return { state, error: '已经认可过这条' };
-      if (p.recognized.length >= 3) return { state, error: '每帖最多认可 3 人' };
+      if (!p || p.author !== me) return { state, error: '只有发帖人可以标帮到我了' };
+      if (p.recognized.indexOf(action.replyId) >= 0) return { state, error: '已经标过帮到我了' };
+      if (p.recognized.length >= 3) return { state, error: '每帖最多 3 条帮到我了' };
       const reply = p.replies.find((r) => r.id === action.replyId);
       if (!reply) return { state, error: '找不到这条建议' };
-      if (reply.author === me) return { state, error: '不能认可自己' };
+      if (reply.author === me) return { state, error: '不能标自己的回复' };
       p.recognized.push(action.replyId);
       const helper = s.users[reply.author];
       if (helper) {
         const mark = { postId: p.id, replyId: reply.id };
-        yj1Book(helper, 'echo', 1, '回复被认可《' + p.title + '》', mark);
-        if (yj1IsAsk(p)) yj1Book(helper, 'inspiration', 1, '求助回复被认可《' + p.title + '》', Object.assign({ at: Date.now() + 1 }, mark));
+        yj1Book(helper, 'echo', 1, '帮到我了《' + p.title + '》', mark);
+        if (yj1IsAsk(p)) yj1Book(helper, 'inspiration', 1, '求助下帮到我了《' + p.title + '》', Object.assign({ at: Date.now() + 1 }, mark));
       }
       return { state: s };
     }
@@ -551,9 +551,22 @@ function migratePost(p) {
   return p;
 }
 
+function yj1RenameMark(text) {
+  return String(text || '')
+    .replace(/求助回复被认可/g, '求助下帮到我了')
+    .replace(/回复被认可/g, '帮到我了')
+    .replace(/此前的认可/g, '此前的帮到我了')
+    .replace(/认可/g, '帮到我了');
+}
+
 function migrateState(s) {
   (s.posts || []).forEach(migratePost);
-  Object.keys(s.users || {}).forEach((id) => migrateUser(s.users[id]));
+  Object.keys(s.users || {}).forEach((id) => {
+    migrateUser(s.users[id]);
+    ((s.users[id] && s.users[id].ledger) || []).forEach((row) => {
+      if (row && row.text && row.text.indexOf('认可') >= 0) row.text = yj1RenameMark(row.text);
+    });
+  });
   if (s.clockDay == null) s.clockDay = 0;
   s.version = YJ1_DATA_VERSION;
   return s;

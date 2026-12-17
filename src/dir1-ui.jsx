@@ -1,7 +1,7 @@
-const YJ1_DEFINITION = '人类互助聚集地：你的提问、回复、被认可，都会被看见。';
-const YJ1_INSPIRATION_NOTE = '灵感值：经验求助和职业求职每帖扣 1 个，分享不扣；注册送 5 个，每日首次登录 +1，连续第 7 天再额外 +5，求助被认可后恢复 1 个。';
+const YJ1_DEFINITION = '人类互助聚集地：你的提问、回复、被标帮到我了，都会被看见。';
+const YJ1_INSPIRATION_NOTE = '灵感值：经验求助和职业求职每帖扣 1 个，分享不扣；注册送 5 个，每日首次登录 +1，连续第 7 天再额外 +5，求助被标帮到我了后恢复 1 个。';
 const YJ1_GLOW_NOTE = '微光值：回复后得到 1 个，只增不减。';
-const YJ1_ECHO_NOTE = '回响值：回答被认可后得到 1 个，只增不减。';
+const YJ1_ECHO_NOTE = '回响值：回答被标帮到我了后得到 1 个，只增不减。';
 
 function Yj1ProductDefinition() {
   return <h1 className="yj1-def">{YJ1_DEFINITION}</h1>;
@@ -102,6 +102,7 @@ function Yj1PostBlock({ state, post, onOpen }) {
       <header className="yj1-post-hd">
         <span className="yj1-label">{post.domain || post.cat}</span>
         <span className="yj1-type">{yj1KindOf(post)}</span>
+        {yj1Caught(post) && <span className="yj1-label">已接住</span>}
         <span className="yj1-time">{post.time}</span>
       </header>
       <h2 className="yj1-title">{post.title}</h2>
@@ -131,7 +132,7 @@ function Yj1Login({ mode, onToggle, onSubmit, error }) {
       </form>
       <button type="button" className="yj1-btn-ghost" onClick={onToggle}>{isReg ? '已有账号，改为进入' : '没有账号，去注册'}</button>
       {!isReg && (
-        <p className="yj1-hint">演示账号：江澄，密码 yuanjian。进入后可以直接认可读帖、应帖和写信。</p>
+        <p className="yj1-hint">演示账号：江澄，密码 yuanjian。进入后可以读帖、标帮到我了、应帖和写信。</p>
       )}
     </div>
   );
@@ -183,6 +184,7 @@ function Yj1Detail({ state, postId, onBack, onReply, onRecognize, onFriend, onCh
         <article className={'yj1-post yj1-post-full is-' + yj1Tone(post)}>
           <header className="yj1-post-hd">
             <span className="yj1-label">{yj1KindOf(post)}</span>
+            {yj1Caught(post) && <span className="yj1-label">已接住</span>}
             <span className="yj1-type">{post.domain ? treeTitle(post.domain) : post.cat}</span>
             <span className="yj1-time">{post.time}</span>
           </header>
@@ -197,7 +199,7 @@ function Yj1Detail({ state, postId, onBack, onReply, onRecognize, onFriend, onCh
           </div>
         </article>
         <section className="yj1-replies">
-          <h2 className="yj1-sec">回复 {post.replies.length ? post.replies.length : '尚无'}　已认可 {post.recognized.length}/3</h2>
+          <h2 className="yj1-sec">回复 {post.replies.length ? post.replies.length : '尚无'}　帮到我了 {post.recognized.length}/3</h2>
           {post.replies.map((r) => {
             const ru = state.users[r.author];
             const ok = post.recognized.indexOf(r.id) >= 0;
@@ -209,9 +211,9 @@ function Yj1Detail({ state, postId, onBack, onReply, onRecognize, onFriend, onCh
                   <span className="yj1-time">{r.time}</span>
                 </div>
                 <p className="yj1-body">{r.text}</p>
-                {ok && <p className="yj1-ok">{yj1IsAsk(post) ? '已认可。对方得到 1 个回响值，并恢复 1 个灵感值。' : '已认可。对方得到 1 个回响值。'}</p>}
+                {ok && <p className="yj1-ok">{yj1IsAsk(post) ? '已标帮到我了。对方得到 1 个回响值，并恢复 1 个灵感值。' : '已标帮到我了。对方得到 1 个回响值。'}</p>}
                 {canRecognize(state, post, r) && (
-                  <button type="button" className="yj1-btn-sm" onClick={() => onRecognize(r.id)}>认可这则建议</button>
+                  <button type="button" className="yj1-btn-sm" onClick={() => onRecognize(r.id)}>帮到我了</button>
                 )}
               </div>
             );
@@ -393,13 +395,13 @@ function Yj1Guide({ onBack }) {
       <h2>微光</h2>
       <p>回复任何帖子得 1 微光。</p>
       <h2>回响</h2>
-      <p>回复被认可，回复的人得 1 回响。若是求助下的回复，再加 1 灵感。</p>
+      <p>回复被标帮到我了，回复的人得 1 回响。若是求助下的回复，再加 1 灵感。</p>
       <h2>发什么</h2>
       <p>经验求助、职业求职、分享。经验求助和职业求职都算求助。</p>
       <h2>圆点</h2>
       <p><Yj1AskDot state="empty" /> 白色实心：还没人回复</p>
-      <p><Yj1AskDot state="half" /> 白半圆：有回复，还没认可</p>
-      <p><Yj1AskDot state="done" /> 深红实心：已经认可</p>
+      <p><Yj1AskDot state="half" /> 白半圆：有回复，还没标帮到我了</p>
+      <p><Yj1AskDot state="done" /> 深红实心：已经标了帮到我了</p>
     </div>
   );
 }
@@ -699,7 +701,7 @@ function Yj1Board() {
   const logged = { session: 'jiangcheng' };
   const screens = [
     { id: 'feed', label: '游客读帖', note: '先读，不登录也能把字看完', main: true, node: <Yj1Phone preset={{}} initial={{ name: 'feed' }} /> },
-    { id: 'detail', label: '一帖详情', note: '认可后回响值加 1，并恢复 1 个灵感值', node: <Yj1Phone preset={logged} initial={{ name: 'detail', postId: 'n1' }} /> },
+    { id: 'detail', label: '一帖详情', note: '标了帮到我了后回响值加 1，并恢复 1 个灵感值', node: <Yj1Phone preset={logged} initial={{ name: 'detail', postId: 'n1' }} /> },
     { id: 'help', label: '可应之帖', note: '按技能收下与你有关的求助', node: <Yj1Phone preset={logged} initial={{ name: 'help' }} /> },
     { id: 'me', label: '三个数值', note: '问题、回答，以及每日登录', node: <Yj1Phone preset={logged} initial={{ name: 'me' }} /> },
     { id: 'chat', label: '等待回笔', note: '先送出一条，输入框被锁住', node: <Yj1Phone preset={logged} initial={{ name: 'chat', peerId: 'heqiming' }} /> },
